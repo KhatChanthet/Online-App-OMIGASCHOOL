@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMIGA SCHOOL - របាយការណ៍លម្អិត (report.html)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', '"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#1e1b4b',
+                            dark: '#131033',
+                            light: '#eef2ff'
+                        },
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .report-card {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 0 1px 1px rgba(15, 23, 42, 0.04);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .no-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            .report-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+                margin-bottom: 1.5rem;
+            }
+            .print-header {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-primary-600 selection:text-white">
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Header Navigation -->
+    <header class="bg-navy text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-[1680px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber-400 text-navy flex items-center justify-center text-lg font-extrabold shadow">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base md:text-lg font-extrabold tracking-wide">OMIGA SCHOOL - ប្រព័ន្ធរបាយការណ៍</h1>
+                        <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">report.html</span>
+                    </div>
+                    <p class="text-xs text-indigo-200">ភ្ជាប់ទិន្នន័យដោយផ្ទាល់ពី manager.html • អត្រាប្តូរប្រាក់៖ ១$ = ៤,០០០៛</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/15 text-xs">
+                    <span class="text-amber-300 font-bold">អត្រាប្តូរប្រាក់ ($1=៛):</span>
+                    <input type="number" id="exchange-rate" value="4000" min="100" step="100" onchange="renderAllReports()" class="w-16 bg-white text-slate-900 font-bold px-2 py-0.5 rounded-full text-center outline-none">
+                </div>
+
+                <button type="button" onclick="syncFromManager(true)" class="px-3.5 py-1.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold flex items-center gap-1.5 shadow transition">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>ទាញទិន្នន័យថ្មីពី Manager</span>
+                </button>
+
+                <button type="button" onclick="exportAllReportsToExcel()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow transition">
+                    <i class="fas fa-file-excel"></i>
+                    <span>ទាញយក Excel</span>
+                </button>
+
+                <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow transition">
+                    <i class="fas fa-print"></i>
+                    <span>បោះពុម្ពរបាយការណ៍</span>
+                </button>
+
+                <a href="manager.html" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>ត្រឡប់ទៅ Manager</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print Only Header -->
+    <div class="hidden print-header text-center py-4 border-b-2 border-navy mb-4">
+        <h1 class="text-2xl font-extrabold text-navy">សាលារៀន អូមីហ្គា (OMIGA SCHOOL)</h1>
+        <p class="text-sm font-bold text-slate-700 mt-1" id="print-period-label">របាយការណ៍ប្រចាំ</p>
+    </div>
+
+    <!-- Global Period Filter Bar (តាមថ្ងៃ តាមខែ តាមឆមាស តាមឆ្នាំ) -->
+    <section class="max-w-[1680px] mx-auto px-4 pt-5 no-print">
+        <div class="report-card p-4 border-l-4 border-primary-600">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-navy flex items-center gap-1.5 mr-1">
+                        <i class="fas fa-filter text-primary-600"></i> ជ្រើសរើសកាលបរិច្ឆេទរបាយការណ៍៖
+                    </span>
+                    <div class="inline-flex bg-slate-100 p-1 rounded-full border border-slate-200">
+                        <button type="button" onclick="setFilterMode('day')" id="mode-day" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition bg-navy text-white shadow">
+                            តាមថ្ងៃ
+                        </button>
+                        <button type="button" onclick="setFilterMode('month')" id="mode-month" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition text-slate-600 hover:text-navy">
+                            តាមខែ
+                        </button>
+                        <button type="button" onclick="setFilterMode('semester')" id="mode-semester" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition text-slate-600 hover:text-navy">
+                            តាមឆមាស
+                        </button>
+                        <button type="button" onclick="setFilterMode('year')" id="mode-year" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition text-slate-600 hover:text-navy">
+                            តាមឆ្នាំ
+                        </button>
+                        <button type="button" onclick="setFilterMode('all')" id="mode-all" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition text-slate-600 hover:text-navy">
+                            ទាំងអស់
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Date Inputs -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Day Input -->
+                    <div id="filter-wrap-day" class="flex items-center gap-1.5">
+                        <label class="text-xs font-bold text-slate-600">ថ្ងៃទី៖</label>
+                        <input type="date" id="filter-date" onchange="renderAllReports()" class="px-3.5 py-1.5 text-xs font-bold border border-slate-300 rounded-full bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+
+                    <!-- Month Input -->
+                    <div id="filter-wrap-month" class="hidden items-center gap-1.5">
+                        <label class="text-xs font-bold text-slate-600">ខែ៖</label>
+                        <input type="month" id="filter-month" onchange="renderAllReports()" class="px-3.5 py-1.5 text-xs font-bold border border-slate-300 rounded-full bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+
+                    <!-- Semester Input -->
+                    <div id="filter-wrap-semester" class="hidden items-center gap-1.5">
+                        <label class="text-xs font-bold text-slate-600">ឆមាស៖</label>
+                        <select id="filter-semester" onchange="renderAllReports()" class="px-3.5 py-1.5 text-xs font-bold border border-slate-300 rounded-full bg-white outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="1">ឆមាសទី១ (តុលា - មីនា)</option>
+                            <option value="2">ឆមាសទី២ (មេសា - កញ្ញា)</option>
+                        </select>
+                        <select id="filter-sem-year" onchange="renderAllReports()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-full bg-white outline-none"></select>
+                    </div>
+
+                    <!-- Year Input -->
+                    <div id="filter-wrap-year" class="hidden items-center gap-1.5">
+                        <label class="text-xs font-bold text-slate-600">ឆ្នាំ៖</label>
+                        <select id="filter-year" onchange="renderAllReports()" class="px-3.5 py-1.5 text-xs font-bold border border-slate-300 rounded-full bg-white outline-none focus:ring-2 focus:ring-primary-500"></select>
+                    </div>
+
+                    <span id="active-period-badge" class="px-3.5 py-1.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200 text-xs font-extrabold">
+                        កំពុងបង្ហាញ៖ ថ្ងៃនេះ
+                    </span>
+                </div>
+            </div>
+
+            <!-- Quick Section Jump Links -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-3 mt-3 border-t border-slate-100 text-[11px]">
+                <span class="font-bold text-slate-400 mr-1 whitespace-nowrap">ទៅកាន់តារាង៖</span>
+                <a href="#sec-1" class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-bold hover:bg-blue-100 whitespace-nowrap">១. បញ្ជីឈ្មោះសិស្ស</a>
+                <a href="#sec-2" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100 whitespace-nowrap">២. បញ្ជីឈ្មោះគ្រូបង្រៀន</a>
+                <a href="#sec-3" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold hover:bg-emerald-100 whitespace-nowrap">៣. ប្រាក់ចំណូលសរុប</a>
+                <a href="#sec-4" class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 font-bold hover:bg-rose-100 whitespace-nowrap">៤. ប្រាក់ចំណាយសរុប</a>
+                <a href="#sec-5" class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 font-bold hover:bg-amber-100 whitespace-nowrap">៥. ចំណូលប្រចាំថ្ងៃ</a>
+                <a href="#sec-6" class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 font-bold hover:bg-teal-100 whitespace-nowrap">៦. សរុបវត្តមានសិស្ស</a>
+                <a href="#sec-7" class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-bold hover:bg-purple-100 whitespace-nowrap">៧. សរុបវត្តមានគ្រូបង្រៀន</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Reports Content -->
+    <main class="max-w-[1680px] mx-auto px-4 py-5 space-y-6">
+
+        <!-- ===================================================================== -->
+        <!-- ១. តារាងបញ្ជីឈ្មោះសិស្ស (OMG-001 ឡើងទៅ)                                -->
+        <!-- ===================================================================== -->
+        <section id="sec-1" class="report-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base md:text-lg font-extrabold text-navy flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold">១</span>
+                        តារាងបញ្ជីឈ្មោះសិស្ស (កូដចាប់ពី OMG-001 ឡើងទៅ)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">ទិន្នន័យទាញចេញពី manager.html • គណនាប្រាក់ត្រូវបង់ ប្រាក់ពិន័យ (២,០០០៛/ថ្ងៃ) និងប្រាក់សរុបដែលត្រូវបង់</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <input type="text" id="sec1-search" oninput="renderSection1Students()" placeholder="ស្វែងរកកូដ OMG- ឬឈ្មោះសិស្ស..." class="px-3.5 py-1.5 text-xs border border-slate-300 rounded-full outline-none focus:ring-2 focus:ring-blue-500">
+                    <select id="sec1-status-filter" onchange="renderSection1Students()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold outline-none">
+                        <option value="ALL">ស្ថានភាពទាំងអស់</option>
+                        <option value="សិស្សបង់ប្រាក់រួច">សិស្សបង់ប្រាក់រួច</option>
+                        <option value="សិស្សមិនទាន់បង់ប្រាក់">សិស្សមិនទាន់បង់ប្រាក់</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-navy text-white">
+                            <th class="p-2.5 font-bold whitespace-nowrap">លេខរៀង (ID)</th>
+                            <th class="p-2.5 font-bold whitespace-nowrap">ឈ្មោះសិស្ស</th>
+                            <th class="p-2.5 font-bold whitespace-nowrap">ភេទ</th>
+                            <th class="p-2.5 font-bold text-center whitespace-nowrap">ចំនួនមុខវិជ្ជា</th>
+                            <th class="p-2.5 font-bold whitespace-nowrap">កាលបរិច្ឆេទចូលរៀន</th>
+                            <th class="p-2.5 font-bold whitespace-nowrap">កាលបរិច្ឆេទត្រូវបង់</th>
+                            <th class="p-2.5 font-bold whitespace-nowrap">កាលបរិច្ឆេទផុតកំណត់</th>
+                            <th class="p-2.5 font-bold text-right whitespace-nowrap">ប្រាក់ត្រូវបង់ ($)</th>
+                            <th class="p-2.5 font-bold text-right whitespace-nowrap">ប្រាក់ពិន័យ (៛ / $)</th>
+                            <th class="p-2.5 font-bold text-right whitespace-nowrap bg-emerald-700">ប្រាក់សរុបដែលត្រូវបង់</th>
+                            <th class="p-2.5 font-bold text-center whitespace-nowrap">ស្ថានភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sec1-tbody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="sec1-tfoot" class="bg-slate-100 font-extrabold text-navy border-t-2 border-slate-300"></tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ២. តារាងបញ្ជីឈ្មោះគ្រូបង្រៀន                                          -->
+        <!-- ===================================================================== -->
+        <section id="sec-2" class="report-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base md:text-lg font-extrabold text-navy flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">២</span>
+                        តារាងបញ្ជីឈ្មោះគ្រូបង្រៀន និងប្រាក់ខែដែលត្រូវបើក
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">ទិន្នន័យទាញចេញពី manager.html (ឈ្មោះ ភេទ មុខវិជ្ជាបង្រៀន និងទឹកប្រាក់ត្រូវបើក)</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <select id="sec2-status-filter" onchange="renderSection2Teachers()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold outline-none">
+                        <option value="ALL">ស្ថានភាពបើកប្រាក់ទាំងអស់</option>
+                        <option value="គ្រូបើកប្រាក់ខែរួច">គ្រូបើកប្រាក់ខែរួច</option>
+                        <option value="គ្រូមិនទាន់បើកប្រាក់ខែ">គ្រូមិនទាន់បើកប្រាក់ខែ</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-indigo-950 text-white">
+                            <th class="p-2.5 font-bold">ល.រ</th>
+                            <th class="p-2.5 font-bold">ឈ្មោះគ្រូបង្រៀន</th>
+                            <th class="p-2.5 font-bold">ភេទ</th>
+                            <th class="p-2.5 font-bold">មុខវិជ្ជាបង្រៀន</th>
+                            <th class="p-2.5 font-bold text-right">ប្រាក់ខែគោល ($)</th>
+                            <th class="p-2.5 font-bold text-right">ប្រាក់បន្ថែម ($)</th>
+                            <th class="p-2.5 font-bold text-right">កាត់ប្រាក់ ($)</th>
+                            <th class="p-2.5 font-bold text-right bg-indigo-800">ប្រាក់ដែលត្រូវបើកសរុប</th>
+                            <th class="p-2.5 font-bold text-center">ស្ថានភាពបើកប្រាក់</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sec2-tbody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="sec2-tfoot" class="bg-slate-100 font-extrabold text-navy border-t-2 border-slate-300"></tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ៣. តារាងប្រាក់ចំណូលសរុប (ទាញពី Manager + បំពេញបន្ថែម)                -->
+        <!-- ===================================================================== -->
+        <section id="sec-3" class="report-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base md:text-lg font-extrabold text-navy flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">៣</span>
+                        តារាងប្រាក់ចំណូលសរុប (តាមថ្ងៃ តាមខែ តាមឆមាស ប្រចាំឆ្នាំ)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">រួមបញ្ចូលចំណូលថ្លៃសិក្សាពី manager.html និងចំណូលផ្សេងៗដែលបំពេញបន្ថែម</p>
+                </div>
+            </div>
+
+            <!-- Form បំពេញចំណូលបន្ថែម -->
+            <form onsubmit="handleAddExtraIncome(event)" class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end no-print">
+                <div>
+                    <label class="block text-[11px] font-bold text-emerald-950 mb-1">កាលបរិច្ឆេទ</label>
+                    <input type="date" id="inc-date" required class="w-full px-3 py-1.5 text-xs border border-emerald-300 rounded-full bg-white outline-none">
+                </div>
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold text-emerald-950 mb-1">ប្រភពចំណូល / បរិយាយបន្ថែម</label>
+                    <input type="text" id="inc-desc" required placeholder="ឧ. លក់សៀវភៅពុម្ព, ឯកសណ្ឋានសិស្ស, ថ្លៃចុះឈ្មោះ..." class="w-full px-3 py-1.5 text-xs border border-emerald-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-emerald-950 mb-1">ចំនួនប្រាក់ដុល្លារ ($)</label>
+                    <input type="number" id="inc-usd" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs border border-emerald-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-emerald-950 mb-1">ចំនួនប្រាក់រៀល (៛)</label>
+                    <input type="number" id="inc-khr" min="0" step="100" value="0" class="w-full px-3 py-1.5 text-xs border border-emerald-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <button type="submit" class="w-full py-1.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+                        <i class="fas fa-plus mr-1"></i> បន្ថែមចំណូល
+                    </button>
+                </div>
+            </form>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-emerald-900 text-white">
+                            <th class="p-2.5 font-bold">ល.រ</th>
+                            <th class="p-2.5 font-bold">កាលបរិច្ឆេទ</th>
+                            <th class="p-2.5 font-bold">ប្រភពចំណូល / បរិយាយ</th>
+                            <th class="p-2.5 font-bold">ប្រភេទទិន្នន័យ</th>
+                            <th class="p-2.5 font-bold text-right">ប្រាក់ដុល្លារ ($)</th>
+                            <th class="p-2.5 font-bold text-right">ប្រាក់រៀល (៛)</th>
+                            <th class="p-2.5 font-bold text-right bg-emerald-700">សរុបគិតជាដុល្លារ ($)</th>
+                            <th class="p-2.5 font-bold text-center no-print">លុប</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sec3-tbody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="sec3-tfoot" class="bg-emerald-50 font-extrabold text-emerald-950 border-t-2 border-emerald-300"></tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ៤. តារាងប្រាក់ចំណាយសរុប (ប្រាក់ខែគ្រូ + បំពេញបន្ថែម)                  -->
+        <!-- ===================================================================== -->
+        <section id="sec-4" class="report-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base md:text-lg font-extrabold text-navy flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center font-bold">៤</span>
+                        តារាងប្រាក់ចំណាយសរុប (តាមថ្ងៃ តាមខែ តាមឆមាស ប្រចាំឆ្នាំ)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">ទាញចំណាយប្រាក់ខែគ្រូពី manager.html និងទុកកន្លែងបំពេញចំណាយផ្សេងៗបន្ថែម</p>
+                </div>
+            </div>
+
+            <!-- Form បំពេញចំណាយបន្ថែម -->
+            <form onsubmit="handleAddExpense(event)" class="bg-rose-50/70 p-3.5 rounded-2xl border border-rose-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 items-end no-print">
+                <div>
+                    <label class="block text-[11px] font-bold text-rose-950 mb-1">កាលបរិច្ឆេទ</label>
+                    <input type="date" id="exp-date" required class="w-full px-3 py-1.5 text-xs border border-rose-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-rose-950 mb-1">ប្រភេទចំណាយ</label>
+                    <input type="text" id="exp-category" required placeholder="ឧ. សម្ភារៈការិយាល័យ, ទឹកភ្លើង..." class="w-full px-3 py-1.5 text-xs border border-rose-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-rose-950 mb-1">អ្នកផ្គត់ផ្គង់</label>
+                    <input type="text" id="exp-supplier" placeholder="ឧ. ហាង បណ្ណាគារ..." class="w-full px-3 py-1.5 text-xs border border-rose-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-rose-950 mb-1">បរិមាណ</label>
+                    <input type="number" id="exp-qty" min="1" step="1" value="1" required class="w-full px-3 py-1.5 text-xs border border-rose-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-rose-950 mb-1">តម្លៃឯកតា ($)</label>
+                    <input type="number" id="exp-price" min="0" step="0.01" value="0" required class="w-full px-3 py-1.5 text-xs border border-rose-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-rose-950 mb-1">ផ្សេងៗ (កំណត់សម្គាល់)</label>
+                    <input type="text" id="exp-note" placeholder="ផ្សេងៗ..." class="w-full px-3 py-1.5 text-xs border border-rose-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <button type="submit" class="w-full py-1.5 px-4 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow transition">
+                        <i class="fas fa-plus mr-1"></i> បន្ថែមចំណាយ
+                    </button>
+                </div>
+            </form>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-rose-950 text-white">
+                            <th class="p-2.5 font-bold">លេខរៀង</th>
+                            <th class="p-2.5 font-bold">កាលបរិច្ឆេទ</th>
+                            <th class="p-2.5 font-bold">ប្រភេទចំណាយ</th>
+                            <th class="p-2.5 font-bold">អ្នកផ្គត់ផ្គង់</th>
+                            <th class="p-2.5 font-bold text-center">បរិមាណ</th>
+                            <th class="p-2.5 font-bold text-right">តម្លៃឯកតា ($)</th>
+                            <th class="p-2.5 font-bold text-right bg-rose-800">តម្លៃសរុប ($)</th>
+                            <th class="p-2.5 font-bold">ផ្សេងៗ</th>
+                            <th class="p-2.5 font-bold text-center no-print">លុប</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sec4-tbody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="sec4-tfoot" class="bg-rose-50 font-extrabold text-rose-950 border-t-2 border-rose-300"></tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ៥. តារាងចំណូលប្រចាំថ្ងៃ                                               -->
+        <!-- ===================================================================== -->
+        <section id="sec-5" class="report-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base md:text-lg font-extrabold text-navy flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 text-xs flex items-center justify-center font-bold">៥</span>
+                        តារាងចំណូលប្រចាំថ្ងៃ (ឈ្មោះសិស្សដែលបានបង់ប្រាក់)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">បង្ហាញឈ្មោះសិស្សដែលបានបង់ប្រាក់រួច ប្រាក់រៀល (ពិន័យ/បង់រៀល) ប្រាក់ដុល្លារ និងសរុបទឹកប្រាក់</p>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <label class="text-xs font-bold text-slate-600">ជ្រើសរើសថ្ងៃ៖</label>
+                    <input type="date" id="sec5-daily-date" onchange="renderSection5DailyIncome()" class="px-3.5 py-1.5 text-xs font-bold border border-slate-300 rounded-full bg-white outline-none">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-amber-600 text-white">
+                            <th class="p-2.5 font-bold">ល.រ</th>
+                            <th class="p-2.5 font-bold">កូដសិស្ស</th>
+                            <th class="p-2.5 font-bold">ឈ្មោះសិស្សដែលបានបង់ប្រាក់</th>
+                            <th class="p-2.5 font-bold">ថ្នាក់</th>
+                            <th class="p-2.5 font-bold">កាលបរិច្ឆេទ</th>
+                            <th class="p-2.5 font-bold text-right">ប្រាក់រៀល (៛)</th>
+                            <th class="p-2.5 font-bold text-right">ប្រាក់ដុល្លារ ($)</th>
+                            <th class="p-2.5 font-bold text-right bg-amber-800">សរុបទឹកប្រាក់ ($ / ៛)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sec5-tbody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="sec5-tfoot" class="bg-amber-50 font-extrabold text-amber-950 border-t-2 border-amber-300"></tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ៦. តារាងសរុបវត្តមានសិស្ស                                             -->
+        <!-- ===================================================================== -->
+        <section id="sec-6" class="report-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base md:text-lg font-extrabold text-navy flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center font-bold">៦</span>
+                        តារាងសរុបវត្តមានសិស្ស (តាមថ្ងៃ តាមខែ តាមឆមាស តាមឆ្នាំ)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">ទិន្នន័យទាញចេញពី manager.html និងទុកកន្លែងបំពេញទិន្នន័យវត្តមានសិស្សបន្ថែម</p>
+                </div>
+            </div>
+
+            <!-- Form បំពេញវត្តមានសិស្សបន្ថែម -->
+            <form onsubmit="handleAddManualStuAtt(event)" class="bg-teal-50/70 p-3.5 rounded-2xl border border-teal-200 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-end no-print">
+                <div>
+                    <label class="block text-[10px] font-bold text-teal-950 mb-1">កាលបរិច្ឆេទ</label>
+                    <input type="date" id="matt-stu-date" required class="w-full px-2.5 py-1.5 text-xs border border-teal-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-teal-950 mb-1">ថ្នាក់ / ក្រុម</label>
+                    <input type="text" id="matt-stu-class" required placeholder="ឧ. 7A ឬ បន្ថែម" class="w-full px-2.5 py-1.5 text-xs border border-teal-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-emerald-800 mb-1">វត្តមាន</label>
+                    <input type="number" id="matt-stu-present" min="0" value="0" class="w-full px-2.5 py-1.5 text-xs border border-teal-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-amber-800 mb-1">មកយឺត</label>
+                    <input type="number" id="matt-stu-late" min="0" value="0" class="w-full px-2.5 py-1.5 text-xs border border-teal-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-sky-800 mb-1">សុំចេញមុន</label>
+                    <input type="number" id="matt-stu-early" min="0" value="0" class="w-full px-2.5 py-1.5 text-xs border border-teal-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-indigo-800 mb-1">មានច្បាប់</label>
+                    <input type="number" id="matt-stu-excused" min="0" value="0" class="w-full px-2.5 py-1.5 text-xs border border-teal-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-rose-800 mb-1">អត់ច្បាប់</label>
+                    <input type="number" id="matt-stu-absent" min="0" value="0" class="w-full px-2.5 py-1.5 text-xs border border-teal-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <button type="submit" class="w-full py-1.5 px-3 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow">
+                        <i class="fas fa-plus mr-1"></i> បំពេញបន្ថែម
+                    </button>
+                </div>
+            </form>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-teal-900 text-white">
+                            <th class="p-2.5 font-bold">ល.រ</th>
+                            <th class="p-2.5 font-bold">កាលបរិច្ឆេទ</th>
+                            <th class="p-2.5 font-bold">ថ្នាក់ / ប្រភពទិន្នន័យ</th>
+                            <th class="p-2.5 font-bold text-center">វត្តមាន</th>
+                            <th class="p-2.5 font-bold text-center">មកយឺត</th>
+                            <th class="p-2.5 font-bold text-center">សុំចេញមុន</th>
+                            <th class="p-2.5 font-bold text-center">មានច្បាប់</th>
+                            <th class="p-2.5 font-bold text-center">អត់ច្បាប់</th>
+                            <th class="p-2.5 font-bold text-center bg-teal-700">សរុបវត្តមាន</th>
+                            <th class="p-2.5 font-bold text-center no-print">លុប</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sec6-tbody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="sec6-tfoot" class="bg-teal-50 font-extrabold text-teal-950 border-t-2 border-teal-300"></tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ៧. តារាងសរុបវត្តមានគ្រូបង្រៀន                                        -->
+        <!-- ===================================================================== -->
+        <section id="sec-7" class="report-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base md:text-lg font-extrabold text-navy flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs flex items-center justify-center font-bold">៧</span>
+                        តារាងសរុបវត្តមានគ្រូបង្រៀន (តាមថ្ងៃ តាមខែ តាមឆមាស តាមឆ្នាំ)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">ទិន្នន័យទាញចេញពី manager.html និងទុកកន្លែងបំពេញទិន្នន័យវត្តមានគ្រូបង្រៀនបន្ថែម</p>
+                </div>
+            </div>
+
+            <!-- Form បំពេញវត្តមានគ្រូបង្រៀនបន្ថែម -->
+            <form onsubmit="handleAddManualTeaAtt(event)" class="bg-purple-50/70 p-3.5 rounded-2xl border border-purple-200 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-end no-print">
+                <div>
+                    <label class="block text-[10px] font-bold text-purple-950 mb-1">កាលបរិច្ឆេទ</label>
+                    <input type="date" id="matt-tea-date" required class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-purple-950 mb-1">ឈ្មោះគ្រូ / ផ្នែក</label>
+                    <input type="text" id="matt-tea-name" required placeholder="ឧ. គ្រូបង្រៀនក្រៅម៉ោង" class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-emerald-800 mb-1">វត្តមាន</label>
+                    <input type="number" id="matt-tea-present" min="0" value="1" class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-amber-800 mb-1">មកយឺត</label>
+                    <input type="number" id="matt-tea-late" min="0" value="0" class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-sky-800 mb-1">សុំចេញមុន</label>
+                    <input type="number" id="matt-tea-early" min="0" value="0" class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-indigo-800 mb-1">មានច្បាប់</label>
+                    <input type="number" id="matt-tea-excused" min="0" value="0" class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-rose-800 mb-1">អត់ច្បាប់</label>
+                    <input type="number" id="matt-tea-absent" min="0" value="0" class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-full bg-white outline-none text-center">
+                </div>
+                <div>
+                    <button type="submit" class="w-full py-1.5 px-3 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow">
+                        <i class="fas fa-plus mr-1"></i> បំពេញបន្ថែម
+                    </button>
+                </div>
+            </form>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-purple-950 text-white">
+                            <th class="p-2.5 font-bold">ល.រ</th>
+                            <th class="p-2.5 font-bold">កាលបរិច្ឆេទ</th>
+                            <th class="p-2.5 font-bold">ឈ្មោះគ្រូ / ប្រភពទិន្នន័យ</th>
+                            <th class="p-2.5 font-bold text-center">វត្តមាន</th>
+                            <th class="p-2.5 font-bold text-center">មកយឺត</th>
+                            <th class="p-2.5 font-bold text-center">សុំចេញមុន</th>
+                            <th class="p-2.5 font-bold text-center">មានច្បាប់</th>
+                            <th class="p-2.5 font-bold text-center">អត់ច្បាប់</th>
+                            <th class="p-2.5 font-bold text-center bg-purple-800">សរុបវត្តមាន</th>
+                            <th class="p-2.5 font-bold text-center no-print">លុប</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sec7-tbody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="sec7-tfoot" class="bg-purple-50 font-extrabold text-purple-950 border-t-2 border-purple-300"></tfoot>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const SUPABASE_URL = "https://nevbkkuavtvaycuhzzm.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_OsIpZVr1ahpu2WoXYazSUA_51cBjNWB";
+        const hasValidSupabaseUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL);
+        const supabaseClient = (window.supabase && hasValidSupabaseUrl)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
+        const MANAGER_STORAGE_KEYS = ['OMIGA_SCHOOL_3FORMS_V4', 'OMIGA_SCHOOL_3FORMS_V3', 'OMIGA_SCHOOL_3FORMS_V2'];
+        const REPORT_EXTRA_KEY = 'OMIGA_SCHOOL_REPORT_EXTRAS_V1';
+
+        const FINE_RATE_KHR_PER_DAY = 2000;
+        const DUE_DAYS_AFTER_ENROLL = 10;
+        const EXPIRY_DAYS_AFTER_ENROLL = 30;
+        const MAX_FINE_DAYS = 20;
+
+        let managerData = {
+            students: [],
+            teachers: [],
+            studentAttendance: {},
+            teacherAttendance: {}
+        };
+
+        let reportExtras = {
+            extraIncomes: [],      // { id, date, desc, usd, khr }
+            expenses: [],          // { id, date, category, supplier, qty, price, note }
+            manualStuAtt: [],      // { id, date, label, present, late, early, excused, absent }
+            manualTeaAtt: []       // { id, date, label, present, late, early, excused, absent }
+        };
+
+        let filterState = {
+            mode: 'all', // 'day' | 'month' | 'semester' | 'year' | 'all'
+            date: '',
+            month: '',
+            semester: '1',
+            semYear: '',
+            year: ''
+        };
+
+        function getTodayStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function addDaysToDateStr(dateStr, daysToAdd) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return '';
+            const dt = new Date(parts[0], parts[1] - 1, parts[2] + Number(daysToAdd));
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function parseLocalDate(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return null;
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function getExchangeRate() {
+            const val = Number(document.getElementById('exchange-rate')?.value);
+            return val > 0 ? val : 4000;
+        }
+
+        function formatUsd(val) {
+            return `$${Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function formatKhr(val) {
+            return `${Math.round(Number(val || 0)).toLocaleString('en-US')} ៛`;
+        }
+
+        function formatStudentCode(index) {
+            return `OMG-${String(index + 1).padStart(3, '0')}`;
+        }
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            const bg = type === 'success' ? 'bg-emerald-600' : type === 'warning' ? 'bg-amber-500 text-slate-900' : 'bg-navy';
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-full shadow-lg text-xs font-bold text-white flex items-center gap-2 ${bg}`;
+            el.innerHTML = `<i class="fas fa-check-circle"></i> <span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 2600);
+        }
+
+        function mapSupabaseRowToReportStudent(row) {
+            return {
+                id: row.id ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                supabaseId: row.id,
+                name: row.student_name || '',
+                gender: row.gender || 'ប្រុស',
+                className: row.grade || '7A',
+                subjects: Array.isArray(row.subjects) ? row.subjects : [],
+                enrollDate: row.enroll_date || getTodayStr(),
+                dueDate: row.due_date || '',
+                expiryDate: row.expiry_date || '',
+                netFee: Number(row.net_fee) || 0,
+                fineKhr: Number(row.fine_khr) || 0,
+                lateDays: Number(row.late_days) || 0,
+                paymentStatus: row.payment_status || 'សិស្សមិនទាន់បង់ប្រាក់',
+                scores: row.scores && typeof row.scores === 'object' ? row.scores : {},
+                subjectScores: row.subject_scores && typeof row.subject_scores === 'object' ? row.subject_scores : {}
+            };
+        }
+
+        // ទាញទិន្នន័យពី manager.html និង Supabase
+        async function syncFromManager(notify = false) {
+            let loaded = false;
+            for (const key of MANAGER_STORAGE_KEYS) {
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                    try {
+                        const parsed = JSON.parse(raw);
+                        managerData.students = Array.isArray(parsed.students) ? parsed.students : [];
+                        managerData.teachers = Array.isArray(parsed.teachers) ? parsed.teachers : [];
+                        managerData.studentAttendance = parsed.studentAttendance || {};
+                        managerData.teacherAttendance = parsed.teacherAttendance || {};
+                        loaded = true;
+                        break;
+                    } catch (e) {
+                        console.error(e);
+                    }
+                }
+            }
+
+            if (supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('students')
+                        .select('*')
+                        .order('id', { ascending: true });
+                    if (!error && Array.isArray(data)) {
+                        managerData.students = data.map(mapSupabaseRowToReportStudent);
+                        loaded = true;
+                    }
+                } catch (e) {
+                    console.error('Supabase report sync error:', e);
+                }
+            }
+
+            if (notify) {
+                showToast(loaded ? 'បានធ្វើបច្ចុប្បន្នភាពទិន្នន័យពី Manager & Supabase រួចរាល់!' : 'មិនទាន់មានទិន្នន័យក្នុង manager.html ឬ Supabase នៅឡើយទេ!', loaded ? 'success' : 'warning');
+            }
+            renderAllReports();
+        }
+
+        function loadReportExtras() {
+            try {
+                const raw = localStorage.getItem(REPORT_EXTRA_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    reportExtras = {
+                        extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : [],
+                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                        manualStuAtt: Array.isArray(parsed.manualStuAtt) ? parsed.manualStuAtt : [],
+                        manualTeaAtt: Array.isArray(parsed.manualTeaAtt) ? parsed.manualTeaAtt : []
+                    };
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveReportExtras() {
+            localStorage.setItem(REPORT_EXTRA_KEY, JSON.stringify(reportExtras));
+        }
+
+        // ពិនិត្យថាតើកាលបរិច្ឆេទត្រូវនឹងតម្រង ថ្ងៃ / ខែ / ឆមាស / ឆ្នាំ ដែរឬទេ
+        function matchesDateFilter(dateStr) {
+            const mode = filterState.mode;
+            if (mode === 'all' || !dateStr) return true;
+
+            const parts = dateStr.split('-');
+            if (parts.length < 3) return true;
+            const y = parts[0];
+            const m = parseInt(parts[1], 10);
+
+            if (mode === 'day') {
+                return dateStr === filterState.date;
+            }
+            if (mode === 'month') {
+                return dateStr.startsWith(filterState.month);
+            }
+            if (mode === 'year') {
+                return y === filterState.year;
+            }
+            if (mode === 'semester') {
+                if (y !== filterState.semYear) return false;
+                if (filterState.semester === '1') {
+                    // ឆមាសទី១៖ តុលា(10), វិច្ឆិកា(11), ធ្នូ(12), មករា(1), កុម្ភៈ(2), មីនា(3)
+                    return [10, 11, 12, 1, 2, 3].includes(m);
+                } else {
+                    // ឆមាសទី២៖ មេសា(4) ដល់ កញ្ញា(9)
+                    return [4, 5, 6, 7, 8, 9].includes(m);
+                }
+            }
+            return true;
+        }
+
+        function setFilterMode(mode) {
+            filterState.mode = mode;
+            document.querySelectorAll('.filter-mode-btn').forEach(btn => {
+                btn.className = 'filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition text-slate-600 hover:text-navy';
+            });
+            const activeBtn = document.getElementById(`mode-${mode}`);
+            if (activeBtn) {
+                activeBtn.className = 'filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition bg-navy text-white shadow';
+            }
+
+            ['day', 'month', 'semester', 'year'].forEach(k => {
+                const wrap = document.getElementById(`filter-wrap-${k}`);
+                if (wrap) {
+                    wrap.classList.toggle('hidden', k !== mode);
+                    wrap.classList.toggle('flex', k === mode);
+                }
+            });
+
+            renderAllReports();
+        }
+
+        function syncFilterValuesFromDOM() {
+            filterState.date = document.getElementById('filter-date').value;
+            filterState.month = document.getElementById('filter-month').value;
+            filterState.semester = document.getElementById('filter-semester').value;
+            filterState.semYear = document.getElementById('filter-sem-year').value;
+            filterState.year = document.getElementById('filter-year').value;
+
+            let label = 'ទិន្នន័យទាំងអស់';
+            if (filterState.mode === 'day') label = `ប្រចាំថ្ងៃទី ${filterState.date}`;
+            else if (filterState.mode === 'month') label = `ប្រចាំខែ ${filterState.month}`;
+            else if (filterState.mode === 'semester') label = `ឆមាសទី${filterState.semester} ឆ្នាំ ${filterState.semYear}`;
+            else if (filterState.mode === 'year') label = `ប្រចាំឆ្នាំ ${filterState.year}`;
+
+            document.getElementById('active-period-badge').textContent = `កំពុងបង្ហាញ៖ ${label}`;
+            document.getElementById('print-period-label').textContent = `របាយការណ៍៖ ${label}`;
+        }
+
+        function computeStudentBillingDetails(stu) {
+            const enrollDate = stu.enrollDate || getTodayStr();
+            const dueDate = stu.dueDate || addDaysToDateStr(enrollDate, DUE_DAYS_AFTER_ENROLL);
+            const expiryDate = stu.expiryDate || addDaysToDateStr(enrollDate, EXPIRY_DAYS_AFTER_ENROLL);
+            const baseUsd = Number(stu.netFee) || 0;
+
+            let fineKhr = 0;
+            let lateDays = 0;
+
+            if (stu.paymentStatus === 'សិស្សបង់ប្រាក់រួច' && typeof stu.fineKhr === 'number') {
+                fineKhr = stu.fineKhr;
+                lateDays = stu.lateDays || 0;
+            } else {
+                const dueDt = parseLocalDate(dueDate);
+                const todayDt = parseLocalDate(getTodayStr());
+                if (dueDt && todayDt) {
+                    const diff = Math.floor((todayDt - dueDt) / (1000 * 60 * 60 * 24));
+                    if (diff > 0) {
+                        lateDays = Math.min(diff, MAX_FINE_DAYS);
+                        fineKhr = lateDays * FINE_RATE_KHR_PER_DAY;
+                    }
+                }
+            }
+
+            const rate = getExchangeRate();
+            const fineUsd = fineKhr / rate;
+            const totalUsd = baseUsd + fineUsd;
+            const totalKhr = (baseUsd * rate) + fineKhr;
+
+            return {
+                enrollDate,
+                dueDate,
+                expiryDate,
+                baseUsd,
+                fineKhr,
+                lateDays,
+                fineUsd,
+                totalUsd,
+                totalKhr
+            };
+        }
+
+        // =========================================================================
+        // ១. RENDER តារាងបញ្ជីឈ្មោះសិស្ស (OMG-001 ឡើងទៅ)
+        // =========================================================================
+        function renderSection1Students() {
+            const search = (document.getElementById('sec1-search').value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('sec1-status-filter').value;
+            const tbody = document.getElementById('sec1-tbody');
+            const tfoot = document.getElementById('sec1-tfoot');
+
+            // រក្សាកូដ OMG-001 តាមលំដាប់ដើមរបស់សិស្សក្នុង manager.html
+            const indexedStudents = managerData.students.map((s, idx) => ({
+                ...s,
+                omgCode: formatStudentCode(idx)
+            }));
+
+            const filtered = indexedStudents.filter(s => {
+                const enrollDate = s.enrollDate || getTodayStr();
+                if (!matchesDateFilter(enrollDate)) return false;
+
+                if (statusFilter !== 'ALL' && (s.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់') !== statusFilter) {
+                    return false;
+                }
+                if (search) {
+                    const matchCode = s.omgCode.toLowerCase().includes(search);
+                    const matchName = (s.name || '').toLowerCase().includes(search);
+                    const matchClass = (s.className || '').toLowerCase().includes(search);
+                    if (!matchCode && !matchName && !matchClass) return false;
+                }
+                return true;
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">មិនមានទិន្នន័យសិស្សក្នុងកាលបរិច្ឆេទនេះទេ</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            let sumFeeUsd = 0;
+            let sumFineKhr = 0;
+            let sumGrandUsd = 0;
+
+            tbody.innerHTML = filtered.map(s => {
+                const b = computeStudentBillingDetails(s);
+                const subCount = Array.isArray(s.subjects) ? s.subjects.length : 0;
+                const isPaid = s.paymentStatus === 'សិស្សបង់ប្រាក់រួច';
+
+                sumFeeUsd += b.baseUsd;
+                sumFineKhr += b.fineKhr;
+                sumGrandUsd += b.totalUsd;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-extrabold text-blue-700 whitespace-nowrap">${s.omgCode}</td>
+                        <td class="p-2.5 font-bold text-slate-900 whitespace-nowrap">${s.name} <span class="text-[10px] text-slate-400">(${s.className || '-'})</span></td>
+                        <td class="p-2.5 whitespace-nowrap">${s.gender || '-'}</td>
+                        <td class="p-2.5 text-center font-bold whitespace-nowrap">
+                            <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${subCount} មុខវិជ្ជា</span>
+                        </td>
+                        <td class="p-2.5 whitespace-nowrap font-semibold text-slate-700">${b.enrollDate}</td>
+                        <td class="p-2.5 whitespace-nowrap font-bold text-indigo-700">${b.dueDate}</td>
+                        <td class="p-2.5 whitespace-nowrap font-bold text-amber-700">${b.expiryDate}</td>
+                        <td class="p-2.5 text-right font-bold text-slate-800 whitespace-nowrap">${formatUsd(b.baseUsd)}</td>
+                        <td class="p-2.5 text-right whitespace-nowrap">
+                            ${b.fineKhr > 0
+                                ? `<span class="font-bold text-rose-600">${formatKhr(b.fineKhr)}</span> <span class="text-[10px] text-slate-400">(${formatUsd(b.fineUsd)})</span>`
+                                : `<span class="text-slate-400">0 ៛</span>`}
+                        </td>
+                        <td class="p-2.5 text-right font-extrabold text-emerald-700 bg-emerald-50/40 whitespace-nowrap">
+                            ${formatUsd(b.totalUsd)}
+                        </td>
+                        <td class="p-2.5 text-center whitespace-nowrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                ${s.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="7" class="p-2.5 text-right">សរុបរួម (${filtered.length} នាក់)៖</td>
+                    <td class="p-2.5 text-right text-navy">${formatUsd(sumFeeUsd)}</td>
+                    <td class="p-2.5 text-right text-rose-700">${formatKhr(sumFineKhr)}</td>
+                    <td class="p-2.5 text-right text-emerald-800 bg-emerald-100/70">${formatUsd(sumGrandUsd)}</td>
+                    <td></td>
+                </tr>
+            `;
+        }
+
+        // =========================================================================
+        // ២. RENDER តារាងបញ្ជីឈ្មោះគ្រូបង្រៀន
+        // =========================================================================
+        function renderSection2Teachers() {
+            const statusFilter = document.getElementById('sec2-status-filter').value;
+            const tbody = document.getElementById('sec2-tbody');
+            const tfoot = document.getElementById('sec2-tfoot');
+
+            const filtered = managerData.teachers.filter(t => {
+                // ទាញកាលបរិច្ឆេទបង្កើតគ្រូចេញពី id ('t-timestamp') ប្រសិនបើមាន
+                let createdDate = getTodayStr();
+                if (t.id && t.id.startsWith('t-')) {
+                    const ts = Number(t.id.split('-')[1]);
+                    if (!isNaN(ts) && ts > 1000000000000) {
+                        const d = new Date(ts);
+                        createdDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    }
+                }
+                if (!matchesDateFilter(createdDate)) return false;
+
+                if (statusFilter !== 'ALL' && (t.salaryStatus || 'គ្រូមិនទាន់បើកប្រាក់ខែ') !== statusFilter) {
+                    return false;
+                }
+                return true;
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">មិនមានទិន្នន័យគ្រូបង្រៀនទេ</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            let sumBase = 0, sumBonus = 0, sumDeduct = 0, sumNet = 0;
+
+            tbody.innerHTML = filtered.map((t, idx) => {
+                const base = Number(t.baseSalary) || 0;
+                const bonus = Number(t.bonus) || 0;
+                const deduct = Number(t.deduction) || 0;
+                const net = Math.max(0, base + bonus - deduct);
+                const isPaid = t.salaryStatus === 'គ្រូបើកប្រាក់ខែរួច';
+
+                sumBase += base;
+                sumBonus += bonus;
+                sumDeduct += deduct;
+                sumNet += net;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="p-2.5 font-bold text-slate-900 whitespace-nowrap">${t.name}</td>
+                        <td class="p-2.5 whitespace-nowrap">${t.gender || 'មិនបានបញ្ជាក់'}</td>
+                        <td class="p-2.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold">${t.subject || 'ទូទៅ'}</span></td>
+                        <td class="p-2.5 text-right whitespace-nowrap">${formatUsd(base)}</td>
+                        <td class="p-2.5 text-right text-emerald-600 whitespace-nowrap">+${formatUsd(bonus)}</td>
+                        <td class="p-2.5 text-right text-rose-600 whitespace-nowrap">-${formatUsd(deduct)}</td>
+                        <td class="p-2.5 text-right font-extrabold text-indigo-800 bg-indigo-50/40 whitespace-nowrap">${formatUsd(net)}</td>
+                        <td class="p-2.5 text-center whitespace-nowrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                ${t.salaryStatus || 'គ្រូមិនទាន់បើកប្រាក់ខែ'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="4" class="p-2.5 text-right">សរុបប្រាក់ខែគ្រូ (${filtered.length} នាក់)៖</td>
+                    <td class="p-2.5 text-right">${formatUsd(sumBase)}</td>
+                    <td class="p-2.5 text-right text-emerald-700">+${formatUsd(sumBonus)}</td>
+                    <td class="p-2.5 text-right text-rose-700">-${formatUsd(sumDeduct)}</td>
+                    <td class="p-2.5 text-right text-indigo-900 bg-indigo-100/70">${formatUsd(sumNet)}</td>
+                    <td></td>
+                </tr>
+            `;
+        }
+
+        // =========================================================================
+        // ៣. RENDER តារាងប្រាក់ចំណូលសរុប
+        // =========================================================================
+        function handleAddExtraIncome(e) {
+            e.preventDefault();
+            const date = document.getElementById('inc-date').value || getTodayStr();
+            const desc = document.getElementById('inc-desc').value.trim();
+            const usd = parseFloat(document.getElementById('inc-usd').value) || 0;
+            const khr = parseFloat(document.getElementById('inc-khr').value) || 0;
+            if (!desc) return;
+
+            reportExtras.extraIncomes.push({
+                id: 'inc-' + Date.now(),
+                date,
+                desc,
+                usd,
+                khr
+            });
+            saveReportExtras();
+            document.getElementById('inc-desc').value = '';
+            document.getElementById('inc-usd').value = '0';
+            document.getElementById('inc-khr').value = '0';
+            renderSection3Income();
+            showToast('បានបន្ថែមប្រាក់ចំណូលរួចរាល់!');
+        }
+
+        function deleteExtraIncome(id) {
+            reportExtras.extraIncomes = reportExtras.extraIncomes.filter(i => i.id !== id);
+            saveReportExtras();
+            renderSection3Income();
+        }
+
+        function renderSection3Income() {
+            const tbody = document.getElementById('sec3-tbody');
+            const tfoot = document.getElementById('sec3-tfoot');
+            const rate = getExchangeRate();
+
+            const rows = [];
+
+            // ១. ទាញចំណូលពីសិស្សដែលបានបង់ប្រាក់ក្នុង manager.html
+            managerData.students.forEach((s, idx) => {
+                if (s.paymentStatus === 'សិស្សបង់ប្រាក់រួច') {
+                    const b = computeStudentBillingDetails(s);
+                    if (matchesDateFilter(b.enrollDate)) {
+                        rows.push({
+                            id: s.id,
+                            date: b.enrollDate,
+                            desc: `ថ្លៃសិក្សាសិស្ស៖ ${s.name} (${formatStudentCode(idx)} - ថ្នាក់ ${s.className})`,
+                            source: 'Manager.html',
+                            usd: b.baseUsd,
+                            khr: b.fineKhr,
+                            isManual: false
+                        });
+                    }
+                }
+            });
+
+            // ២. ទាញចំណូលបន្ថែមដែលបញ្ចូលក្នុង report.html
+            reportExtras.extraIncomes.forEach(item => {
+                if (matchesDateFilter(item.date)) {
+                    rows.push({
+                        id: item.id,
+                        date: item.date,
+                        desc: item.desc,
+                        source: 'បំពេញបន្ថែម',
+                        usd: Number(item.usd) || 0,
+                        khr: Number(item.khr) || 0,
+                        isManual: true
+                    });
+                }
+            });
+
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">មិនទាន់មានទិន្នន័យប្រាក់ចំណូលក្នុងអំឡុងពេលនេះទេ</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            let sumUsd = 0, sumKhr = 0, sumCombinedUsd = 0;
+
+            tbody.innerHTML = rows.map((r, i) => {
+                const combinedUsd = r.usd + (r.khr / rate);
+                sumUsd += r.usd;
+                sumKhr += r.khr;
+                sumCombinedUsd += combinedUsd;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-semibold">${i + 1}</td>
+                        <td class="p-2.5 whitespace-nowrap font-semibold">${r.date}</td>
+                        <td class="p-2.5 font-bold text-slate-800">${r.desc}</td>
+                        <td class="p-2.5 whitespace-nowrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${r.isManual ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}">
+                                ${r.source}
+                            </span>
+                        </td>
+                        <td class="p-2.5 text-right font-bold whitespace-nowrap">${formatUsd(r.usd)}</td>
+                        <td class="p-2.5 text-right font-bold whitespace-nowrap">${formatKhr(r.khr)}</td>
+                        <td class="p-2.5 text-right font-extrabold text-emerald-700 bg-emerald-50/40 whitespace-nowrap">${formatUsd(combinedUsd)}</td>
+                        <td class="p-2.5 text-center no-print">
+                            ${r.isManual ? `<button type="button" onclick="deleteExtraIncome('${r.id}')" class="text-rose-600 hover:text-rose-800"><i class="fas fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="4" class="p-2.5 text-right">ចំណូលសរុបរួម៖</td>
+                    <td class="p-2.5 text-right">${formatUsd(sumUsd)}</td>
+                    <td class="p-2.5 text-right">${formatKhr(sumKhr)}</td>
+                    <td class="p-2.5 text-right text-emerald-900 bg-emerald-200/60">${formatUsd(sumCombinedUsd)}</td>
+                    <td class="no-print"></td>
+                </tr>
+            `;
+        }
+
+        // =========================================================================
+        // ៤. RENDER តារាងប្រាក់ចំណាយសរុប
+        // =========================================================================
+        function handleAddExpense(e) {
+            e.preventDefault();
+            const date = document.getElementById('exp-date').value || getTodayStr();
+            const category = document.getElementById('exp-category').value.trim();
+            const supplier = document.getElementById('exp-supplier').value.trim() || '-';
+            const qty = parseFloat(document.getElementById('exp-qty').value) || 1;
+            const price = parseFloat(document.getElementById('exp-price').value) || 0;
+            const note = document.getElementById('exp-note').value.trim() || '-';
+            if (!category) return;
+
+            reportExtras.expenses.push({
+                id: 'exp-' + Date.now(),
+                date,
+                category,
+                supplier,
+                qty,
+                price,
+                note
+            });
+            saveReportExtras();
+            document.getElementById('exp-category').value = '';
+            document.getElementById('exp-supplier').value = '';
+            document.getElementById('exp-qty').value = '1';
+            document.getElementById('exp-price').value = '0';
+            document.getElementById('exp-note').value = '';
+            renderSection4Expense();
+            showToast('បានបន្ថែមប្រាក់ចំណាយរួចរាល់!');
+        }
+
+        function deleteExpense(id) {
+            reportExtras.expenses = reportExtras.expenses.filter(x => x.id !== id);
+            saveReportExtras();
+            renderSection4Expense();
+        }
+
+        function renderSection4Expense() {
+            const tbody = document.getElementById('sec4-tbody');
+            const tfoot = document.getElementById('sec4-tfoot');
+
+            const rows = [];
+
+            // ១. ទាញចំណាយប្រាក់ខែគ្រូដែលបើករួច ឬក្នុងបញ្ជីពី manager.html
+            managerData.teachers.forEach(t => {
+                let createdDate = getTodayStr();
+                if (t.id && t.id.startsWith('t-')) {
+                    const ts = Number(t.id.split('-')[1]);
+                    if (!isNaN(ts) && ts > 1000000000000) {
+                        const d = new Date(ts);
+                        createdDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    }
+                }
+                if (matchesDateFilter(createdDate)) {
+                    const netSalary = Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0));
+                    rows.push({
+                        id: t.id,
+                        date: createdDate,
+                        category: `បើកប្រាក់ខែគ្រូ (${t.name})`,
+                        supplier: 'OMIGA SCHOOL (Manager)',
+                        qty: 1,
+                        price: netSalary,
+                        total: netSalary,
+                        note: `${t.subject || 'ទូទៅ'} • ${t.salaryStatus || ''}`,
+                        isManual: false
+                    });
+                }
+            });
+
+            // ២. ទាញចំណាយបន្ថែមដែលបញ្ចូលក្នុង report.html
+            reportExtras.expenses.forEach(exp => {
+                if (matchesDateFilter(exp.date)) {
+                    const qty = Number(exp.qty) || 1;
+                    const price = Number(exp.price) || 0;
+                    rows.push({
+                        id: exp.id,
+                        date: exp.date,
+                        category: exp.category,
+                        supplier: exp.supplier,
+                        qty,
+                        price,
+                        total: qty * price,
+                        note: exp.note,
+                        isManual: true
+                    });
+                }
+            });
+
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">មិនទាន់មានទិន្នន័យប្រាក់ចំណាយក្នុងអំឡុងពេលនេះទេ</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            let grandTotal = 0;
+
+            tbody.innerHTML = rows.map((r, i) => {
+                grandTotal += r.total;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-semibold">${i + 1}</td>
+                        <td class="p-2.5 whitespace-nowrap font-semibold">${r.date}</td>
+                        <td class="p-2.5 font-bold text-slate-900">${r.category}</td>
+                        <td class="p-2.5 text-slate-700">${r.supplier}</td>
+                        <td class="p-2.5 text-center font-bold">${r.qty}</td>
+                        <td class="p-2.5 text-right whitespace-nowrap">${formatUsd(r.price)}</td>
+                        <td class="p-2.5 text-right font-extrabold text-rose-700 bg-rose-50/40 whitespace-nowrap">${formatUsd(r.total)}</td>
+                        <td class="p-2.5 text-slate-600">${r.note}</td>
+                        <td class="p-2.5 text-center no-print">
+                            ${r.isManual ? `<button type="button" onclick="deleteExpense('${r.id}')" class="text-rose-600 hover:text-rose-800"><i class="fas fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="6" class="p-2.5 text-right">ចំណាយសរុបរួម៖</td>
+                    <td class="p-2.5 text-right text-rose-900 bg-rose-200/60">${formatUsd(grandTotal)}</td>
+                    <td colspan="2"></td>
+                </tr>
+            `;
+        }
+
+        // =========================================================================
+        // ៥. RENDER តារាងចំណូលប្រចាំថ្ងៃ (ឈ្មោះសិស្សដែលបានបង់ប្រាក់)
+        // =========================================================================
+        function renderSection5DailyIncome() {
+            const selectedDay = document.getElementById('sec5-daily-date').value || getTodayStr();
+            const tbody = document.getElementById('sec5-tbody');
+            const tfoot = document.getElementById('sec5-tfoot');
+            const rate = getExchangeRate();
+
+            const indexedStudents = managerData.students.map((s, idx) => ({
+                ...s,
+                omgCode: formatStudentCode(idx)
+            }));
+
+            const paidToday = indexedStudents.filter(s => {
+                const isPaid = s.paymentStatus === 'សិស្សបង់ប្រាក់រួច';
+                const date = s.enrollDate || getTodayStr();
+                return isPaid && date === selectedDay;
+            });
+
+            if (!paidToday.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">មិនមានសិស្សបង់ប្រាក់នៅថ្ងៃទី ${selectedDay} ទេ</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            let sumKhr = 0, sumUsd = 0, sumTotalUsd = 0;
+
+            tbody.innerHTML = paidToday.map((s, i) => {
+                const b = computeStudentBillingDetails(s);
+                sumKhr += b.fineKhr;
+                sumUsd += b.baseUsd;
+                sumTotalUsd += b.totalUsd;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-semibold">${i + 1}</td>
+                        <td class="p-2.5 font-bold text-blue-700">${s.omgCode}</td>
+                        <td class="p-2.5 font-extrabold text-slate-900">${s.name}</td>
+                        <td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-bold">${s.className}</span></td>
+                        <td class="p-2.5 font-semibold">${selectedDay}</td>
+                        <td class="p-2.5 text-right font-bold text-rose-700">${formatKhr(b.fineKhr)}</td>
+                        <td class="p-2.5 text-right font-bold text-emerald-700">${formatUsd(b.baseUsd)}</td>
+                        <td class="p-2.5 text-right font-extrabold text-amber-900 bg-amber-50/50">
+                            ${formatUsd(b.totalUsd)} <span class="text-[10px] font-normal text-slate-500">(${formatKhr(b.totalUsd * rate)})</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="5" class="p-2.5 text-right">សរុបទឹកប្រាក់ប្រចាំថ្ងៃ (${paidToday.length} នាក់)៖</td>
+                    <td class="p-2.5 text-right text-rose-800">${formatKhr(sumKhr)}</td>
+                    <td class="p-2.5 text-right text-emerald-800">${formatUsd(sumUsd)}</td>
+                    <td class="p-2.5 text-right text-amber-950 bg-amber-200/60">${formatUsd(sumTotalUsd)} (${formatKhr(sumTotalUsd * rate)})</td>
+                </tr>
+            `;
+        }
+
+        // =========================================================================
+        // ៦. RENDER តារាងសរុបវត្តមានសិស្ស
+        // =========================================================================
+        function handleAddManualStuAtt(e) {
+            e.preventDefault();
+            const date = document.getElementById('matt-stu-date').value || getTodayStr();
+            const label = document.getElementById('matt-stu-class').value.trim();
+            const present = parseInt(document.getElementById('matt-stu-present').value, 10) || 0;
+            const late = parseInt(document.getElementById('matt-stu-late').value, 10) || 0;
+            const early = parseInt(document.getElementById('matt-stu-early').value, 10) || 0;
+            const excused = parseInt(document.getElementById('matt-stu-excused').value, 10) || 0;
+            const absent = parseInt(document.getElementById('matt-stu-absent').value, 10) || 0;
+
+            reportExtras.manualStuAtt.push({
+                id: 'mstu-' + Date.now(),
+                date, label, present, late, early, excused, absent
+            });
+            saveReportExtras();
+            renderSection6StudentAttendance();
+            showToast('បានបំពេញទិន្នន័យវត្តមានសិស្សបន្ថែម!');
+        }
+
+        function deleteManualStuAtt(id) {
+            reportExtras.manualStuAtt = reportExtras.manualStuAtt.filter(x => x.id !== id);
+            saveReportExtras();
+            renderSection6StudentAttendance();
+        }
+
+        function renderSection6StudentAttendance() {
+            const tbody = document.getElementById('sec6-tbody');
+            const tfoot = document.getElementById('sec6-tfoot');
+            const rows = [];
+
+            // ១. ទាញវត្តមានសិស្សពី manager.html
+            Object.entries(managerData.studentAttendance || {}).forEach(([date, dayMap]) => {
+                if (!matchesDateFilter(date)) return;
+                let present = 0, late = 0, early = 0, excused = 0, absent = 0;
+
+                // រាប់តាមសិស្សទាំងអស់ក្នុង managerData.students ឬតាម dayMap
+                if (managerData.students.length > 0) {
+                    managerData.students.forEach(s => {
+                        const st = dayMap[s.id] || 'វត្តមាន';
+                        if (st === 'វត្តមាន') present++;
+                        else if (st === 'មកយឺត') late++;
+                        else if (st === 'សុំចេញមុន') early++;
+                        else if (st === 'មានច្បាប់') excused++;
+                        else if (st === 'អត់ច្បាប់') absent++;
+                    });
+                } else {
+                    Object.values(dayMap).forEach(st => {
+                        if (st === 'វត្តមាន') present++;
+                        else if (st === 'មកយឺត') late++;
+                        else if (st === 'សុំចេញមុន') early++;
+                        else if (st === 'មានច្បាប់') excused++;
+                        else if (st === 'អត់ច្បាប់') absent++;
+                    });
+                }
+
+                rows.push({
+                    id: 'mgr-' + date,
+                    date,
+                    label: 'គ្រប់ថ្នាក់ (Manager.html)',
+                    present, late, early, excused, absent,
+                    isManual: false
+                });
+            });
+
+            // ២. ទាញវត្តមានសិស្សដែលបំពេញបន្ថែម
+            reportExtras.manualStuAtt.forEach(item => {
+                if (matchesDateFilter(item.date)) {
+                    rows.push({
+                        ...item,
+                        label: `${item.label} (បំពេញបន្ថែម)`,
+                        isManual: true
+                    });
+                }
+            });
+
+            rows.sort((a, b) => b.date.localeCompare(a.date));
+
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">មិនទាន់មានទិន្នន័យវត្តមានសិស្សក្នុងអំឡុងពេលនេះទេ</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            let tP = 0, tL = 0, tE = 0, tEx = 0, tAb = 0, tAll = 0;
+
+            tbody.innerHTML = rows.map((r, i) => {
+                const rowTotal = r.present + r.late + r.early + r.excused + r.absent;
+                tP += r.present; tL += r.late; tE += r.early; tEx += r.excused; tAb += r.absent; tAll += rowTotal;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-semibold">${i + 1}</td>
+                        <td class="p-2.5 font-bold whitespace-nowrap">${r.date}</td>
+                        <td class="p-2.5 font-bold text-slate-800">${r.label}</td>
+                        <td class="p-2.5 text-center font-bold text-emerald-700">${r.present}</td>
+                        <td class="p-2.5 text-center font-bold text-amber-700">${r.late}</td>
+                        <td class="p-2.5 text-center font-bold text-sky-700">${r.early}</td>
+                        <td class="p-2.5 text-center font-bold text-indigo-700">${r.excused}</td>
+                        <td class="p-2.5 text-center font-bold text-rose-700">${r.absent}</td>
+                        <td class="p-2.5 text-center font-extrabold text-teal-900 bg-teal-50/50">${rowTotal}</td>
+                        <td class="p-2.5 text-center no-print">
+                            ${r.isManual ? `<button type="button" onclick="deleteManualStuAtt('${r.id}')" class="text-rose-600 hover:text-rose-800"><i class="fas fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="3" class="p-2.5 text-right">សរុបវត្តមានសិស្សរួម៖</td>
+                    <td class="p-2.5 text-center text-emerald-800">${tP}</td>
+                    <td class="p-2.5 text-center text-amber-800">${tL}</td>
+                    <td class="p-2.5 text-center text-sky-800">${tE}</td>
+                    <td class="p-2.5 text-center text-indigo-800">${tEx}</td>
+                    <td class="p-2.5 text-center text-rose-800">${tAb}</td>
+                    <td class="p-2.5 text-center text-teal-950 bg-teal-200/60">${tAll}</td>
+                    <td class="no-print"></td>
+                </tr>
+            `;
+        }
+
+        // =========================================================================
+        // ៧. RENDER តារាងសរុបវត្តមានគ្រូបង្រៀន
+        // =========================================================================
+        function handleAddManualTeaAtt(e) {
+            e.preventDefault();
+            const date = document.getElementById('matt-tea-date').value || getTodayStr();
+            const label = document.getElementById('matt-tea-name').value.trim();
+            const present = parseInt(document.getElementById('matt-tea-present').value, 10) || 0;
+            const late = parseInt(document.getElementById('matt-tea-late').value, 10) || 0;
+            const early = parseInt(document.getElementById('matt-tea-early').value, 10) || 0;
+            const excused = parseInt(document.getElementById('matt-tea-excused').value, 10) || 0;
+            const absent = parseInt(document.getElementById('matt-tea-absent').value, 10) || 0;
+
+            reportExtras.manualTeaAtt.push({
+                id: 'mtea-' + Date.now(),
+                date, label, present, late, early, excused, absent
+            });
+            saveReportExtras();
+            renderSection7TeacherAttendance();
+            showToast('បានបំពេញទិន្នន័យវត្តមានគ្រូបន្ថែម!');
+        }
+
+        function deleteManualTeaAtt(id) {
+            reportExtras.manualTeaAtt = reportExtras.manualTeaAtt.filter(x => x.id !== id);
+            saveReportExtras();
+            renderSection7TeacherAttendance();
+        }
+
+        function renderSection7TeacherAttendance() {
+            const tbody = document.getElementById('sec7-tbody');
+            const tfoot = document.getElementById('sec7-tfoot');
+            const rows = [];
+
+            // ១. ទាញវត្តមានគ្រូពី manager.html
+            Object.entries(managerData.teacherAttendance || {}).forEach(([date, dayMap]) => {
+                if (!matchesDateFilter(date)) return;
+                let present = 0, late = 0, early = 0, excused = 0, absent = 0;
+
+                if (managerData.teachers.length > 0) {
+                    managerData.teachers.forEach(t => {
+                        const st = dayMap[t.id] || 'វត្តមាន';
+                        if (st === 'វត្តមាន') present++;
+                        else if (st === 'មកយឺត') late++;
+                        else if (st === 'សុំចេញមុន') early++;
+                        else if (st === 'មានច្បាប់') excused++;
+                        else if (st === 'អត់ច្បាប់') absent++;
+                    });
+                } else {
+                    Object.values(dayMap).forEach(st => {
+                        if (st === 'វត្តមាន') present++;
+                        else if (st === 'មកយឺត') late++;
+                        else if (st === 'សុំចេញមុន') early++;
+                        else if (st === 'មានច្បាប់') excused++;
+                        else if (st === 'អត់ច្បាប់') absent++;
+                    });
+                }
+
+                rows.push({
+                    id: 'mgr-t-' + date,
+                    date,
+                    label: 'គ្រូបង្រៀនសរុប (Manager.html)',
+                    present, late, early, excused, absent,
+                    isManual: false
+                });
+            });
+
+            // ២. ទាញវត្តមានគ្រូដែលបំពេញបន្ថែម
+            reportExtras.manualTeaAtt.forEach(item => {
+                if (matchesDateFilter(item.date)) {
+                    rows.push({
+                        ...item,
+                        label: `${item.label} (បំពេញបន្ថែម)`,
+                        isManual: true
+                    });
+                }
+            });
+
+            rows.sort((a, b) => b.date.localeCompare(a.date));
+
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">មិនទាន់មានទិន្នន័យវត្តមានគ្រូបង្រៀនក្នុងអំឡុងពេលនេះទេ</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            let tP = 0, tL = 0, tE = 0, tEx = 0, tAb = 0, tAll = 0;
+
+            tbody.innerHTML = rows.map((r, i) => {
+                const rowTotal = r.present + r.late + r.early + r.excused + r.absent;
+                tP += r.present; tL += r.late; tE += r.early; tEx += r.excused; tAb += r.absent; tAll += rowTotal;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-semibold">${i + 1}</td>
+                        <td class="p-2.5 font-bold whitespace-nowrap">${r.date}</td>
+                        <td class="p-2.5 font-bold text-slate-800">${r.label}</td>
+                        <td class="p-2.5 text-center font-bold text-emerald-700">${r.present}</td>
+                        <td class="p-2.5 text-center font-bold text-amber-700">${r.late}</td>
+                        <td class="p-2.5 text-center font-bold text-sky-700">${r.early}</td>
+                        <td class="p-2.5 text-center font-bold text-indigo-700">${r.excused}</td>
+                        <td class="p-2.5 text-center font-bold text-rose-700">${r.absent}</td>
+                        <td class="p-2.5 text-center font-extrabold text-purple-900 bg-purple-50/50">${rowTotal}</td>
+                        <td class="p-2.5 text-center no-print">
+                            ${r.isManual ? `<button type="button" onclick="deleteManualTeaAtt('${r.id}')" class="text-rose-600 hover:text-rose-800"><i class="fas fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="3" class="p-2.5 text-right">សរុបវត្តមានគ្រូបង្រៀនរួម៖</td>
+                    <td class="p-2.5 text-center text-emerald-800">${tP}</td>
+                    <td class="p-2.5 text-center text-amber-800">${tL}</td>
+                    <td class="p-2.5 text-center text-sky-800">${tE}</td>
+                    <td class="p-2.5 text-center text-indigo-800">${tEx}</td>
+                    <td class="p-2.5 text-center text-rose-800">${tAb}</td>
+                    <td class="p-2.5 text-center text-purple-950 bg-purple-200/60">${tAll}</td>
+                    <td class="no-print"></td>
+                </tr>
+            `;
+        }
+
+        function renderAllReports() {
+            syncFilterValuesFromDOM();
+            renderSection1Students();
+            renderSection2Teachers();
+            renderSection3Income();
+            renderSection4Expense();
+            renderSection5DailyIncome();
+            renderSection6StudentAttendance();
+            renderSection7TeacherAttendance();
+        }
+
+        // ទាញយករបាយការណ៍ទាំង ៧ ជា Excel
+        function exportAllReportsToExcel() {
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: បញ្ជីឈ្មោះសិស្ស
+            const s1 = managerData.students.map((s, idx) => {
+                const b = computeStudentBillingDetails(s);
+                return {
+                    'លេខរៀង': formatStudentCode(idx),
+                    'ឈ្មោះសិស្ស': s.name,
+                    'ភេទ': s.gender,
+                    'ចំនួនមុខវិជ្ជា': (s.subjects || []).length,
+                    'កាលបរិច្ឆេទចូលរៀន': b.enrollDate,
+                    'កាលបរិច្ឆេទត្រូវបង់': b.dueDate,
+                    'កាលបរិច្ឆេទផុតកំណត់': b.expiryDate,
+                    'ប្រាក់ត្រូវបង់ ($)': b.baseUsd,
+                    'ប្រាក់ពិន័យ (៛)': b.fineKhr,
+                    'ប្រាក់សរុបដែលត្រូវបង់ ($)': Number(b.totalUsd.toFixed(2)),
+                    'ស្ថានភាព': s.paymentStatus
+                };
+            });
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s1), '១_បញ្ជីសិស្ស');
+
+            // Sheet 2: បញ្ជីគ្រូបង្រៀន
+            const s2 = managerData.teachers.map((t, idx) => ({
+                'ល.រ': idx + 1,
+                'ឈ្មោះគ្រូ': t.name,
+                'ភេទ': t.gender || '-',
+                'មុខវិជ្ជាបង្រៀន': t.subject,
+                'ប្រាក់ខែគោល ($)': t.baseSalary,
+                'ប្រាក់បន្ថែម ($)': t.bonus,
+                'កាត់ប្រាក់ ($)': t.deduction,
+                'ត្រូវបើកសរុប ($)': Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0))
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s2), '២_បញ្ជីគ្រូបង្រៀន');
+
+            // Sheet 4: ចំណាយបន្ថែម
+            const s4 = reportExtras.expenses.map((e, idx) => ({
+                'លេខរៀង': idx + 1,
+                'កាលបរិច្ឆេទ': e.date,
+                'ប្រភេទចំណាយ': e.category,
+                'អ្នកផ្គត់ផ្គង់': e.supplier,
+                'បរិមាណ': e.qty,
+                'តម្លៃឯកតា ($)': e.price,
+                'តម្លៃសរុប ($)': e.qty * e.price,
+                'ផ្សេងៗ': e.note
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s4), '៤_ចំណាយផ្សេងៗ');
+
+            XLSX.writeFile(wb, `OMIGA_SCHOOL_Report_${getTodayStr()}.xlsx`);
+            showToast('បានទាញយកឯកសាររបាយការណ៍ Excel រួចរាល់!');
+        }
+
+        // កំណត់តម្លៃដំបូងពេលបើកទំព័រ
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = getTodayStr();
+            const currentYear = new Date().getFullYear();
+            const currentMonth = today.slice(0, 7);
+
+            document.getElementById('filter-date').value = today;
+            document.getElementById('filter-month').value = currentMonth;
+            document.getElementById('sec5-daily-date').value = today;
+            document.getElementById('inc-date').value = today;
+            document.getElementById('exp-date').value = today;
+            document.getElementById('matt-stu-date').value = today;
+            document.getElementById('matt-tea-date').value = today;
+
+            // បង្កើតជម្រើសឆ្នាំ (2024 - 2030)
+            const yearSelects = ['filter-year', 'filter-sem-year'];
+            yearSelects.forEach(id => {
+                const el = document.getElementById(id);
+                for (let y = currentYear - 2; y <= currentYear + 4; y++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = `ឆ្នាំ ${y}`;
+                    if (y === currentYear) opt.selected = true;
+                    el.appendChild(opt);
+                }
+            });
+
+            loadReportExtras();
+            syncFromManager(false);
+            setFilterMode('all');
+
+            // ធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិពេល manager.html មានការកែប្រែក្នុង Tab ផ្សេង
+            window.addEventListener('storage', (e) => {
+                if (MANAGER_STORAGE_KEYS.includes(e.key)) {
+                    syncFromManager(false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

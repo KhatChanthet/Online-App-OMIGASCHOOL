@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMIGA SCHOOL - ប្រព័ន្ធសម្រាប់គ្រូបង្រៀន (Teacher Portal)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', '"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#1e1b4b',
+                            dark: '#131033',
+                            light: '#eef2ff'
+                        },
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .model-card {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 0 1px 1px rgba(15, 23, 42, 0.04);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            height: 5px;
+            width: 5px;
+        }
+        .no-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-full-width {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            .model-card {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-primary-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 no-print"></div>
+
+    <!-- ===================================================================== -->
+    <!-- TEACHER FORM 1: LOGIN PAGE (WITH GRADE LEVEL SELECTION 7-12)          -->
+    <!-- ===================================================================== -->
+    <section id="t-form-1" class="app-form min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-950 via-blue-900 to-indigo-950 relative overflow-hidden">
+        <div class="absolute -top-28 -left-28 w-96 h-96 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 -right-24 w-80 h-80 bg-amber-300/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-28 left-1/3 w-96 h-96 bg-indigo-500/25 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="model-card w-full max-w-md p-8 relative z-10 border border-white/40 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-tr from-blue-600 via-indigo-600 to-sky-500 text-white shadow-lg shadow-blue-600/30 mb-3">
+                    <i class="fas fa-chalkboard-teacher text-3xl"></i>
+                </div>
+                <div class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-sky-100 to-indigo-100 text-blue-800 border border-blue-200/80 mb-2">
+                    TEACHER PORTAL • ប្រព័ន្ធសម្រាប់គ្រូបង្រៀន
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-900 via-indigo-800 to-sky-700 bg-clip-text text-transparent">
+                    OMIGA SCHOOL
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">ចូលប្រើប្រាស់តាមកម្រិតថ្នាក់ (ទី៧ – ទី១២)</p>
+            </div>
+
+            <form id="teacher-login-form" onsubmit="handleTeacherLogin(event)" class="space-y-3.5">
+                <div>
+                    <label for="t-login-username" class="block text-xs font-bold text-slate-700 mb-1">
+                        ឈ្មោះគ្រូបង្រៀន (Username) <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-blue-500">
+                            <i class="fas fa-user-tie"></i>
+                        </span>
+                        <input id="t-login-username" type="text" required placeholder="ឧ. គ្រូ សុខា ឬ teacher" class="w-full pl-11 pr-4 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+                </div>
+
+                <!-- ជ្រើសរើសកម្រិតថ្នាក់ទី៧ ដល់ ទី១២ -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="t-login-grade" class="block text-xs font-bold text-slate-700 mb-1">
+                            កម្រិតថ្នាក់ <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-emerald-600 pointer-events-none">
+                                <i class="fas fa-layer-group text-xs"></i>
+                            </span>
+                            <select id="t-login-grade" required onchange="updateLoginSectionOptions()" class="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 outline-none bg-white text-sm font-bold text-navy">
+                                <option value="7">ថ្នាក់ទី៧</option>
+                                <option value="8">ថ្នាក់ទី៨</option>
+                                <option value="9">ថ្នាក់ទី៩</option>
+                                <option value="10">ថ្នាក់ទី១០</option>
+                                <option value="11">ថ្នាក់ទី១១</option>
+                                <option value="12">ថ្នាក់ទី១២</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="t-login-section" class="block text-xs font-bold text-slate-700 mb-1">
+                            បន្ទប់ថ្នាក់ (Section)
+                        </label>
+                        <select id="t-login-section" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 outline-none bg-white text-sm font-bold text-slate-700">
+                            <option value="ALL">គ្រប់បន្ទប់ (7A-7D)</option>
+                            <option value="7A">ថ្នាក់ 7A</option>
+                            <option value="7B">ថ្នាក់ 7B</option>
+                            <option value="7C">ថ្នាក់ 7C</option>
+                            <option value="7D">ថ្នាក់ 7D</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="t-login-password" class="block text-xs font-bold text-slate-700 mb-1">
+                        ពាក្យសម្ងាត់ (Password) <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-indigo-500">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input id="t-login-password" type="password" required value="123456" placeholder="បញ្ចូលពាក្យសម្ងាត់" class="w-full pl-11 pr-11 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600">
+                            <i id="login-eye-icon" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs px-1 pt-0.5">
+                    <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ប្រព័ន្ធស្រង់វត្តមាន និងពិន្ទុ
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-slate-500 font-semibold">
+                        <i class="fas fa-shield-alt text-amber-600"></i> សិទ្ធិគ្រូបង្រៀន
+                    </span>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-5 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-full shadow-lg shadow-blue-600/25 hover:shadow-xl transition-all flex items-center justify-center gap-2 text-sm mt-2">
+                    <span>ចូលប្រើប្រាស់ប្រព័ន្ធគ្រូបង្រៀន</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
+                រក្សាសិទ្ធិ © 2026 OMIGA SCHOOL • Teacher Portal
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TEACHER FORM 2: TEACHER DASHBOARD                                     -->
+    <!-- ===================================================================== -->
+    <section id="t-form-2" class="app-form hidden min-h-screen flex-col">
+        <header class="bg-navy text-white shadow-lg sticky top-0 z-30 no-print">
+            <div class="max-w-[1680px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-base font-bold border border-white/20">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <h1 class="text-sm md:text-base font-extrabold tracking-wide">OMIGA TEACHER DASHBOARD</h1>
+                            <span id="t-grade-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">ថ្នាក់ទី៧</span>
+                            <span id="active-semester-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">ឆមាសទី១</span>
+                        </div>
+                        <p class="text-[11px] text-indigo-200">
+                            គ្រូបង្រៀន៖ <strong class="t-user-label text-white">គ្រូបង្រៀន</strong> • ផ្ទាំងគ្រប់គ្រងវត្តមាន និងពិន្ទុប្រចាំថ្នាក់
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="syncFromMainWebsite(true)" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition shadow">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Sync ទិន្នន័យ</span>
+                    </button>
+
+                    <div class="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full border border-white/15 text-[11px]">
+                        <i class="fas fa-calendar-day text-amber-300"></i>
+                        <input type="date" id="dash-date" onchange="updateTeacherDashboardStats()" class="bg-transparent text-white font-semibold outline-none text-[11px]">
+                    </div>
+
+                    <div class="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
+                        <button type="button" onclick="setSemester(1)" class="sem-btn-1 px-3 py-1 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold shadow">
+                            ឆមាសទី១
+                        </button>
+                        <button type="button" onclick="setSemester(2)" class="sem-btn-2 px-3 py-1 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white hover:bg-white/10">
+                            ឆមាសទី២
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="logoutTeacher()" class="px-3 py-1 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white text-[11px] font-semibold flex items-center gap-1 transition shadow">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>ចាកចេញ</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 py-5 space-y-5">
+            <!-- 3 Main Feature Cards for Teacher -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button type="button" onclick="openFeatureWorkspace(3)" class="model-card p-5 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-amber-500/40 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">មុខងារទី ១</span>
+                        <h3 class="font-extrabold text-slate-900 text-base mt-1">វត្តមានសិស្ស</h3>
+                        <p id="f2-card-att-stu" class="text-xs font-bold text-amber-600 mt-0.5">វត្តមាន 0/0 នាក់</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openFeatureWorkspace(4)" class="model-card p-5 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-indigo-500/40 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">មុខងារទី ២</span>
+                        <h3 class="font-extrabold text-slate-900 text-base mt-1">វត្តមានគ្រូ</h3>
+                        <p id="f2-card-att-tea" class="text-xs font-bold text-indigo-600 mt-0.5">វត្តមាន 0/0 នាក់</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openFeatureWorkspace(5)" class="model-card p-5 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-purple-500/40 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">មុខងារទី ៣</span>
+                        <h3 class="font-extrabold text-slate-900 text-base mt-1">ពិន្ទុខែទាំង១២ និងឆមាស</h3>
+                        <p id="f2-card-scores" class="text-xs font-bold text-purple-600 mt-0.5">បញ្ចូលពិន្ទុ & គណនាមធ្យមភាគ</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Live Attendance Summary Panels -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <!-- Student Attendance Summary -->
+                <div class="model-card p-5 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-sm md:text-base font-extrabold text-navy flex items-center gap-2">
+                                <i class="fas fa-user-graduate text-emerald-600"></i> សរុបវត្តមានសិស្ស (<span class="t-grade-text">ថ្នាក់ទី៧</span>)
+                            </h2>
+                            <p class="text-[11px] text-slate-500">បូកសរុប៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់</p>
+                        </div>
+                        <button type="button" onclick="openFeatureWorkspace(3)" class="px-3.5 py-1.5 rounded-full bg-navy text-white text-[11px] font-bold hover:bg-navy-dark transition">
+                            ស្រង់វត្តមានសិស្ស <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div id="dash-stu-5cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+                    <div class="overflow-x-auto max-h-60 overflow-y-auto border border-slate-100 rounded-2xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="sticky top-0 bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="py-2 px-2.5 font-bold">ថ្នាក់</th>
+                                    <th class="py-2 px-2 text-center font-bold text-emerald-700">វត្តមាន</th>
+                                    <th class="py-2 px-2 text-center font-bold text-amber-700">មកយឺត</th>
+                                    <th class="py-2 px-2 text-center font-bold text-sky-700">សុំចេញមុន</th>
+                                    <th class="py-2 px-2 text-center font-bold text-indigo-700">មានច្បាប់</th>
+                                    <th class="py-2 px-2 text-center font-bold text-rose-700">អត់ច្បាប់</th>
+                                    <th class="py-2 px-2 text-center font-bold">សរុប</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-stu-summary-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Teacher Attendance Summary -->
+                <div class="model-card p-5 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-sm md:text-base font-extrabold text-navy flex items-center gap-2">
+                                <i class="fas fa-chalkboard-teacher text-indigo-600"></i> សរុបវត្តមានគ្រូបង្រៀន (ប្រចាំថ្ងៃ)
+                            </h2>
+                            <p class="text-[11px] text-slate-500">បូកសរុប៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់</p>
+                        </div>
+                        <button type="button" onclick="openFeatureWorkspace(4)" class="px-3.5 py-1.5 rounded-full bg-navy text-white text-[11px] font-bold hover:bg-navy-dark transition">
+                            ស្រង់វត្តមានគ្រូ <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div id="dash-tea-5cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+                    <div class="overflow-x-auto max-h-60 overflow-y-auto border border-slate-100 rounded-2xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="sticky top-0 bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="py-2 px-2.5 font-bold">#</th>
+                                    <th class="py-2 px-2.5 font-bold">ឈ្មោះគ្រូ</th>
+                                    <th class="py-2 px-2.5 font-bold">មុខវិជ្ជា</th>
+                                    <th class="py-2 px-2.5 text-center font-bold">ស្ថានភាពថ្ងៃនេះ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-tea-summary-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TEACHER FORM 3: WORKSPACE (THE 3 CORE FEATURES)                       -->
+    <!-- ===================================================================== -->
+    <section id="t-form-3" class="app-form hidden min-h-screen flex-col">
+        <header class="bg-navy text-white shadow-md sticky top-0 z-30 no-print">
+            <div class="max-w-[1680px] mx-auto px-3 py-2 space-y-1.5">
+                <!-- Row 1: Compact Top Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="showTeacherForm(2)" class="px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] flex items-center gap-1.5 shadow transition">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Dashboard</span>
+                        </button>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span id="f3-grade-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-white/15 text-amber-300">ថ្នាក់ទី៧</span>
+                            <h1 id="f3-current-feature-title" class="text-xs md:text-sm font-extrabold">វត្តមានសិស្ស</h1>
+                            <span class="sem-badge px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">ឆមាសទី១</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="syncFromMainWebsite(true)" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition">
+                            <i class="fas fa-sync-alt"></i>
+                            <span class="hidden sm:inline">Sync ទិន្នន័យ</span>
+                        </button>
+
+                        <div class="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
+                            <button type="button" onclick="setSemester(1)" class="sem-btn-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold">ឆមាសទី១</button>
+                            <button type="button" onclick="setSemester(2)" class="sem-btn-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white">ឆមាសទី២</button>
+                        </div>
+
+                        <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold flex items-center gap-1 transition">
+                            <i class="fas fa-print"></i>
+                            <span class="hidden sm:inline">បោះពុម្ព</span>
+                        </button>
+
+                        <button type="button" onclick="logoutTeacher()" class="px-2.5 py-1 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white text-[11px] font-semibold flex items-center gap-1 transition">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span class="hidden sm:inline">ចាកចេញ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Row 2: Grade & Section Filter Bar -->
+                <div id="grade-dropdown-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1.5 border-t border-white/10"></div>
+            </div>
+        </header>
+
+        <!-- 3 Feature Navigation Tabs -->
+        <nav class="bg-white/95 backdrop-blur-xs border-b border-slate-200 sticky top-[76px] sm:top-[72px] z-20 no-print">
+            <div class="max-w-[1680px] mx-auto px-3">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2" id="menu-tabs-bar">
+                    <button type="button" onclick="openFeatureWorkspace(3)" id="tab-3" class="menu-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all bg-navy-light text-navy border border-navy/20">
+                        <span class="w-4 h-4 rounded-full bg-navy text-white text-[10px] flex items-center justify-center">1</span>
+                        វត្តមានសិស្ស
+                    </button>
+                    <button type="button" onclick="openFeatureWorkspace(4)" id="tab-4" class="menu-tab px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
+                        <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">2</span>
+                        វត្តមានគ្រូ
+                    </button>
+                    <button type="button" onclick="openFeatureWorkspace(5)" id="tab-5" class="menu-tab px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
+                        <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">3</span>
+                        ពិន្ទុតាមខែទាំង១២និងឆមាស
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Content Area (3 Core Teacher Features Only) -->
+        <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 md:px-4 py-4 print-full-width">
+
+            <!-- FEATURE 1 (MENU 3): វត្តមានសិស្ស -->
+            <div id="menu-3" class="menu-section space-y-5">
+                <div class="model-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-extrabold text-navy">ស្រង់វត្តមានសិស្សប្រចាំថ្ងៃ & តារាងសរុប</h2>
+                            <p class="text-[11px] text-slate-500">ស្ថានភាព៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់ (រក្សាទុកស្វ័យប្រវត្តិ)</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 no-print">
+                            <select id="m3-class" onchange="renderMenu3()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
+                            <input type="date" id="m3-date" onchange="renderMenu3()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white">
+                            <button type="button" onclick="markAllStudentAttendance('វត្តមាន')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+                                <i class="fas fa-check-double mr-1"></i> វត្តមានទាំងអស់
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="m3-summary-cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+                    <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
+                        <div class="text-xs font-extrabold text-navy mb-2 flex items-center gap-1.5">
+                            <i class="fas fa-table"></i> តារាងបង្ហាញសរុបវត្តមានសិស្សតាមថ្នាក់
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs bg-white rounded-xl overflow-hidden">
+                                <thead>
+                                    <tr class="bg-navy text-white">
+                                        <th class="py-2 px-3 font-bold">ថ្នាក់</th>
+                                        <th class="py-2 px-2 text-center font-bold">វត្តមាន</th>
+                                        <th class="py-2 px-2 text-center font-bold">មកយឺត</th>
+                                        <th class="py-2 px-2 text-center font-bold">សុំចេញមុន</th>
+                                        <th class="py-2 px-2 text-center font-bold">មានច្បាប់</th>
+                                        <th class="py-2 px-2 text-center font-bold">អត់ច្បាប់</th>
+                                        <th class="py-2 px-2 text-center font-bold">សរុបសិស្ស</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="m3-summary-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b">
+                                    <th class="p-2.5 font-bold">#</th>
+                                    <th class="p-2.5 font-bold">ឈ្មោះសិស្ស</th>
+                                    <th class="p-2.5 font-bold">ភេទ</th>
+                                    <th class="p-2.5 font-bold">ថ្នាក់</th>
+                                    <th class="p-2.5 font-bold text-center">ស្ថានភាពវត្តមាន</th>
+                                </tr>
+                            </thead>
+                            <tbody id="m3-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FEATURE 2 (MENU 4): វត្តមានគ្រូ -->
+            <div id="menu-4" class="menu-section hidden space-y-5">
+                <div class="model-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-extrabold text-navy">ស្រង់វត្តមានគ្រូបង្រៀន & តារាងសរុប</h2>
+                            <p class="text-[11px] text-slate-500">ស្ថានភាព៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់ (រក្សាទុកស្វ័យប្រវត្តិ)</p>
+                        </div>
+                        <input type="date" id="m4-date" onchange="renderMenu4()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white no-print">
+                    </div>
+
+                    <div id="m4-summary-cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+                    <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
+                        <div class="text-xs font-extrabold text-navy mb-2 flex items-center gap-1.5">
+                            <i class="fas fa-table"></i> តារាងបង្ហាញសរុបវត្តមានគ្រូបង្រៀន
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs bg-white rounded-xl overflow-hidden">
+                                <thead>
+                                    <tr class="bg-navy text-white">
+                                        <th class="py-2 px-3 text-center font-bold">វត្តមាន</th>
+                                        <th class="py-2 px-3 text-center font-bold">មកយឺត</th>
+                                        <th class="py-2 px-3 text-center font-bold">សុំចេញមុន</th>
+                                        <th class="py-2 px-3 text-center font-bold">មានច្បាប់</th>
+                                        <th class="py-2 px-3 text-center font-bold">អត់ច្បាប់</th>
+                                        <th class="py-2 px-3 text-center font-bold">គ្រូសរុប</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="m4-summary-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b">
+                                    <th class="p-2.5 font-bold">#</th>
+                                    <th class="p-2.5 font-bold">ឈ្មោះគ្រូ</th>
+                                    <th class="p-2.5 font-bold">មុខវិជ្ជា</th>
+                                    <th class="p-2.5 font-bold text-center">ស្ថានភាពវត្តមាន</th>
+                                </tr>
+                            </thead>
+                            <tbody id="m4-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FEATURE 3 (MENU 5): ពិន្ទុតាមខែទាំង១២និងឆមាស -->
+            <div id="menu-5" class="menu-section hidden space-y-5">
+                <div class="model-card p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-bold text-navy">ពិន្ទុសិស្សតាមខែទាំង១២ និងមធ្យមភាគឆមាស</h2>
+                            <p class="text-[11px] text-slate-500">ឆមាសទី១ (តុលា–មីនា) • ឆមាសទី២ (មេសា–កញ្ញា) — គណនាមធ្យមភាគ និងនិទ្ទេសស្វ័យប្រវត្តិ</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 no-print">
+                            <select id="m5-filter-class" onchange="renderMenu5()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
+                            <button type="button" onclick="exportScoresExcel()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+                                <i class="fas fa-file-excel mr-1"></i> ទាញយក Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-navy text-white">
+                                    <th class="py-2 px-2 sticky left-0 bg-navy">#</th>
+                                    <th class="py-2 px-2 sticky left-8 bg-navy">ឈ្មោះសិស្ស</th>
+                                    <th class="py-2 px-2">ថ្នាក់</th>
+                                    <!-- ឆមាសទី១: តុលា - មីនា -->
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែតុលា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែវិច្ឆិកា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែធ្នូ</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមករា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែកុម្ភៈ</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមីនា</th>
+                                    <th class="py-2 px-2 text-center bg-amber-600 whitespace-nowrap">មធ្យមឆ១</th>
+                                    <!-- ឆមាសទី២: មេសា - កញ្ញា -->
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមេសា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែឧសភា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមិថុនា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែកក្កដា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែសីហា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែកញ្ញា</th>
+                                    <th class="py-2 px-2 text-center bg-teal-600 whitespace-nowrap">មធ្យមឆ២</th>
+                                    <th class="py-2 px-2 text-center bg-blue-700 whitespace-nowrap">មធ្យមឆ្នាំ</th>
+                                    <th class="py-2 px-2 text-center whitespace-nowrap">និទ្ទេស</th>
+                                </tr>
+                            </thead>
+                            <tbody id="m5-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Subject Scores Table -->
+                <div class="model-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base font-bold text-navy">តារាងបង្ហាញពិន្ទុ និងនិទ្ទេសតាមមុខវិជ្ជា</h3>
+                            <p class="text-[11px] text-slate-500">បញ្ចូលពិន្ទុសិស្សតាមមុខវិជ្ជា (រក្សាទុកស្វ័យប្រវត្តិ)</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 no-print">
+                            <select id="m5-sub-class" onchange="renderSubjectScoresByClass()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
+                            <select id="m5-sub-period" onchange="renderSubjectScoresByClass()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold">
+                                <option value="M10">ខែតុលា (ឆ១)</option>
+                                <option value="M11">ខែវិច្ឆិកា (ឆ១)</option>
+                                <option value="M12">ខែធ្នូ (ឆ១)</option>
+                                <option value="M01">ខែមករា (ឆ១)</option>
+                                <option value="M02">ខែកុម្ភៈ (ឆ១)</option>
+                                <option value="M03">ខែមីនា (ឆ១)</option>
+                                <option value="S1">ឆមាសទី១ (តុលា–មីនា)</option>
+                                <option value="M04">ខែមេសា (ឆ២)</option>
+                                <option value="M05">ខែឧសភា (ឆ២)</option>
+                                <option value="M06">ខែមិថុនា (ឆ២)</option>
+                                <option value="M07">ខែកក្កដា (ឆ២)</option>
+                                <option value="M08">ខែសីហា (ឆ២)</option>
+                                <option value="M09">ខែកញ្ញា (ឆ២)</option>
+                                <option value="S2">ឆមាសទី២ (មេសា–កញ្ញា)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="m5-max-scores-bar" class="flex flex-wrap gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs"></div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr id="m5-sub-thead" class="bg-navy text-white"></tr></thead>
+                            <tbody id="m5-sub-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </section>
+
+    <script>
+        // =====================================================================
+        // SUPABASE CLIENT & TWO-WAY SYNC (3 CORE TEACHER FEATURES)
+        // =====================================================================
+        const SUPABASE_URL = "https://nevbkkuavtvaycuhzzm.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_OsIpZVr1ahpu2WoXYazSUA_51cBjNWB";
+        const hasValidSupabaseUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL);
+        const supabaseClient = (window.supabase && hasValidSupabaseUrl)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
+        const MAIN_STORAGE_KEY = 'OMIGA_SCHOOL_3FORMS_V4';
+        const TEACHER_SESSION_KEY = 'OMIGA_TEACHER_SESSION_V1';
+
+        const GRADE_LEVELS = ['7', '8', '9', '10', '11', '12'];
+        const GRADE_KHMER_LABELS = {
+            '7': 'ថ្នាក់ទី៧',
+            '8': 'ថ្នាក់ទី៨',
+            '9': 'ថ្នាក់ទី៩',
+            '10': 'ថ្នាក់ទី១០',
+            '11': 'ថ្នាក់ទី១១',
+            '12': 'ថ្នាក់ទី១២'
+        };
+        const SECTIONS_PER_GRADE = ['A', 'B', 'C', 'D'];
+        const STANDARD_CLASSES = GRADE_LEVELS.flatMap(g => SECTIONS_PER_GRADE.map(sec => `${g}${sec}`));
+
+        const FEATURE_TITLES = {
+            3: 'វត្តមានសិស្ស',
+            4: 'វត្តមានគ្រូ',
+            5: 'ពិន្ទុតាមខែទាំង១២និងឆមាស'
+        };
+
+        const ATTENDANCE_OPTIONS = [
+            { value: 'វត្តមាន', activeClass: 'bg-emerald-600 text-white', cardBg: 'bg-emerald-50 border-emerald-200 text-emerald-800', badge: 'bg-emerald-100 text-emerald-700' },
+            { value: 'មកយឺត', activeClass: 'bg-amber-500 text-slate-900', cardBg: 'bg-amber-50 border-amber-200 text-amber-800', badge: 'bg-amber-100 text-amber-800' },
+            { value: 'សុំចេញមុន', activeClass: 'bg-sky-600 text-white', cardBg: 'bg-sky-50 border-sky-200 text-sky-800', badge: 'bg-sky-100 text-sky-700' },
+            { value: 'មានច្បាប់', activeClass: 'bg-indigo-600 text-white', cardBg: 'bg-indigo-50 border-indigo-200 text-indigo-800', badge: 'bg-indigo-100 text-indigo-700' },
+            { value: 'អត់ច្បាប់', activeClass: 'bg-rose-600 text-white', cardBg: 'bg-rose-50 border-rose-200 text-rose-800', badge: 'bg-rose-100 text-rose-700' }
+        ];
+
+        const DEFAULT_SUBJECTS = [
+            { name: 'គណិតវិទ្យា', maxScore: 100 },
+            { name: 'រូបវិទ្យា', maxScore: 100 },
+            { name: 'គីមីវិទ្យា', maxScore: 100 },
+            { name: 'ជីវវិទ្យា', maxScore: 100 },
+            { name: 'អក្សរសាស្ត្រខ្មែរ', maxScore: 100 },
+            { name: 'ភាសាអង់គ្លេស', maxScore: 100 }
+        ];
+
+        const MONTHS_SEM1 = [
+            { key: 'M10', label: 'ខែតុលា' },
+            { key: 'M11', label: 'ខែវិច្ឆិកា' },
+            { key: 'M12', label: 'ខែធ្នូ' },
+            { key: 'M01', label: 'ខែមករា' },
+            { key: 'M02', label: 'ខែកុម្ភៈ' },
+            { key: 'M03', label: 'ខែមីនា' }
+        ];
+
+        const MONTHS_SEM2 = [
+            { key: 'M04', label: 'ខែមេសា' },
+            { key: 'M05', label: 'ខែឧសភា' },
+            { key: 'M06', label: 'ខែមិថុនា' },
+            { key: 'M07', label: 'ខែកក្កដា' },
+            { key: 'M08', label: 'ខែសីហា' },
+            { key: 'M09', label: 'ខែកញ្ញា' }
+        ];
+
+        let sharedData = {
+            classes: [...STANDARD_CLASSES],
+            subjects: [...DEFAULT_SUBJECTS],
+            students: [],
+            teachers: [],
+            studentAttendance: {},
+            teacherAttendance: {}
+        };
+
+        let teacherSession = {
+            teacherName: null,
+            assignedGrade: '7',
+            assignedSubClass: 'ALL',
+            activeForm: 1,
+            activeMenu: 3,
+            activeSemester: 1,
+            openGradeDropdown: null
+        };
+
+        // Listen for real-time updates from website2 when open in another tab
+        window.addEventListener('storage', (e) => {
+            if (e.key === MAIN_STORAGE_KEY && teacherSession.teacherName) {
+                syncFromMainWebsite(false);
+                showToastMessage('ទិន្នន័យវត្តមាន និងពិន្ទុត្រូវបានធ្វើបច្ចុប្បន្នភាព!', 'info');
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.grade-dd-wrap') && teacherSession.openGradeDropdown !== null) {
+                teacherSession.openGradeDropdown = null;
+                renderGradeDropdownBar();
+            }
+        });
+
+        // =====================================================================
+        // SYNC FUNCTIONS (LIMITED ONLY TO ATTENDANCE & SCORES WITH WEBSITE2)
+        // =====================================================================
+        function mapSupabaseRowToTeacherStudent(row) {
+            return {
+                id: row.id ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                supabaseId: row.id,
+                name: row.student_name || '',
+                gender: row.gender || 'ប្រុស',
+                className: row.grade || '7A',
+                subjects: Array.isArray(row.subjects) ? row.subjects : [],
+                scores: row.scores && typeof row.scores === 'object' ? row.scores : {},
+                subjectScores: row.subject_scores && typeof row.subject_scores === 'object' ? row.subject_scores : {}
+            };
+        }
+
+        async function upsertStudentScoresToSupabase(stu) {
+            if (!supabaseClient || !stu || !stu.supabaseId) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('students')
+                    .update({
+                        scores: stu.scores && typeof stu.scores === 'object' ? stu.scores : {},
+                        subject_scores: stu.subjectScores && typeof stu.subjectScores === 'object' ? stu.subjectScores : {}
+                    })
+                    .eq('id', stu.supabaseId);
+                if (error) {
+                    console.error('Supabase student score update error:', error.message);
+                }
+            } catch (err) {
+                console.error('Supabase score sync error:', err);
+            }
+        }
+
+        async function syncFromMainWebsite(notify = false) {
+            try {
+                const raw = localStorage.getItem(MAIN_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    sharedData = {
+                        classes: Array.isArray(parsed.classes) && parsed.classes.length
+                            ? [...new Set([...STANDARD_CLASSES, ...parsed.classes])]
+                            : [...STANDARD_CLASSES],
+                        subjects: Array.isArray(parsed.subjects) && parsed.subjects.length
+                            ? parsed.subjects
+                            : [...DEFAULT_SUBJECTS],
+                        students: Array.isArray(parsed.students) ? parsed.students : [],
+                        teachers: Array.isArray(parsed.teachers) ? parsed.teachers : [],
+                        studentAttendance: parsed.studentAttendance || {},
+                        teacherAttendance: parsed.teacherAttendance || {}
+                    };
+                }
+
+                if (supabaseClient) {
+                    const { data, error } = await supabaseClient
+                        .from('students')
+                        .select('*')
+                        .order('id', { ascending: true });
+                    if (!error && Array.isArray(data)) {
+                        const sbStudents = data.map(mapSupabaseRowToTeacherStudent);
+                        sbStudents.forEach(s => {
+                            if (s.className && !sharedData.classes.includes(s.className)) {
+                                sharedData.classes.push(s.className);
+                            }
+                        });
+                        sharedData.students = sbStudents;
+                    }
+                }
+
+                if (teacherSession.teacherName) {
+                    populateClassSelects();
+                    renderGradeDropdownBar();
+                    if (teacherSession.activeForm === 2) updateTeacherDashboardStats();
+                    else if (teacherSession.activeForm === 3) renderActiveMenu();
+                }
+                if (notify) showToastMessage('បានធ្វើសមកាលកម្មទិន្នន័យរួចរាល់!', 'success');
+            } catch (err) {
+                console.error('Sync read error:', err);
+            }
+        }
+
+        function saveToMainWebsite(notify = false) {
+            try {
+                const raw = localStorage.getItem(MAIN_STORAGE_KEY);
+                const latestMain = raw ? JSON.parse(raw) : {};
+                const merged = {
+                    ...latestMain,
+                    classes: sharedData.classes,
+                    subjects: sharedData.subjects,
+                    students: sharedData.students,
+                    teachers: sharedData.teachers,
+                    studentAttendance: sharedData.studentAttendance,
+                    teacherAttendance: sharedData.teacherAttendance
+                };
+                localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(merged));
+                if (notify) showToastMessage('បានរក្សាទុកទិន្នន័យរួចរាល់!', 'success');
+            } catch (err) {
+                showToastMessage('មានបញ្ហាក្នុងការរក្សាទុកទិន្នន័យ!', 'error');
+            }
+        }
+
+        function saveTeacherSession() {
+            sessionStorage.setItem(TEACHER_SESSION_KEY, JSON.stringify({
+                ...teacherSession,
+                openGradeDropdown: null
+            }));
+        }
+
+        function loadTeacherSession() {
+            try {
+                const raw = sessionStorage.getItem(TEACHER_SESSION_KEY);
+                if (raw) {
+                    teacherSession = { ...teacherSession, ...JSON.parse(raw), openGradeDropdown: null };
+                }
+            } catch (e) {}
+        }
+
+        // =====================================================================
+        // LOGIN & NAVIGATION
+        // =====================================================================
+        function updateLoginSectionOptions() {
+            const g = document.getElementById('t-login-grade').value;
+            const secSelect = document.getElementById('t-login-section');
+            secSelect.innerHTML = `
+                <option value="ALL">គ្រប់បន្ទប់ (${g}A-${g}D)</option>
+                ${SECTIONS_PER_GRADE.map(s => `<option value="${g}${s}">ថ្នាក់ ${g}${s}</option>`).join('')}
+            `;
+        }
+
+        function togglePasswordVisibility() {
+            const inp = document.getElementById('t-login-password');
+            const ic = document.getElementById('login-eye-icon');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                ic.className = 'fas fa-eye-slash';
+            } else {
+                inp.type = 'password';
+                ic.className = 'fas fa-eye';
+            }
+        }
+
+        function handleTeacherLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('t-login-username').value.trim() || 'គ្រូបង្រៀន';
+            const grade = document.getElementById('t-login-grade').value;
+            const subClass = document.getElementById('t-login-section').value;
+
+            teacherSession.teacherName = name;
+            teacherSession.assignedGrade = grade;
+            teacherSession.assignedSubClass = subClass;
+            saveTeacherSession();
+
+            syncFromMainWebsite(false);
+            initTeacherUI();
+            showTeacherForm(2);
+            const label = subClass === 'ALL' ? GRADE_KHMER_LABELS[grade] : `${GRADE_KHMER_LABELS[grade]} (${subClass})`;
+            showToastMessage(`សូមស្វាគមន៍ ${name} — ${label}!`, 'success');
+        }
+
+        function logoutTeacher() {
+            teacherSession.teacherName = null;
+            sessionStorage.removeItem(TEACHER_SESSION_KEY);
+            showTeacherForm(1);
+        }
+
+        function showTeacherForm(formNum) {
+            teacherSession.activeForm = formNum;
+            document.querySelectorAll('.app-form').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+            const target = document.getElementById(`t-form-${formNum}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('flex');
+            }
+            if (formNum === 2) updateTeacherDashboardStats();
+            else if (formNum === 3) renderActiveMenu();
+            saveTeacherSession();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openFeatureWorkspace(menuNum) {
+            teacherSession.activeMenu = menuNum;
+            document.getElementById('f3-current-feature-title').textContent = FEATURE_TITLES[menuNum] || 'មុខងារគ្រូបង្រៀន';
+
+            document.querySelectorAll('.menu-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`menu-${menuNum}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            [3, 4, 5].forEach(num => {
+                const tab = document.getElementById(`tab-${num}`);
+                if (!tab) return;
+                const badge = tab.querySelector('span');
+                if (num === menuNum) {
+                    tab.className = 'menu-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all bg-navy-light text-navy border border-navy/20';
+                    badge.className = 'w-4 h-4 rounded-full bg-navy text-white text-[10px] flex items-center justify-center';
+                } else {
+                    tab.className = 'menu-tab px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100';
+                    badge.className = 'w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center';
+                }
+            });
+
+            showTeacherForm(3);
+        }
+
+        function initTeacherUI() {
+            const today = new Date().toISOString().split('T')[0];
+            if (!document.getElementById('dash-date').value) document.getElementById('dash-date').value = today;
+            if (!document.getElementById('m3-date').value) document.getElementById('m3-date').value = today;
+            if (!document.getElementById('m4-date').value) document.getElementById('m4-date').value = today;
+
+            updateGradeBadges();
+            renderGradeDropdownBar();
+            populateClassSelects();
+            setSemester(teacherSession.activeSemester || 1, false);
+        }
+
+        function updateGradeBadges() {
+            const g = teacherSession.assignedGrade;
+            const sc = teacherSession.assignedSubClass;
+            const text = g === 'ALL'
+                ? 'គ្រប់កម្រិតថ្នាក់'
+                : (sc && sc !== 'ALL' ? `${GRADE_KHMER_LABELS[g]} (${sc})` : GRADE_KHMER_LABELS[g]);
+
+            document.querySelectorAll('.t-user-label').forEach(el => el.textContent = teacherSession.teacherName || 'គ្រូបង្រៀន');
+            document.querySelectorAll('.t-grade-text').forEach(el => el.textContent = text);
+            const b1 = document.getElementById('t-grade-badge');
+            const b2 = document.getElementById('f3-grade-badge');
+            if (b1) b1.textContent = text;
+            if (b2) b2.textContent = text;
+        }
+
+        function setSemester(sem, shouldSave = true) {
+            teacherSession.activeSemester = sem;
+            const label = sem === 1 ? 'ឆមាសទី១' : 'ឆមាសទី២';
+            document.getElementById('active-semester-badge').textContent = label;
+            document.querySelectorAll('.sem-badge').forEach(el => el.textContent = label);
+
+            document.querySelectorAll('.sem-btn-1').forEach(btn => {
+                btn.className = sem === 1
+                    ? 'sem-btn-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold shadow'
+                    : 'sem-btn-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white hover:bg-white/10';
+            });
+            document.querySelectorAll('.sem-btn-2').forEach(btn => {
+                btn.className = sem === 2
+                    ? 'sem-btn-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold shadow'
+                    : 'sem-btn-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white hover:bg-white/10';
+            });
+
+            if (shouldSave) saveTeacherSession();
+            if (teacherSession.activeForm === 3) renderActiveMenu();
+        }
+
+        function renderActiveMenu() {
+            const m = teacherSession.activeMenu;
+            if (m === 3) renderMenu3();
+            else if (m === 4) renderMenu4();
+            else if (m === 5) renderMenu5();
+        }
+
+        // =====================================================================
+        // GRADE FILTERING & DROPDOWN BAR
+        // =====================================================================
+        function matchesGradeFilter(className) {
+            if (teacherSession.assignedSubClass && teacherSession.assignedSubClass !== 'ALL') {
+                return className === teacherSession.assignedSubClass;
+            }
+            const g = teacherSession.assignedGrade;
+            if (!g || g === 'ALL') return true;
+            return new RegExp(`^${g}[A-Za-z]`).test(String(className));
+        }
+
+        function toggleGradeDropdown(grade, event) {
+            if (event) event.stopPropagation();
+            teacherSession.openGradeDropdown = (teacherSession.openGradeDropdown === grade) ? null : grade;
+            renderGradeDropdownBar();
+        }
+
+        function selectGradeAndSection(grade, subClass = 'ALL', event) {
+            if (event) event.stopPropagation();
+            teacherSession.assignedGrade = grade;
+            teacherSession.assignedSubClass = subClass;
+            teacherSession.openGradeDropdown = null;
+            updateGradeBadges();
+            populateClassSelects();
+            renderGradeDropdownBar();
+            saveTeacherSession();
+            renderActiveMenu();
+        }
+
+        function renderGradeDropdownBar() {
+            const bar = document.getElementById('grade-dropdown-bar');
+            if (!bar) return;
+
+            const isAllActive = teacherSession.assignedGrade === 'ALL';
+            const allBtn = `
+                <button type="button" onclick="selectGradeAndSection('ALL', 'ALL', event)"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${isAllActive ? 'bg-amber-400 text-slate-900 shadow' : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'}">
+                    គ្រប់កម្រិតថ្នាក់
+                </button>
+            `;
+
+            const gradeButtons = GRADE_LEVELS.map(g => {
+                const isSelectedGrade = teacherSession.assignedGrade === g;
+                const isOpen = teacherSession.openGradeDropdown === g;
+                const activeLabel = (isSelectedGrade && teacherSession.assignedSubClass !== 'ALL')
+                    ? `${GRADE_KHMER_LABELS[g]} (${teacherSession.assignedSubClass})`
+                    : GRADE_KHMER_LABELS[g];
+
+                const btnStyle = isSelectedGrade
+                    ? 'bg-amber-400 text-slate-900 shadow'
+                    : 'bg-white/10 hover:bg-white/20 text-white border border-white/15';
+
+                const sections = SECTIONS_PER_GRADE.map(sec => `${g}${sec}`);
+                return `
+                    <div class="relative grade-dd-wrap shrink-0">
+                        <button type="button" onclick="toggleGradeDropdown('${g}', event)"
+                            class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition ${btnStyle}">
+                            <span>${activeLabel}</span>
+                            <i class="fas fa-chevron-down text-[9px] transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                        </button>
+                        ${isOpen ? `
+                            <div class="fixed mt-1 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1 z-50 overflow-hidden">
+                                <button type="button" onclick="selectGradeAndSection('${g}', 'ALL', event)"
+                                    class="w-full text-left px-3 py-1.5 text-xs font-bold flex items-center justify-between hover:bg-navy-light transition ${isSelectedGrade && teacherSession.assignedSubClass === 'ALL' ? 'bg-navy-light text-navy' : 'text-slate-700'}">
+                                    <span>គ្រប់ថ្នាក់ទី${g} (${g}A-${g}D)</span>
+                                    ${isSelectedGrade && teacherSession.assignedSubClass === 'ALL' ? '<i class="fas fa-check text-navy"></i>' : ''}
+                                </button>
+                                <div class="border-t border-slate-100"></div>
+                                ${sections.map(cls => {
+                                    const isSecActive = isSelectedGrade && teacherSession.assignedSubClass === cls;
+                                    return `
+                                        <button type="button" onclick="selectGradeAndSection('${g}', '${cls}', event)"
+                                            class="w-full text-left px-3 py-1.5 text-xs font-bold flex items-center justify-between hover:bg-navy-light transition ${isSecActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700'}">
+                                            <span>ថ្នាក់ ${cls}</span>
+                                            ${isSecActive ? '<i class="fas fa-check text-emerald-600"></i>' : ''}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            bar.innerHTML = `
+                <span class="text-[11px] font-bold text-amber-300 mr-1 flex items-center gap-1 whitespace-nowrap shrink-0">
+                    <i class="fas fa-layer-group"></i> កម្រិតថ្នាក់៖
+                </span>
+                ${allBtn}
+                ${gradeButtons}
+            `;
+        }
+
+        function populateClassSelects() {
+            const gradeClasses = sharedData.classes.filter(c => matchesGradeFilter(c));
+            const classesToUse = gradeClasses.length ? gradeClasses : sharedData.classes;
+
+            const filterOpts = `<option value="ALL">គ្រប់ថ្នាក់ក្នុងកម្រិតនេះ</option>` + classesToUse.map(c => `<option value="${c}">${c}</option>`).join('');
+            ['m3-class', 'm5-filter-class'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = filterOpts;
+            });
+
+            const m5SubClass = document.getElementById('m5-sub-class');
+            if (m5SubClass) {
+                m5SubClass.innerHTML = classesToUse.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+        }
+
+        // =====================================================================
+        // ATTENDANCE HELPERS & DASHBOARD STATS
+        // =====================================================================
+        function tallyAttendance(items, dayMap, defaultStatus = 'វត្តមាន') {
+            const counts = { 'វត្តមាន': 0, 'មកយឺត': 0, 'សុំចេញមុន': 0, 'មានច្បាប់': 0, 'អត់ច្បាប់': 0 };
+            items.forEach(item => {
+                const st = (dayMap && dayMap[item.id]) || defaultStatus;
+                if (counts[st] !== undefined) counts[st]++;
+                else counts[defaultStatus]++;
+            });
+            return counts;
+        }
+
+        function render5StatusCardsHtml(counts, totalCount) {
+            return ATTENDANCE_OPTIONS.map(opt => {
+                const n = counts[opt.value] || 0;
+                const pct = totalCount > 0 ? Math.round((n / totalCount) * 100) : 0;
+                return `
+                    <div class="p-2.5 rounded-2xl border ${opt.cardBg}">
+                        <div class="text-[10px] font-bold opacity-90">${opt.value}</div>
+                        <div class="text-lg font-extrabold mt-0.5">${n} <span class="text-[10px] font-semibold">(${pct}%)</span></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateTeacherDashboardStats() {
+            const dashDate = document.getElementById('dash-date')?.value || new Date().toISOString().split('T')[0];
+            const stuDayMap = sharedData.studentAttendance[dashDate] || {};
+            const teaDayMap = sharedData.teacherAttendance[dashDate] || {};
+
+            const filteredStudents = sharedData.students.filter(s => matchesGradeFilter(s.className));
+            const stuCounts = tallyAttendance(filteredStudents, stuDayMap, 'វត្តមាន');
+            const teaCounts = tallyAttendance(sharedData.teachers, teaDayMap, 'វត្តមាន');
+
+            document.getElementById('f2-card-att-stu').textContent = `វត្តមាន ${stuCounts['វត្តមាន']}/${filteredStudents.length} នាក់`;
+            document.getElementById('f2-card-att-tea').textContent = `វត្តមាន ${teaCounts['វត្តមាន']}/${sharedData.teachers.length} នាក់`;
+
+            document.getElementById('dash-stu-5cards').innerHTML = render5StatusCardsHtml(stuCounts, filteredStudents.length);
+            document.getElementById('dash-tea-5cards').innerHTML = render5StatusCardsHtml(teaCounts, sharedData.teachers.length);
+
+            const stuTbody = document.getElementById('dash-stu-summary-tbody');
+            const classesWithStu = [...new Set(filteredStudents.map(s => s.className))];
+            if (!classesWithStu.length) {
+                stuTbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">មិនទាន់មានទិន្នន័យសិស្សក្នុងកម្រិតថ្នាក់នេះទេ</td></tr>`;
+            } else {
+                stuTbody.innerHTML = classesWithStu.map(cls => {
+                    const clsStudents = filteredStudents.filter(s => s.className === cls);
+                    const c = tallyAttendance(clsStudents, stuDayMap, 'វត្តមាន');
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2.5 font-extrabold text-navy">${cls}</td>
+                            <td class="py-2 px-2 text-center font-bold text-emerald-700">${c['វត្តមាន']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-amber-700">${c['មកយឺត']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-sky-700">${c['សុំចេញមុន']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-indigo-700">${c['មានច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-rose-700">${c['អត់ច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-extrabold">${clsStudents.length}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const teaTbody = document.getElementById('dash-tea-summary-tbody');
+            if (!sharedData.teachers.length) {
+                teaTbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">មិនទាន់មានទិន្នន័យគ្រូទេ</td></tr>`;
+            } else {
+                teaTbody.innerHTML = sharedData.teachers.map((t, idx) => {
+                    const st = teaDayMap[t.id] || 'វត្តមាន';
+                    const opt = ATTENDANCE_OPTIONS.find(o => o.value === st) || ATTENDANCE_OPTIONS[0];
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2.5">${idx + 1}</td>
+                            <td class="py-2 px-2.5 font-bold">${t.name}</td>
+                            <td class="py-2 px-2.5 text-slate-600">${t.subject}</td>
+                            <td class="py-2 px-2.5 text-center"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${opt.badge}">${st}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderAttendanceButtonsHtml(currentStatus, onClickPrefix, id) {
+            const st = currentStatus || 'វត្តមាន';
+            return ATTENDANCE_OPTIONS.map(opt => {
+                const isActive = st === opt.value;
+                const cls = isActive ? `${opt.activeClass} font-bold ring-2 ring-offset-1 shadow-sm` : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                return `<button type="button" onclick="${onClickPrefix}('${id}','${opt.value}')" class="px-2.5 py-1 rounded-full text-[11px] transition ${cls}">${opt.value}</button>`;
+            }).join('');
+        }
+
+        // =====================================================================
+        // FEATURE 1 (MENU 3): វត្តមានសិស្ស
+        // =====================================================================
+        function setStudentAtt(studentId, status) {
+            const date = document.getElementById('m3-date').value;
+            if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
+            sharedData.studentAttendance[date][studentId] = status;
+            saveToMainWebsite(false);
+            renderMenu3();
+        }
+
+        function markAllStudentAttendance(status) {
+            const date = document.getElementById('m3-date').value;
+            const cls = document.getElementById('m3-class').value;
+            if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
+            sharedData.students
+                .filter(s => (cls === 'ALL' || s.className === cls) && matchesGradeFilter(s.className))
+                .forEach(s => { sharedData.studentAttendance[date][s.id] = status; });
+            saveToMainWebsite(false);
+            renderMenu3();
+            showToastMessage(`បានកំណត់ "${status}" ទាំងអស់រួចរាល់!`, 'success');
+        }
+
+        function renderMenu3() {
+            const date = document.getElementById('m3-date').value;
+            const cls = document.getElementById('m3-class').value;
+            const dayMap = sharedData.studentAttendance[date] || {};
+            const list = sharedData.students.filter(s => (cls === 'ALL' || s.className === cls) && matchesGradeFilter(s.className));
+
+            const counts = tallyAttendance(list, dayMap, 'វត្តមាន');
+            document.getElementById('m3-summary-cards').innerHTML = render5StatusCardsHtml(counts, list.length);
+
+            const sumTbody = document.getElementById('m3-summary-tbody');
+            const groups = [...new Set(list.map(s => s.className))];
+            if (!groups.length) {
+                sumTbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">មិនមានទិន្នន័យសរុបទេ</td></tr>`;
+            } else {
+                sumTbody.innerHTML = groups.map(gName => {
+                    const gStudents = list.filter(s => s.className === gName);
+                    const c = tallyAttendance(gStudents, dayMap, 'វត្តមាន');
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-3 font-extrabold text-navy">${gName}</td>
+                            <td class="py-2 px-2 text-center font-bold text-emerald-700">${c['វត្តមាន']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-amber-700">${c['មកយឺត']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-sky-700">${c['សុំចេញមុន']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-indigo-700">${c['មានច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-rose-700">${c['អត់ច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-extrabold">${gStudents.length}</td>
+                        </tr>
+                    `;
+                }).join('') + `
+                    <tr class="bg-slate-100 font-extrabold">
+                        <td class="py-2 px-3">សរុបរួម</td>
+                        <td class="py-2 px-2 text-center text-emerald-800">${counts['វត្តមាន']}</td>
+                        <td class="py-2 px-2 text-center text-amber-800">${counts['មកយឺត']}</td>
+                        <td class="py-2 px-2 text-center text-sky-800">${counts['សុំចេញមុន']}</td>
+                        <td class="py-2 px-2 text-center text-indigo-800">${counts['មានច្បាប់']}</td>
+                        <td class="py-2 px-2 text-center text-rose-800">${counts['អត់ច្បាប់']}</td>
+                        <td class="py-2 px-2 text-center text-navy">${list.length}</td>
+                    </tr>
+                `;
+            }
+
+            const tbody = document.getElementById('m3-table-body');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">មិនទាន់មានបញ្ជីឈ្មោះសិស្សក្នុងថ្នាក់នេះទេ</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((s, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-2.5">${idx + 1}</td>
+                    <td class="py-2.5 px-2.5 font-bold">${s.name}</td>
+                    <td class="py-2.5 px-2.5">${s.gender}</td>
+                    <td class="py-2.5 px-2.5"><span class="px-2 py-0.5 rounded-full bg-navy-light text-navy font-bold text-[11px]">${s.className}</span></td>
+                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[s.id] || 'វត្តមាន', 'setStudentAtt', s.id)}</div></td>
+                </tr>
+            `).join('');
+        }
+
+        // =====================================================================
+        // FEATURE 2 (MENU 4): វត្តមានគ្រូ
+        // =====================================================================
+        function setTeacherAtt(teacherId, status) {
+            const date = document.getElementById('m4-date').value;
+            if (!sharedData.teacherAttendance[date]) sharedData.teacherAttendance[date] = {};
+            sharedData.teacherAttendance[date][teacherId] = status;
+            saveToMainWebsite(false);
+            renderMenu4();
+        }
+
+        function renderMenu4() {
+            const date = document.getElementById('m4-date').value;
+            const dayMap = sharedData.teacherAttendance[date] || {};
+            const counts = tallyAttendance(sharedData.teachers, dayMap, 'វត្តមាន');
+
+            document.getElementById('m4-summary-cards').innerHTML = render5StatusCardsHtml(counts, sharedData.teachers.length);
+            document.getElementById('m4-summary-tbody').innerHTML = `
+                <tr class="font-bold">
+                    <td class="py-2.5 px-3 text-center text-emerald-700">${counts['វត្តមាន']}</td>
+                    <td class="py-2.5 px-3 text-center text-amber-700">${counts['មកយឺត']}</td>
+                    <td class="py-2.5 px-3 text-center text-sky-700">${counts['សុំចេញមុន']}</td>
+                    <td class="py-2.5 px-3 text-center text-indigo-700">${counts['មានច្បាប់']}</td>
+                    <td class="py-2.5 px-3 text-center text-rose-700">${counts['អត់ច្បាប់']}</td>
+                    <td class="py-2.5 px-3 text-center font-extrabold text-navy">${sharedData.teachers.length}</td>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('m4-table-body');
+            if (!sharedData.teachers.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">មិនទាន់មានបញ្ជីឈ្មោះគ្រូទេ</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = sharedData.teachers.map((t, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-2.5">${idx + 1}</td>
+                    <td class="py-2.5 px-2.5 font-bold">${t.name}</td>
+                    <td class="py-2.5 px-2.5">${t.subject}</td>
+                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[t.id] || 'វត្តមាន', 'setTeacherAtt', t.id)}</div></td>
+                </tr>
+            `).join('');
+        }
+
+        // =====================================================================
+        // FEATURE 3 (MENU 5): ពិន្ទុតាមខែទាំង១២និងឆមាស
+        // =====================================================================
+        function calculateGradeByMax(score, maxScore) {
+            if (score === '' || score === null || score === undefined || isNaN(Number(score))) {
+                return { grade: '-', badgeClass: 'bg-slate-100 text-slate-400' };
+            }
+            const s = Number(score);
+            const total = Number(maxScore) > 0 ? Number(maxScore) : 100;
+            if (s < total * 0.5) return { grade: 'F', badgeClass: 'bg-rose-100 text-rose-700 border border-rose-200' };
+            if (s < total * 0.6) return { grade: 'E', badgeClass: 'bg-orange-100 text-orange-700 border border-orange-200' };
+            if (s < total * 0.7) return { grade: 'D', badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200' };
+            if (s < total * 0.8) return { grade: 'C', badgeClass: 'bg-sky-100 text-sky-700 border border-sky-200' };
+            if (s < total * 0.9) return { grade: 'B', badgeClass: 'bg-indigo-100 text-indigo-700 border border-indigo-200' };
+            return { grade: 'A', badgeClass: 'bg-emerald-100 text-emerald-700 border border-emerald-200' };
+        }
+
+        function getSubjectMaxScore(subjectName) {
+            const found = sharedData.subjects.find(sub => sub.name === subjectName);
+            return found ? Number(found.maxScore) || 100 : 100;
+        }
+
+        function updateMonthScore(studentId, monthKey, val) {
+            const stu = sharedData.students.find(s => s.id === studentId);
+            if (!stu) return;
+            if (!stu.scores) stu.scores = {};
+            stu.scores[monthKey] = val === '' ? '' : Number(val);
+            saveToMainWebsite(false);
+            upsertStudentScoresToSupabase(stu);
+            renderMenu5();
+        }
+
+        function calcAvg(arr) {
+            const nums = arr.map(v => Number(v)).filter(v => !isNaN(v) && v !== '');
+            if (!nums.length) return null;
+            return nums.reduce((a, b) => a + b, 0) / nums.length;
+        }
+
+        function renderMenu5() {
+            const filterClass = document.getElementById('m5-filter-class').value;
+            const students = sharedData.students.filter(s => (filterClass === 'ALL' || s.className === filterClass) && matchesGradeFilter(s.className));
+            const tbody = document.getElementById('m5-table-body');
+
+            if (!students.length) {
+                tbody.innerHTML = `<tr><td colspan="19" class="py-6 text-center text-slate-400">មិនទាន់មានទិន្នន័យសិស្សក្នុងថ្នាក់នេះទេ</td></tr>`;
+                renderSubjectScoresByClass();
+                return;
+            }
+
+            tbody.innerHTML = students.map((s, idx) => {
+                const sc = s.scores || {};
+                const s1Avg = calcAvg(MONTHS_SEM1.map(m => sc[m.key]));
+                const s2Avg = calcAvg(MONTHS_SEM2.map(m => sc[m.key]));
+                const allVals = [s1Avg, s2Avg].filter(v => v !== null);
+                const overall = allVals.length ? allVals.reduce((a, b) => a + b, 0) / allVals.length : null;
+                const gObj = overall !== null ? calculateGradeByMax(overall, 100) : { grade: '-', badgeClass: 'bg-slate-100 text-slate-400' };
+
+                const mCells = (months) => months.map(m => `
+                    <td class="py-1.5 px-1 text-center">
+                        <input type="number" min="0" max="100" step="0.5" value="${sc[m.key] ?? ''}" onchange="updateMonthScore('${s.id}','${m.key}',this.value)" class="w-12 px-1 py-1 text-center border border-slate-200 rounded-full outline-none focus:ring-1 focus:ring-primary-500">
+                    </td>
+                `).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-2 sticky left-0 bg-white font-semibold">${idx + 1}</td>
+                        <td class="py-2 px-2 sticky left-8 bg-white font-bold whitespace-nowrap">${s.name}</td>
+                        <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-navy-light text-navy font-bold">${s.className}</span></td>
+                        ${mCells(MONTHS_SEM1)}
+                        <td class="py-2 px-2 text-center font-bold bg-amber-50 text-amber-900">${s1Avg !== null ? s1Avg.toFixed(1) : '-'}</td>
+                        ${mCells(MONTHS_SEM2)}
+                        <td class="py-2 px-2 text-center font-bold bg-teal-50 text-teal-900">${s2Avg !== null ? s2Avg.toFixed(1) : '-'}</td>
+                        <td class="py-2 px-2 text-center font-extrabold bg-blue-50 text-navy">${overall !== null ? overall.toFixed(1) : '-'}</td>
+                        <td class="py-2 px-2 text-center"><span class="px-2.5 py-0.5 rounded-full font-extrabold ${gObj.badgeClass}">${gObj.grade}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            renderSubjectScoresByClass();
+        }
+
+        function updateStudentSubjectScore(studentId, periodKey, subjectName, val) {
+            const stu = sharedData.students.find(s => s.id === studentId);
+            if (!stu) return;
+            if (!stu.subjectScores) stu.subjectScores = {};
+            if (!stu.subjectScores[periodKey]) stu.subjectScores[periodKey] = {};
+            stu.subjectScores[periodKey][subjectName] = val === '' ? '' : Number(val);
+            saveToMainWebsite(false);
+            upsertStudentScoresToSupabase(stu);
+            renderSubjectScoresByClass();
+        }
+
+        function renderSubjectScoresByClass() {
+            const selectedClass = document.getElementById('m5-sub-class').value;
+            const periodKey = document.getElementById('m5-sub-period').value;
+
+            document.getElementById('m5-max-scores-bar').innerHTML = sharedData.subjects.map(sub => `
+                <div class="flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-slate-200">
+                    <span class="font-bold text-slate-700">${sub.name}:</span>
+                    <span class="text-[11px] font-bold text-primary-600">ពិន្ទុសរុប ${sub.maxScore}</span>
+                </div>
+            `).join('');
+
+            const classStudents = sharedData.students.filter(s => s.className === selectedClass);
+            const subjectSet = new Set(sharedData.subjects.map(s => s.name));
+            classStudents.forEach(s => (s.subjects || []).forEach(sub => subjectSet.add(sub)));
+            const subjectsList = Array.from(subjectSet);
+
+            document.getElementById('m5-sub-thead').innerHTML = `
+                <th class="py-2 px-3">ល.រ</th>
+                <th class="py-2 px-3">ឈ្មោះសិស្ស</th>
+                <th class="py-2 px-3">ថ្នាក់</th>
+                ${subjectsList.map(sub => `<th class="py-2 px-2 text-center"><div>${sub}</div><div class="text-[10px] font-normal text-amber-300">(ពិន្ទុសរុប: ${getSubjectMaxScore(sub)})</div></th>`).join('')}
+            `;
+
+            const tbody = document.getElementById('m5-sub-tbody');
+            if (!classStudents.length) {
+                tbody.innerHTML = `<tr><td colspan="${3 + subjectsList.length}" class="py-6 text-center text-slate-400">មិនមានសិស្សក្នុងថ្នាក់ ${selectedClass} ទេ</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = classStudents.map((stu, idx) => {
+                const pScores = (stu.subjectScores && stu.subjectScores[periodKey]) || {};
+                const cells = subjectsList.map(sub => {
+                    const maxVal = getSubjectMaxScore(sub);
+                    const scoreVal = pScores[sub] ?? '';
+                    const gObj = calculateGradeByMax(scoreVal, maxVal);
+                    return `
+                        <td class="py-2 px-2 text-center">
+                            <div class="flex flex-col items-center gap-1">
+                                <input type="number" min="0" max="${maxVal * 2}" step="0.5" value="${scoreVal}" placeholder="ពិន្ទុ" onchange="updateStudentSubjectScore('${stu.id}','${periodKey}','${sub}',this.value)" class="w-16 px-2 py-1 text-center font-bold border border-slate-300 rounded-full outline-none focus:ring-1 focus:ring-primary-500">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${gObj.badgeClass}">និទ្ទេស៖ ${gObj.grade}</span>
+                            </div>
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 font-semibold">${idx + 1}</td>
+                        <td class="py-2 px-3 font-bold whitespace-nowrap">${stu.name}</td>
+                        <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-bold">${stu.className}</span></td>
+                        ${cells}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportScoresExcel() {
+            const filterClass = document.getElementById('m5-filter-class').value;
+            const students = sharedData.students.filter(s => (filterClass === 'ALL' || s.className === filterClass) && matchesGradeFilter(s.className));
+            const rows = students.map((s, i) => {
+                const sc = s.scores || {};
+                const s1 = calcAvg(MONTHS_SEM1.map(m => sc[m.key]));
+                const s2 = calcAvg(MONTHS_SEM2.map(m => sc[m.key]));
+                return {
+                    'ល.រ': i + 1,
+                    'ឈ្មោះសិស្ស': s.name,
+                    'ថ្នាក់': s.className,
+                    'តុលា': sc.M10 ?? '', 'វិច្ឆិកា': sc.M11 ?? '', 'ធ្នូ': sc.M12 ?? '',
+                    'មករា': sc.M01 ?? '', 'កុម្ភៈ': sc.M02 ?? '', 'មីនា': sc.M03 ?? '',
+                    'មធ្យមឆមាស១': s1 !== null ? Number(s1.toFixed(1)) : '',
+                    'មេសា': sc.M04 ?? '', 'ឧសភា': sc.M05 ?? '', 'មិថុនា': sc.M06 ?? '',
+                    'កក្កដា': sc.M07 ?? '', 'សីហា': sc.M08 ?? '', 'កញ្ញា': sc.M09 ?? '',
+                    'មធ្យមឆមាស២': s2 !== null ? Number(s2.toFixed(1)) : ''
+                };
+            });
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'ពិន្ទុសិស្ស');
+            XLSX.writeFile(wb, `OMIGA_Scores_Grade_${teacherSession.assignedGrade}.xlsx`);
+            showToastMessage('បានទាញយកតារាងពិន្ទុ Excel រួចរាល់!', 'success');
+        }
+
+        function showToastMessage(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-slate-900',
+                info: 'bg-navy text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-full shadow-lg text-xs font-bold flex items-center gap-2 ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fas fa-bell"></i> <span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 2800);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTeacherSession();
+            syncFromMainWebsite(false);
+            updateLoginSectionOptions();
+
+            if (teacherSession.teacherName) {
+                initTeacherUI();
+                if (teacherSession.activeForm === 3) {
+                    openFeatureWorkspace(teacherSession.activeMenu || 3);
+                } else {
+                    showTeacherForm(2);
+                }
+            } else {
+                showTeacherForm(1);
+            }
+        });
+    </script>
+</body>
+</html>

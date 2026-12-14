@@ -1,0 +1,2996 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMIGA SCHOOL - គណៈគ្រប់គ្រងសាលា (manager.html)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', '"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#1e1b4b',
+                            dark: '#131033',
+                            light: '#eef2ff'
+                        },
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .model-card {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 0 1px 1px rgba(15, 23, 42, 0.04);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            height: 5px;
+            width: 5px;
+        }
+        .no-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-full-width {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            .model-card {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-primary-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 no-print"></div>
+
+    <!-- Reusable Confirmation / Alert Modal -->
+    <div id="custom-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-lg bg-blue-100 text-blue-600">
+                    <i id="modal-icon-i" class="fas fa-info-circle"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">សេចក្តីជូនដំណឹង</h3>
+            </div>
+            <p id="modal-body" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+            <div id="modal-actions" class="flex justify-end gap-2"></div>
+        </div>
+    </div>
+
+    <!-- Quick Add Student Modal -->
+    <div id="quick-student-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-navy flex items-center gap-2">
+                    <i class="fas fa-user-plus text-emerald-600"></i> បន្ថែមឈ្មោះសិស្សថ្មីរហ័ស
+                </h3>
+                <button type="button" onclick="closeQuickStudentModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="quick-student-form" onsubmit="handleQuickAddStudent(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ឈ្មោះសិស្ស <span class="text-red-500">*</span></label>
+                    <input type="text" id="qs-name" required placeholder="ឧ. សុខ ចាន់នី" class="w-full px-4 py-2 text-sm border border-slate-300 rounded-full outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ភេទ</label>
+                        <select id="qs-gender" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-full bg-white outline-none">
+                            <option value="ប្រុស">ប្រុស</option>
+                            <option value="ស្រី">ស្រី</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ថ្នាក់រៀន</label>
+                        <select id="qs-class" onchange="toggleCustomInput('qs-class', 'qs-class-custom-wrap')" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-full bg-white font-semibold outline-none"></select>
+                    </div>
+                </div>
+                <div id="qs-class-custom-wrap" class="hidden bg-amber-50 p-3 rounded-2xl border border-amber-200">
+                    <label class="block text-[11px] font-bold text-amber-900 mb-1">បញ្ចូលឈ្មោះថ្នាក់ (Customise)</label>
+                    <input type="text" id="qs-class-custom" placeholder="ឧ. 7E ឬ 12-Special" class="w-full px-3.5 py-1.5 text-xs border border-amber-300 rounded-full bg-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">សិស្សមកពីសាលា</label>
+                    <input type="text" id="qs-from-school" placeholder="ឧ. វិទ្យាល័យ ព្រះស៊ីសុវត្ថិ" class="w-full px-4 py-2 text-sm border border-slate-300 rounded-full outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeQuickStudentModal()" class="px-4 py-2 rounded-full border border-slate-300 text-xs font-bold text-slate-600">បោះបង់</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                        <i class="fas fa-check mr-1"></i> រក្សាទុកសិស្ស
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FORM 1: LOGIN PAGE                                                    -->
+    <!-- ===================================================================== -->
+    <section id="form-1" class="app-form min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-950 via-blue-900 to-indigo-950 relative overflow-hidden">
+        <div class="absolute -top-28 -left-28 w-96 h-96 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 -right-24 w-80 h-80 bg-amber-300/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-28 left-1/3 w-96 h-96 bg-indigo-500/25 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="model-card w-full max-w-md p-8 relative z-10 border border-white/40 shadow-2xl">
+            <div class="text-center mb-7">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-tr from-blue-600 via-indigo-600 to-sky-500 text-white shadow-lg shadow-blue-600/30 mb-4">
+                    <i class="fas fa-graduation-cap text-3xl"></i>
+                </div>
+                <div class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-sky-100 to-indigo-100 text-blue-800 border border-blue-200/80 mb-2">
+                    FORM 1 • ទំព័រចូលប្រើប្រាស់ប្រព័ន្ធ (Supabase Cloud)
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-900 via-indigo-800 to-sky-700 bg-clip-text text-transparent">
+                    OMIGA SCHOOL
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">ប្រព័ន្ធគ្រប់គ្រងសាលារៀន (ថ្នាក់ទី៧–១២)</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label for="login-username" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        ឈ្មោះអ្នកប្រើប្រាស់ (Username)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-blue-500">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input id="login-username" type="text" required value="admin" placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់" class="w-full pl-11 pr-4 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        ពាក្យសម្ងាត់ (Password)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-indigo-500">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input id="login-password" type="password" required value="123456" placeholder="បញ្ចូលពាក្យសម្ងាត់" class="w-full pl-11 pr-11 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600" aria-label="បង្ហាញឬលាក់ពាក្យសម្ងាត់">
+                            <i id="login-eye-icon" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs px-1">
+                    <span class="text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                        <i class="fas fa-cloud mr-1"></i> រក្សាទុកផ្ទាល់លើ Supabase
+                    </span>
+                    <span class="text-blue-700 font-bold bg-blue-50 px-2.5 py-0.5 rounded-full">ឆមាសទី១ / ឆមាសទី២</span>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-5 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-full shadow-lg shadow-blue-600/25 hover:shadow-xl transition-all flex items-center justify-center gap-2 text-sm mt-2">
+                    <span>ចូលប្រើប្រាស់ប្រព័ន្ធ</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
+                រក្សាសិទ្ធិ © <span id="footer-year">2026</span> OMIGA SCHOOL
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FORM 2: MAIN DASHBOARD                                                -->
+    <!-- ===================================================================== -->
+    <section id="form-2" class="app-form hidden min-h-screen flex-col">
+        <header class="bg-navy text-white shadow-lg sticky top-0 z-30 no-print">
+            <div class="max-w-[1680px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-base font-bold border border-white/20">
+                        <i class="fas fa-school"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <h1 class="text-sm md:text-base font-extrabold tracking-wide">OMIGA SCHOOL DASHBOARD</h1>
+                            <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">MANAGER (នាយកសាលា)</span>
+                            <span id="active-semester-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">ឆមាសទី១</span>
+                            <span id="db-sync-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-sky-400 text-slate-950">Supabase Ready</span>
+                        </div>
+                        <p class="text-[11px] text-indigo-200">
+                            អ្នកប្រើប្រាស់៖ <strong class="f2-user-label text-white">admin</strong> • ទិន្នន័យរក្សាទុកផ្ទាល់នៅ Supabase (គ្មាន LocalStorage)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="syncFromSupabase(true)" class="px-3 py-1 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 transition shadow">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>ទាញទិន្នន័យ</span>
+                    </button>
+
+                    <div class="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full border border-white/15 text-[11px]">
+                        <i class="fas fa-calendar-day text-amber-300"></i>
+                        <input type="date" id="dash-date" onchange="updateForm2DashboardStats()" class="bg-transparent text-white font-semibold outline-none text-[11px]">
+                    </div>
+
+                    <div class="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
+                        <button type="button" onclick="setSemester(1)" class="sem-btn-1 px-3 py-1 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold shadow">
+                            ឆមាសទី១
+                        </button>
+                        <button type="button" onclick="setSemester(2)" class="sem-btn-2 px-3 py-1 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white hover:bg-white/10">
+                            ឆមាសទី២
+                        </button>
+                    </div>
+
+                    <a href="teacher.html" target="_blank" class="px-3 py-1 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-bold flex items-center gap-1 transition shadow">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>វេបសាយគ្រូបង្រៀន</span>
+                    </a>
+
+                    <button type="button" onclick="logoutUser()" class="px-3 py-1 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white text-[11px] font-semibold flex items-center gap-1 transition shadow">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>ចាកចេញ</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 py-5 space-y-5">
+            <!-- 7 Main Feature Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-3">
+                <button type="button" onclick="openFeatureInForm3(1)" class="model-card p-4 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-primary-500/30">
+                    <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-base mb-2.5 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">បញ្ជីឈ្មោះសិស្ស</h3>
+                    <p id="f2-card-students" class="text-[11px] font-bold text-blue-600 mt-0.5">0 នាក់</p>
+                </button>
+
+                <button type="button" onclick="openFeatureInForm3(2)" class="model-card p-4 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-primary-500/30">
+                    <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-base mb-2.5 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-money-check-alt"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">ប្រាក់ខែគ្រូ</h3>
+                    <p id="f2-card-payroll" class="text-[11px] font-bold text-emerald-600 mt-0.5">$0.00</p>
+                </button>
+
+                <button type="button" onclick="openFeatureInForm3(3)" class="model-card p-4 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-primary-500/30">
+                    <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-base mb-2.5 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">វត្តមានសិស្ស</h3>
+                    <p id="f2-card-att-stu" class="text-[11px] font-bold text-amber-600 mt-0.5">វត្តមាន 0/0</p>
+                </button>
+
+                <button type="button" onclick="openFeatureInForm3(4)" class="model-card p-4 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-primary-500/30">
+                    <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-base mb-2.5 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">វត្តមានគ្រូ</h3>
+                    <p id="f2-card-att-tea" class="text-[11px] font-bold text-indigo-600 mt-0.5">វត្តមាន 0/0</p>
+                </button>
+
+                <button type="button" onclick="openFeatureInForm3(5)" class="model-card p-4 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-primary-500/30">
+                    <div class="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-base mb-2.5 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">ពិន្ទុ & ឆមាស</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">១២ ខែ & ឆមាស</p>
+                </button>
+
+                <button type="button" onclick="openFeatureInForm3(6)" class="model-card p-4 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-primary-500/30">
+                    <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center text-base mb-2.5 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">របាយការណ៍សរុប</h3>
+                    <p id="f2-card-tuition" class="text-[11px] font-bold text-teal-600 mt-0.5">$0.00</p>
+                </button>
+
+                <button type="button" onclick="openFeatureInForm3(7)" class="model-card p-4 text-left hover:-translate-y-0.5 hover:shadow-lg transition-all group border border-transparent hover:border-primary-500/30">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-base mb-2.5 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">ការកំណត់</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">ថ្នាក់ & មុខវិជ្ជា</p>
+                </button>
+            </div>
+
+            <!-- Live Attendance Summary Panels (Students & Teachers) -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <div class="model-card p-5 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-sm md:text-base font-extrabold text-navy flex items-center gap-2">
+                                <i class="fas fa-user-graduate text-emerald-600"></i> សរុបវត្តមានសិស្ស (ប្រចាំថ្ងៃ)
+                            </h2>
+                            <p class="text-[11px] text-slate-500">បូកសរុប៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់</p>
+                        </div>
+                        <button type="button" onclick="openFeatureInForm3(3)" class="px-3.5 py-1.5 rounded-full bg-navy text-white text-[11px] font-bold hover:bg-navy-dark transition">
+                            ស្រង់វត្តមានសិស្ស <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div id="dash-stu-5cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+                    <div class="overflow-x-auto max-h-56 overflow-y-auto border border-slate-100 rounded-2xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="sticky top-0 bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="py-2 px-2.5 font-bold">ថ្នាក់</th>
+                                    <th class="py-2 px-2 text-center font-bold text-emerald-700">វត្តមាន</th>
+                                    <th class="py-2 px-2 text-center font-bold text-amber-700">មកយឺត</th>
+                                    <th class="py-2 px-2 text-center font-bold text-sky-700">សុំចេញមុន</th>
+                                    <th class="py-2 px-2 text-center font-bold text-indigo-700">មានច្បាប់</th>
+                                    <th class="py-2 px-2 text-center font-bold text-rose-700">អត់ច្បាប់</th>
+                                    <th class="py-2 px-2 text-center font-bold">សរុប</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-stu-summary-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="model-card p-5 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-sm md:text-base font-extrabold text-navy flex items-center gap-2">
+                                <i class="fas fa-chalkboard-teacher text-indigo-600"></i> សរុបវត្តមានគ្រូបង្រៀន (ប្រចាំថ្ងៃ)
+                            </h2>
+                            <p class="text-[11px] text-slate-500">បូកសរុប៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់</p>
+                        </div>
+                        <button type="button" onclick="openFeatureInForm3(4)" class="px-3.5 py-1.5 rounded-full bg-navy text-white text-[11px] font-bold hover:bg-navy-dark transition">
+                            ស្រង់វត្តមានគ្រូ <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div id="dash-tea-5cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+                    <div class="overflow-x-auto max-h-56 overflow-y-auto border border-slate-100 rounded-2xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="sticky top-0 bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="py-2 px-2.5 font-bold">#</th>
+                                    <th class="py-2 px-2.5 font-bold">ឈ្មោះគ្រូ</th>
+                                    <th class="py-2 px-2.5 font-bold">មុខវិជ្ជា</th>
+                                    <th class="py-2 px-2.5 text-center font-bold">ស្ថានភាពថ្ងៃនេះ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-tea-summary-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Overview Strip -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="model-card p-3.5 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-slate-500 font-medium">សិស្សសរុប</span>
+                        <div id="f2-stat-students" class="text-lg font-extrabold text-slate-900">0 នាក់</div>
+                    </div>
+                    <span class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fas fa-users text-sm"></i></span>
+                </div>
+                <div class="model-card p-3.5 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-slate-500 font-medium">គ្រូបង្រៀនសរុប</span>
+                        <div id="f2-stat-teachers" class="text-lg font-extrabold text-slate-900">0 នាក់</div>
+                    </div>
+                    <span class="w-9 h-9 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fas fa-chalkboard-teacher text-sm"></i></span>
+                </div>
+                <div class="model-card p-3.5 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-slate-500 font-medium">ចំណូលសិក្សាសរុប</span>
+                        <div id="f2-stat-tuition" class="text-lg font-extrabold text-emerald-600">$0.00</div>
+                    </div>
+                    <span class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fas fa-hand-holding-usd text-sm"></i></span>
+                </div>
+                <div class="model-card p-3.5 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-slate-500 font-medium">ចំណាយប្រាក់ខែគ្រូ</span>
+                        <div id="f2-stat-payroll" class="text-lg font-extrabold text-amber-600">$0.00</div>
+                    </div>
+                    <span class="w-9 h-9 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fas fa-wallet text-sm"></i></span>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FORM 3: FEATURE WORKSPACE                                             -->
+    <!-- ===================================================================== -->
+    <section id="form-3" class="app-form hidden min-h-screen flex-col">
+        <header class="bg-navy text-white shadow-md sticky top-0 z-30 no-print">
+            <div class="max-w-[1680px] mx-auto px-3 py-2 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="showForm(2)" class="px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] flex items-center gap-1.5 shadow transition">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Dashboard</span>
+                        </button>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-white/15 text-amber-300">FORM 3</span>
+                            <h1 id="f3-current-feature-title" class="text-xs md:text-sm font-extrabold">បញ្ជីឈ្មោះសិស្ស</h1>
+                            <span class="sem-badge px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">ឆមាសទី១</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <div class="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
+                            <button type="button" onclick="setSemester(1)" class="sem-btn-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold">ឆមាសទី១</button>
+                            <button type="button" onclick="setSemester(2)" class="sem-btn-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white">ឆមាសទី២</button>
+                        </div>
+                        <button type="button" onclick="logoutUser()" class="px-2.5 py-1 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white text-[11px] font-semibold flex items-center gap-1 transition">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span class="hidden sm:inline">ចាកចេញ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-white/10 text-[11px]">
+                    <label class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer flex items-center gap-1 whitespace-nowrap transition">
+                        <i class="fas fa-file-excel"></i>
+                        <span>Upload Excel</span>
+                        <input type="file" id="excel-upload-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
+                    </label>
+
+                    <button type="button" onclick="exportCurrentMenuToExcel()" class="px-2.5 py-1 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-semibold flex items-center gap-1 whitespace-nowrap transition">
+                        <i class="fas fa-file-export"></i>
+                        <span>Insert Excel</span>
+                    </button>
+
+                    <button type="button" onclick="openQuickStudentModal()" class="px-2.5 py-1 rounded-full bg-violet-600 hover:bg-violet-500 text-white font-bold flex items-center gap-1 whitespace-nowrap transition">
+                        <i class="fas fa-user-plus"></i>
+                        <span>+ សិស្ស</span>
+                    </button>
+
+                    <button type="button" onclick="saveAllData(true)" class="px-2.5 py-1 rounded-full bg-primary-600 hover:bg-primary-500 text-white font-semibold flex items-center gap-1 whitespace-nowrap transition">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>រក្សាទុក Supabase</span>
+                    </button>
+
+                    <button type="button" onclick="syncFromSupabase(true)" class="px-2.5 py-1 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold flex items-center gap-1 whitespace-nowrap transition">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>ទាញពី Supabase</span>
+                    </button>
+
+                    <button type="button" onclick="exportFullWorkbook()" class="px-2.5 py-1 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-semibold flex items-center gap-1 whitespace-nowrap transition">
+                        <i class="fas fa-download"></i>
+                        <span>ទាញយក Excel</span>
+                    </button>
+
+                    <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-white font-semibold flex items-center gap-1 whitespace-nowrap transition">
+                        <i class="fas fa-print"></i>
+                        <span>បោះពុម្ព</span>
+                    </button>
+
+                    <button type="button" onclick="confirmClearData()" class="px-2.5 py-1 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold flex items-center gap-1 whitespace-nowrap transition ml-auto">
+                        <i class="fas fa-broom"></i>
+                        <span>សម្អាត</span>
+                    </button>
+                </div>
+
+                <div id="grade-dropdown-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1.5 border-t border-white/10"></div>
+            </div>
+        </header>
+
+        <nav class="bg-white/95 backdrop-blur-xs border-b border-slate-200 sticky top-[102px] sm:top-[96px] z-20 no-print">
+            <div class="max-w-[1680px] mx-auto px-3">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1.5" id="menu-tabs-bar">
+                    <button type="button" onclick="openFeatureInForm3(1)" id="tab-1" class="menu-tab px-3 py-1 rounded-full text-[11px] md:text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all bg-navy-light text-navy font-bold">
+                        <span class="w-4 h-4 rounded-full bg-navy text-white text-[10px] flex items-center justify-center">1</span>
+                        បញ្ជីឈ្មោះសិស្ស
+                    </button>
+                    <button type="button" onclick="openFeatureInForm3(2)" id="tab-2" class="menu-tab px-3 py-1 rounded-full text-[11px] md:text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
+                        <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">2</span>
+                        ប្រាក់ខែគ្រូ
+                    </button>
+                    <button type="button" onclick="openFeatureInForm3(3)" id="tab-3" class="menu-tab px-3 py-1 rounded-full text-[11px] md:text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
+                        <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">3</span>
+                        វត្តមានសិស្ស
+                    </button>
+                    <button type="button" onclick="openFeatureInForm3(4)" id="tab-4" class="menu-tab px-3 py-1 rounded-full text-[11px] md:text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
+                        <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">4</span>
+                        វត្តមានគ្រូ
+                    </button>
+                    <button type="button" onclick="openFeatureInForm3(5)" id="tab-5" class="menu-tab px-3 py-1 rounded-full text-[11px] md:text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
+                        <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">5</span>
+                        ពិន្ទុតាមខែទាំង១២និងឆមាស
+                    </button>
+                    <button type="button" onclick="openFeatureInForm3(6)" id="tab-6" class="menu-tab px-3 py-1 rounded-full text-[11px] md:text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
+                        <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">6</span>
+                        របាយការណ៍សរុប
+                    </button>
+                    <button type="button" onclick="openFeatureInForm3(7)" id="tab-7" class="menu-tab px-3 py-1 rounded-full text-[11px] md:text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
+                        <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">7</span>
+                        ការកំណត់ប្រព័ន្ធ
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Form 3 Content Area -->
+        <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 md:px-4 py-4 print-full-width">
+
+            <!-- MENU 1: បញ្ជីឈ្មោះសិស្ស -->
+            <div id="menu-1" class="menu-section space-y-5">
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 no-print">
+                    <div class="model-card p-3.5 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500">សិស្សសរុប</p>
+                            <h3 id="m1-stat-total" class="text-xl font-extrabold text-slate-800 mt-0.5">0 នាក់</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-base"><i class="fas fa-users"></i></div>
+                    </div>
+                    <div class="model-card p-3.5 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500">ទឹកប្រាក់ដើមសរុប</p>
+                            <h3 id="m1-stat-gross" class="text-xl font-extrabold text-slate-800 mt-0.5">$0.00</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-base"><i class="fas fa-file-invoice-dollar"></i></div>
+                    </div>
+                    <div class="model-card p-3.5 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500">បញ្ចុះតម្លៃសរុប</p>
+                            <h3 id="m1-stat-discount" class="text-xl font-extrabold text-amber-600 mt-0.5">$0.00</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-base"><i class="fas fa-tags"></i></div>
+                    </div>
+                    <div class="model-card p-3.5 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500">បង់មុនសរុប</p>
+                            <h3 id="m1-stat-paid" class="text-xl font-extrabold text-emerald-600 mt-0.5">$0.00</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-base"><i class="fas fa-money-bill-wave"></i></div>
+                    </div>
+                    <div class="model-card p-3.5 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500">នៅខ្វះសរុប</p>
+                            <h3 id="m1-stat-remaining" class="text-xl font-extrabold text-orange-600 mt-0.5">$0.00</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center text-base"><i class="fas fa-balance-scale"></i></div>
+                    </div>
+                    <div class="model-card p-3.5 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500">ប្រាក់ពិន័យសរុប</p>
+                            <h3 id="m1-stat-fine" class="text-lg font-extrabold text-rose-600 mt-0.5">0 ៛</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-base"><i class="fas fa-exclamation-circle"></i></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- FORM: បញ្ចូលព័ត៌មានសិស្ស និងតម្លៃសិក្សា -->
+                    <div class="lg:col-span-4 model-card p-5 h-fit no-print">
+                        <h2 class="text-base font-bold text-navy mb-3.5 pb-2.5 border-b border-slate-100 flex items-center gap-2">
+                            <i class="fas fa-user-graduate text-primary-600"></i>
+                            <span id="m1-form-title">បញ្ចូលព័ត៌មានសិស្ស និងតម្លៃសិក្សា</span>
+                        </h2>
+                        <form id="student-form" onsubmit="handleSaveStudent(event)" class="space-y-3.5">
+                            <input type="hidden" id="s-edit-id">
+                            <input type="hidden" id="s-supabase-id">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ឈ្មោះសិស្ស <span class="text-red-500">*</span></label>
+                                <input type="text" id="s-name" required placeholder="ឧ. សុខ ដារ៉ា" class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-primary-500 outline-none text-sm">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">ភេទ <span class="text-red-500">*</span></label>
+                                    <select id="s-gender" class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-primary-500 outline-none bg-white text-sm">
+                                        <option value="ប្រុស">ប្រុស</option>
+                                        <option value="ស្រី">ស្រី</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">ថ្នាក់រៀន</label>
+                                    <select id="s-class" onchange="toggleCustomInput('s-class', 's-class-custom-wrap')" class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-primary-500 outline-none bg-white font-semibold text-sm"></select>
+                                </div>
+                            </div>
+
+                            <div id="s-class-custom-wrap" class="hidden bg-amber-50/80 p-3 rounded-2xl border border-amber-200">
+                                <label class="block text-xs font-bold text-amber-900 mb-1">បញ្ចូលឈ្មោះថ្នាក់ (Customise)</label>
+                                <input type="text" id="s-class-custom" placeholder="ឧ. 7E, 10-Special, 12-Science..." class="w-full px-3.5 py-1.5 text-sm border border-amber-300 rounded-full bg-white outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    <i class="fas fa-school text-indigo-600 mr-1"></i> សិស្សមកពីសាលា
+                                </label>
+                                <input type="text" id="s-from-school" placeholder="ឧ. វិទ្យាល័យ ព្រះស៊ីសុវត្ថិ ឬ អនុវិទ្យាល័យ..." class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-primary-500 outline-none text-sm">
+                            </div>
+
+                            <div class="bg-sky-50/60 p-3 rounded-2xl border border-sky-200/80 space-y-2.5">
+                                <div class="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+                                    <i class="fas fa-address-book text-sky-600"></i> ព័ត៌មានអាណាព្យាបាល និងទំនាក់ទំនង
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">ឈ្មោះអាណាព្យាបាល <span class="text-red-500">*</span></label>
+                                    <input type="text" id="s-guardian" required placeholder="ឧ. ជា សុខា" class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-sky-500 outline-none bg-white text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">លេខទូរសព្ទ <span class="text-red-500">*</span></label>
+                                    <input type="tel" id="s-phone" required placeholder="ឧ. 012 345 678" class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-sky-500 outline-none bg-white text-sm">
+                                </div>
+                            </div>
+
+                            <div class="bg-indigo-50/60 p-3.5 rounded-2xl border border-indigo-200/80 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <label class="block text-xs font-bold text-indigo-950">
+                                        <i class="fas fa-calendar-check text-indigo-600 mr-1"></i> កាលបរិច្ឆេទចូលរៀន <span class="text-red-500">*</span>
+                                    </label>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">ពិន័យ ២,០០០៛/ថ្ងៃ</span>
+                                </div>
+                                <input type="date" id="s-enroll-date" required onchange="updatePaymentDatesAndFine()" class="w-full px-3.5 py-2 border border-indigo-300 rounded-full focus:ring-2 focus:ring-indigo-500 outline-none bg-white text-xs font-semibold">
+
+                                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                                    <div class="bg-white/90 p-2.5 rounded-2xl border border-indigo-100">
+                                        <div class="text-[10px] font-bold text-slate-500">ត្រូវបង់ប្រាក់ (+១០ថ្ងៃ)</div>
+                                        <div id="s-due-date-preview" class="text-xs font-extrabold text-indigo-700 mt-0.5">-</div>
+                                    </div>
+                                    <div class="bg-white/90 p-2.5 rounded-2xl border border-indigo-100">
+                                        <div class="text-[10px] font-bold text-slate-500">ផុតកំណត់ (+៣០ថ្ងៃ)</div>
+                                        <div id="s-expiry-date-preview" class="text-xs font-extrabold text-amber-700 mt-0.5">-</div>
+                                    </div>
+                                </div>
+
+                                <div id="s-fine-box" class="bg-rose-50/90 px-3.5 py-2.5 rounded-2xl border border-rose-200 flex items-center justify-between">
+                                    <div>
+                                        <div class="text-[11px] font-bold text-rose-800">ប្រាក់ពិន័យ (លើស១០ថ្ងៃ ដល់ផុតកំណត់)</div>
+                                        <div id="s-late-days-text" class="text-[10px] font-semibold text-rose-600">យឺត ០ ថ្ងៃ (២,០០០៛/ថ្ងៃ)</div>
+                                    </div>
+                                    <span id="s-fine-preview" class="text-sm font-extrabold text-rose-700">0 ៛</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-200 space-y-2">
+                                <label class="block text-xs font-bold text-slate-800">
+                                    <i class="fas fa-money-check-alt text-emerald-600 mr-1"></i> ស្ថានភាពបង់ប្រាក់សិក្សា
+                                </label>
+                                <select id="s-payment-status" onchange="toggleCustomInput('s-payment-status', 's-payment-custom-wrap'); handlePaymentStatusAutoFill(); updatePaymentDatesAndFine();" class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-primary-500 outline-none bg-white text-xs font-semibold">
+                                    <option value="សិស្សបង់ប្រាក់រួច">សិស្សបង់ប្រាក់រួច</option>
+                                    <option value="សិស្សមិនទាន់បង់ប្រាក់" selected>សិស្សមិនទាន់បង់ប្រាក់</option>
+                                    <option value="Customise">Customise</option>
+                                </select>
+                                <div id="s-payment-custom-wrap" class="hidden bg-amber-50/80 p-2.5 rounded-2xl border border-amber-200">
+                                    <label class="block text-xs font-bold text-amber-900 mb-1">វាយស្ថានភាពបង់ប្រាក់ (Customise)</label>
+                                    <input type="text" id="s-payment-custom" placeholder="ឧ. បង់ពាក់កណ្តាល, អាហារូបករណ៍..." class="w-full px-3 py-1.5 text-xs border border-amber-300 rounded-full bg-white outline-none">
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label class="block text-xs font-bold text-slate-800">
+                                        <i class="fas fa-book-open text-primary-600 mr-1"></i> មុខវិជ្ជាដែលត្រូវរៀន
+                                    </label>
+                                    <span id="s-subject-count-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700">បានជ្រើសរើស៖ 1 មុខ</span>
+                                </div>
+                                <div id="s-subjects-container" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+                                <label class="flex items-center gap-2 p-2 bg-amber-50/70 rounded-full border border-amber-200 hover:border-amber-400 cursor-pointer transition text-xs px-3">
+                                    <input type="checkbox" id="s-subject-custom-cb" value="Customise" onchange="handleSubjectSelectionChange(true)" class="w-3.5 h-3.5 rounded text-amber-600">
+                                    <span class="font-bold text-amber-800">Customise</span>
+                                </label>
+                                <div id="s-subject-custom-box" class="hidden pt-1">
+                                    <input type="text" id="s-subject-custom-text" oninput="handleSubjectSelectionChange(false)" placeholder="សរសេរឈ្មោះមុខវិជ្ជាបន្ថែម..." class="w-full px-3.5 py-1.5 text-xs border border-amber-300 rounded-full bg-white outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">ជម្រើសកញ្ចប់ និងតម្លៃសិក្សា <span class="text-red-500">*</span></label>
+                                <div class="space-y-1.5">
+                                    <label class="flex items-center justify-between px-3.5 py-2 rounded-full border border-slate-200 hover:bg-blue-50/50 cursor-pointer transition text-xs">
+                                        <div class="flex items-center gap-2">
+                                            <input type="radio" name="s-package" value="1sub" checked onchange="updateStudentFeePreview()" class="w-3.5 h-3.5 text-primary-600">
+                                            <span class="font-medium text-slate-800">រៀន១មុខវិជ្ជា (បង់ 15$)</span>
+                                        </div>
+                                        <span class="font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">$15</span>
+                                    </label>
+                                    <label class="flex items-center justify-between px-3.5 py-2 rounded-full border border-slate-200 hover:bg-blue-50/50 cursor-pointer transition text-xs">
+                                        <div class="flex items-center gap-2">
+                                            <input type="radio" name="s-package" value="2sub" onchange="updateStudentFeePreview()" class="w-3.5 h-3.5 text-primary-600">
+                                            <span class="font-medium text-slate-800">រៀន២មុខវិជ្ជា (បញ្ចុះ 5$)</span>
+                                        </div>
+                                        <span class="font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">$25</span>
+                                    </label>
+                                    <label class="flex items-center justify-between px-3.5 py-2 rounded-full border border-slate-200 hover:bg-blue-50/50 cursor-pointer transition text-xs">
+                                        <div class="flex items-center gap-2">
+                                            <input type="radio" name="s-package" value="3sub" onchange="updateStudentFeePreview()" class="w-3.5 h-3.5 text-primary-600">
+                                            <span class="font-medium text-slate-800">រៀន៣មុខវិជ្ជា (បញ្ចុះ 10$)</span>
+                                        </div>
+                                        <span class="font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">$35</span>
+                                    </label>
+                                    <label class="flex items-center justify-between px-3.5 py-2 rounded-full border border-slate-200 hover:bg-amber-50/50 cursor-pointer transition text-xs">
+                                        <div class="flex items-center gap-2">
+                                            <input type="radio" name="s-package" value="custom" onchange="updateStudentFeePreview()" class="w-3.5 h-3.5 text-amber-600">
+                                            <span class="font-bold text-amber-800">Customise</span>
+                                        </div>
+                                        <span class="font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700">Custom</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div id="s-custom-fields" class="hidden bg-amber-50/70 p-3 rounded-2xl border border-amber-200 space-y-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-amber-900 mb-1">បរិយាយ / ចំនួនមុខវិជ្ជា Custom</label>
+                                    <input type="text" id="s-custom-label" placeholder="ឧ. រៀន៤មុខវិជ្ជា ឬ វគ្គពិសេស" class="w-full px-3.5 py-1.5 text-xs border border-amber-300 rounded-full bg-white outline-none">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-bold text-amber-900 mb-1">តម្លៃដើម ($)</label>
+                                        <input type="number" id="s-custom-base" value="60" min="0" step="0.5" oninput="updateStudentFeePreview()" class="w-full px-3 py-1.5 text-xs border border-amber-300 rounded-full bg-white outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-amber-900 mb-1">បញ្ចុះតម្លៃ ($)</label>
+                                        <input type="number" id="s-custom-discount" value="15" min="0" step="0.5" oninput="updateStudentFeePreview()" class="w-full px-3 py-1.5 text-xs border border-amber-300 rounded-full bg-white outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- បង់មុន & នៅខ្វះ -->
+                            <div class="bg-emerald-50/70 p-3 rounded-2xl border border-emerald-200 space-y-2.5">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-bold text-emerald-900 mb-1">បង់មុន ($)</label>
+                                        <input type="number" id="s-paid-amount" value="0" min="0" step="0.5" oninput="updateStudentFeePreview()" class="w-full px-3 py-1.5 text-xs font-bold border border-emerald-300 rounded-full bg-white outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-orange-900 mb-1">នៅខ្វះ ($)</label>
+                                        <input type="text" id="s-remaining-preview" readonly value="$15.00" class="w-full px-3 py-1.5 text-xs font-extrabold border border-orange-200 rounded-full bg-orange-50 text-orange-700 outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 px-4 py-2.5 rounded-full border border-slate-200 flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-600">ប្រាក់ត្រូវបង់សរុប៖</span>
+                                <span id="s-fee-preview" class="text-lg font-extrabold text-emerald-600">$15.00</span>
+                            </div>
+
+                            <div class="flex gap-2 pt-1">
+                                <button type="submit" class="flex-1 py-2 px-4 bg-navy hover:bg-navy-dark text-white font-bold rounded-full shadow-sm transition text-xs">
+                                    <i class="fas fa-check-circle mr-1"></i> <span id="m1-submit-text">រក្សាទុកឈ្មោះសិស្ស</span>
+                                </button>
+                                <button type="button" id="m1-cancel-edit" onclick="resetStudentForm()" class="hidden px-3 py-2 border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-full font-semibold text-xs">បោះបង់</button>
+                                <button type="button" onclick="resetStudentForm()" class="px-3.5 py-2 border border-slate-300 text-slate-600 hover:bg-slate-50 rounded-full font-semibold text-xs">សម្អាត</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TABLE: បញ្ជីឈ្មោះសិស្ស និងតម្លៃសិក្សា -->
+                    <div class="lg:col-span-8 model-card p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 pb-2.5 border-b border-slate-100">
+                            <div>
+                                <h2 class="text-base font-bold text-navy">បញ្ជីឈ្មោះសិស្ស និងតម្លៃសិក្សា</h2>
+                                <p class="text-[11px] text-slate-500">បង្ហាញព័ត៌មានសិស្ស ថ្ងៃចូលរៀន ថ្ងៃបង់ប្រាក់ (+១០ថ្ងៃ) ថ្ងៃផុតកំណត់ (+៣០ថ្ងៃ) បង់មុន នៅខ្វះ និងប្រាក់ពិន័យ</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 no-print">
+                                <input type="text" id="m1-search" oninput="renderMenu1()" placeholder="ស្វែងរកសិស្ស / សាលា / អាណាព្យាបាល..." class="px-3.5 py-1.5 text-xs border border-slate-300 rounded-full outline-none focus:ring-2 focus:ring-primary-500">
+                                <select id="m1-filter-payment" onchange="renderMenu1()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full outline-none bg-white font-semibold">
+                                    <option value="ALL">ស្ថានភាពបង់ប្រាក់ (ទាំងអស់)</option>
+                                    <option value="សិស្សបង់ប្រាក់រួច">សិស្សបង់ប្រាក់រួច</option>
+                                    <option value="សិស្សមិនទាន់បង់ប្រាក់">សិស្សមិនទាន់បង់ប្រាក់</option>
+                                    <option value="CUSTOM">Customise</option>
+                                </select>
+                                <select id="m1-filter-class" onchange="renderMenu1()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full outline-none bg-white font-semibold"></select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="p-2.5 font-bold">#</th>
+                                        <th class="p-2.5 font-bold">ឈ្មោះសិស្ស</th>
+                                        <th class="p-2.5 font-bold">ភេទ</th>
+                                        <th class="p-2.5 font-bold">ថ្នាក់</th>
+                                        <th class="p-2.5 font-bold">សិស្សមកពីសាលា</th>
+                                        <th class="p-2.5 font-bold">អាណាព្យាបាល</th>
+                                        <th class="p-2.5 font-bold">លេខទូរសព្ទ</th>
+                                        <th class="p-2.5 font-bold">ចូលរៀន</th>
+                                        <th class="p-2.5 font-bold">ត្រូវបង់ (+១០ថ្ងៃ)</th>
+                                        <th class="p-2.5 font-bold">ផុតកំណត់ (+៣០ថ្ងៃ)</th>
+                                        <th class="p-2.5 font-bold text-right">ប្រាក់ពិន័យ</th>
+                                        <th class="p-2.5 font-bold">ស្ថានភាព</th>
+                                        <th class="p-2.5 font-bold">មុខវិជ្ជា</th>
+                                        <th class="p-2.5 font-bold text-right">ត្រូវបង់ ($)</th>
+                                        <th class="p-2.5 font-bold text-right text-emerald-700">បង់មុន ($)</th>
+                                        <th class="p-2.5 font-bold text-right text-orange-700">នៅខ្វះ ($)</th>
+                                        <th class="p-2.5 font-bold text-center no-print">សកម្មភាព</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="m1-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MENU 2: ប្រាក់ខែគ្រូ -->
+            <div id="menu-2" class="menu-section hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-4 model-card p-5 h-fit no-print">
+                        <h2 class="text-base font-bold text-navy mb-3.5 pb-2.5 border-b border-slate-100">
+                            <i class="fas fa-chalkboard-teacher text-primary-600 mr-1"></i> បញ្ចូលប្រាក់ខែគ្រូបង្រៀន
+                        </h2>
+                        <form id="teacher-form" onsubmit="handleSaveTeacher(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ឈ្មោះគ្រូបង្រៀន <span class="text-red-500">*</span></label>
+                                <input type="text" id="t-name" required placeholder="ឧ. គ្រូ វ៉ាន់ ធីតា" class="w-full px-3.5 py-2 border border-slate-300 rounded-full outline-none focus:ring-2 focus:ring-primary-500 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">មុខវិជ្ជា</label>
+                                    <input type="text" id="t-subject" placeholder="ឧ. គណិតវិទ្យា" class="w-full px-3.5 py-2 border border-slate-300 rounded-full outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">ប្រាក់ខែគោល ($)</label>
+                                    <input type="number" id="t-base" required min="0" step="0.5" value="250" class="w-full px-3.5 py-2 border border-slate-300 rounded-full outline-none text-sm">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">ប្រាក់បន្ថែម ($)</label>
+                                    <input type="number" id="t-bonus" min="0" step="0.5" value="0" class="w-full px-3.5 py-2 border border-slate-300 rounded-full outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">កាត់ប្រាក់ ($)</label>
+                                    <input type="number" id="t-deduct" min="0" step="0.5" value="0" class="w-full px-3.5 py-2 border border-slate-300 rounded-full outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-200 space-y-2">
+                                <label class="block text-xs font-bold text-slate-800">
+                                    <i class="fas fa-wallet text-primary-600 mr-1"></i> ស្ថានភាពបើកប្រាក់ខែ
+                                </label>
+                                <select id="t-salary-status" onchange="toggleCustomInput('t-salary-status', 't-salary-custom-wrap')" class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-primary-500 outline-none bg-white text-xs font-semibold">
+                                    <option value="គ្រូបើកប្រាក់ខែរួច">គ្រូបើកប្រាក់ខែរួច</option>
+                                    <option value="គ្រូមិនទាន់បើកប្រាក់ខែ">គ្រូមិនទាន់បើកប្រាក់ខែ</option>
+                                    <option value="Customise">Customise</option>
+                                </select>
+                                <div id="t-salary-custom-wrap" class="hidden bg-amber-50/80 p-2.5 rounded-2xl border border-amber-200">
+                                    <label class="block text-xs font-bold text-amber-900 mb-1">វាយស្ថានភាពបើកប្រាក់ខែ (Customise)</label>
+                                    <input type="text" id="t-salary-custom" placeholder="ឧ. បើកលើកទី១, រង់ចាំធនាគារ..." class="w-full px-3 py-1.5 text-xs border border-amber-300 rounded-full bg-white outline-none">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-2 px-4 bg-navy hover:bg-navy-dark text-white font-bold rounded-full shadow-sm transition text-xs">
+                                <i class="fas fa-save mr-1"></i> រក្សាទុកប្រាក់ខែគ្រូ
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-8 model-card p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 pb-2.5 border-b border-slate-100">
+                            <h2 class="text-base font-bold text-navy">តារាងប្រាក់ខែគ្រូបង្រៀន</h2>
+                            <div class="flex flex-wrap items-center gap-2 no-print">
+                                <select id="m2-filter-status" onchange="renderMenu2()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full outline-none bg-white font-semibold">
+                                    <option value="ALL">ស្ថានភាពបើកប្រាក់ (ទាំងអស់)</option>
+                                    <option value="គ្រូបើកប្រាក់ខែរួច">គ្រូបើកប្រាក់ខែរួច</option>
+                                    <option value="គ្រូមិនទាន់បើកប្រាក់ខែ">គ្រូមិនទាន់បើកប្រាក់ខែ</option>
+                                    <option value="CUSTOM">Customise</option>
+                                </select>
+                                <span id="m2-total-payroll" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700">សរុប៖ $0.00</span>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b">
+                                        <th class="p-2.5 font-bold">#</th>
+                                        <th class="p-2.5 font-bold">ឈ្មោះគ្រូ</th>
+                                        <th class="p-2.5 font-bold">មុខវិជ្ជា</th>
+                                        <th class="p-2.5 font-bold">ស្ថានភាពបើកប្រាក់</th>
+                                        <th class="p-2.5 font-bold text-right">ប្រាក់ខែគោល</th>
+                                        <th class="p-2.5 font-bold text-right">ប្រាក់បន្ថែម</th>
+                                        <th class="p-2.5 font-bold text-right">កាត់ប្រាក់</th>
+                                        <th class="p-2.5 font-bold text-right">ប្រាក់ខែសុទ្ធ</th>
+                                        <th class="p-2.5 font-bold text-center no-print">សកម្មភាព</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="m2-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MENU 3: វត្តមានសិស្ស -->
+            <div id="menu-3" class="menu-section hidden space-y-5">
+                <div class="model-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-extrabold text-navy">ស្រង់វត្តមានសិស្សប្រចាំថ្ងៃ & តារាងសរុប</h2>
+                            <p class="text-[11px] text-slate-500">ស្ថានភាព៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 no-print">
+                            <select id="m3-class" onchange="renderMenu3()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
+                            <input type="date" id="m3-date" onchange="renderMenu3()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white">
+                            <button type="button" onclick="markAllStudentAttendance('វត្តមាន')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+                                <i class="fas fa-check-double mr-1"></i> វត្តមានទាំងអស់
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="m3-summary-cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+                    <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
+                        <div class="text-xs font-extrabold text-navy mb-2 flex items-center gap-1.5">
+                            <i class="fas fa-table"></i> តារាងបង្ហាញសរុបវត្តមានសិស្សតាមថ្នាក់
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs bg-white rounded-xl overflow-hidden">
+                                <thead>
+                                    <tr class="bg-navy text-white">
+                                        <th class="py-2 px-3 font-bold">ថ្នាក់</th>
+                                        <th class="py-2 px-2 text-center font-bold">វត្តមាន</th>
+                                        <th class="py-2 px-2 text-center font-bold">មកយឺត</th>
+                                        <th class="py-2 px-2 text-center font-bold">សុំចេញមុន</th>
+                                        <th class="py-2 px-2 text-center font-bold">មានច្បាប់</th>
+                                        <th class="py-2 px-2 text-center font-bold">អត់ច្បាប់</th>
+                                        <th class="py-2 px-2 text-center font-bold">សរុបសិស្ស</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="m3-summary-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b">
+                                    <th class="p-2.5 font-bold">#</th>
+                                    <th class="p-2.5 font-bold">ឈ្មោះសិស្ស</th>
+                                    <th class="p-2.5 font-bold">ភេទ</th>
+                                    <th class="p-2.5 font-bold">ថ្នាក់</th>
+                                    <th class="p-2.5 font-bold text-center">ស្ថានភាពវត្តមាន</th>
+                                </tr>
+                            </thead>
+                            <tbody id="m3-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MENU 4: វត្តមានគ្រូ -->
+            <div id="menu-4" class="menu-section hidden space-y-5">
+                <div class="model-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-extrabold text-navy">ស្រង់វត្តមានគ្រូបង្រៀន & តារាងសរុប</h2>
+                            <p class="text-[11px] text-slate-500">ស្ថានភាព៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់</p>
+                        </div>
+                        <input type="date" id="m4-date" onchange="renderMenu4()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white no-print">
+                    </div>
+
+                    <div id="m4-summary-cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+                    <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
+                        <div class="text-xs font-extrabold text-navy mb-2 flex items-center gap-1.5">
+                            <i class="fas fa-table"></i> តារាងបង្ហាញសរុបវត្តមានគ្រូបង្រៀន
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs bg-white rounded-xl overflow-hidden">
+                                <thead>
+                                    <tr class="bg-navy text-white">
+                                        <th class="py-2 px-3 text-center font-bold">វត្តមាន</th>
+                                        <th class="py-2 px-3 text-center font-bold">មកយឺត</th>
+                                        <th class="py-2 px-3 text-center font-bold">សុំចេញមុន</th>
+                                        <th class="py-2 px-3 text-center font-bold">មានច្បាប់</th>
+                                        <th class="py-2 px-3 text-center font-bold">អត់ច្បាប់</th>
+                                        <th class="py-2 px-3 text-center font-bold">គ្រូសរុប</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="m4-summary-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b">
+                                    <th class="p-2.5 font-bold">#</th>
+                                    <th class="p-2.5 font-bold">ឈ្មោះគ្រូ</th>
+                                    <th class="p-2.5 font-bold">មុខវិជ្ជា</th>
+                                    <th class="p-2.5 font-bold text-center">ស្ថានភាពវត្តមាន</th>
+                                </tr>
+                            </thead>
+                            <tbody id="m4-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MENU 5: ពិន្ទុតាមខែទាំង១២និងឆមាស -->
+            <div id="menu-5" class="menu-section hidden space-y-5">
+                <div class="model-card p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-bold text-navy">ពិន្ទុសិស្សតាមខែទាំង១២ និងមធ្យមភាគឆមាស</h2>
+                            <p class="text-[11px] text-slate-500">ឆមាសទី១ (តុលា–មីនា) • ឆមាសទី២ (មេសា–កញ្ញា) — គណនាមធ្យមភាគ និងនិទ្ទេសស្វ័យប្រវត្តិ (រក្សាទុកលើ Supabase)</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 no-print">
+                            <select id="m5-filter-class" onchange="renderMenu5()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
+                            <button type="button" onclick="fillSampleScores()" class="px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-900 text-xs font-bold">
+                                <i class="fas fa-magic mr-1"></i> ពិន្ទុគំរូ
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-navy text-white">
+                                    <th class="py-2 px-2 sticky left-0 bg-navy">#</th>
+                                    <th class="py-2 px-2 sticky left-8 bg-navy">ឈ្មោះសិស្ស</th>
+                                    <th class="py-2 px-2">ថ្នាក់</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែតុលា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែវិច្ឆិកា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែធ្នូ</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមករា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែកុម្ភៈ</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមីនា</th>
+                                    <th class="py-2 px-2 text-center bg-amber-600 whitespace-nowrap">មធ្យមឆ១</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមេសា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែឧសភា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមិថុនា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែកក្កដា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែសីហា</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែកញ្ញា</th>
+                                    <th class="py-2 px-2 text-center bg-teal-600 whitespace-nowrap">មធ្យមឆ២</th>
+                                    <th class="py-2 px-2 text-center bg-blue-700 whitespace-nowrap">មធ្យមឆ្នាំ</th>
+                                    <th class="py-2 px-2 text-center whitespace-nowrap">និទ្ទេស</th>
+                                </tr>
+                            </thead>
+                            <tbody id="m5-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="model-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base font-bold text-navy">តារាងបង្ហាញពិន្ទុ និងនិទ្ទេសតាមមុខវិជ្ជា</h3>
+                            <p class="text-[11px] text-slate-500">កំណត់ពិន្ទុសរុបនៃមុខវិជ្ជា និងបញ្ចូលពិន្ទុសិស្សតាមខែ ឬឆមាស</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 no-print">
+                            <select id="m5-sub-class" onchange="renderSubjectScoresByClass()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
+                            <select id="m5-sub-period" onchange="renderSubjectScoresByClass()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold">
+                                <option value="M10">ខែតុលា (ឆ១)</option>
+                                <option value="M11">ខែវិច្ឆិកា (ឆ១)</option>
+                                <option value="M12">ខែធ្នូ (ឆ១)</option>
+                                <option value="M01">ខែមករា (ឆ១)</option>
+                                <option value="M02">ខែកុម្ភៈ (ឆ១)</option>
+                                <option value="M03">ខែមីនា (ឆ១)</option>
+                                <option value="S1">ឆមាសទី១ (តុលា–មីនា)</option>
+                                <option value="M04">ខែមេសា (ឆ២)</option>
+                                <option value="M05">ខែឧសភា (ឆ២)</option>
+                                <option value="M06">ខែមិថុនា (ឆ២)</option>
+                                <option value="M07">ខែកក្កដា (ឆ២)</option>
+                                <option value="M08">ខែសីហា (ឆ២)</option>
+                                <option value="M09">ខែកញ្ញា (ឆ២)</option>
+                                <option value="S2">ឆមាសទី២ (មេសា–កញ្ញា)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="m5-max-scores-bar" class="flex flex-wrap gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs"></div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr id="m5-sub-thead" class="bg-navy text-white"></tr></thead>
+                            <tbody id="m5-sub-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MENU 6: របាយការណ៍សរុប -->
+            <div id="menu-6" class="menu-section hidden space-y-5">
+                <div class="model-card p-5 space-y-5">
+                    <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                        <h2 class="text-base font-bold text-navy">
+                            <i class="fas fa-chart-bar text-primary-600 mr-1"></i> របាយការណ៍សរុបប្រព័ន្ធ OMIGA SCHOOL
+                        </h2>
+                        <span id="m6-sem-label" class="px-3 py-1 rounded-full bg-navy-light text-navy text-xs font-bold">ឆមាសទី១</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+                            <div class="text-xs font-bold text-blue-700">សិស្សសរុប</div>
+                            <div id="m6-students" class="text-xl font-extrabold text-blue-900 mt-0.5">0 នាក់</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <div class="text-xs font-bold text-emerald-700">ចំណូលសិក្សាសរុប</div>
+                            <div id="m6-tuition" class="text-xl font-extrabold text-emerald-900 mt-0.5">$0.00</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                            <div class="text-xs font-bold text-amber-700">ចំណាយប្រាក់ខែគ្រូសរុប</div>
+                            <div id="m6-payroll" class="text-xl font-extrabold text-amber-900 mt-0.5">$0.00</div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b">
+                                    <th class="p-2.5 font-bold">#</th>
+                                    <th class="p-2.5 font-bold">ឈ្មោះសិស្ស</th>
+                                    <th class="p-2.5 font-bold">ថ្នាក់</th>
+                                    <th class="p-2.5 font-bold">ពិន្ទុ និងនិទ្ទេសតាមមុខវិជ្ជា</th>
+                                </tr>
+                            </thead>
+                            <tbody id="m6-subject-summary-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MENU 7: ការកំណត់ប្រព័ន្ធ -->
+            <div id="menu-7" class="menu-section hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="model-card p-5 space-y-3.5">
+                        <h2 class="text-base font-bold text-navy pb-2 border-b">
+                            <i class="fas fa-school text-primary-600 mr-1"></i> បញ្ជីថ្នាក់រៀន (៧A–១២D & Customise)
+                        </h2>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-class-input" placeholder="ឧ. 7E ឬ 12-Science" class="flex-1 px-3.5 py-2 text-xs border border-slate-300 rounded-full outline-none">
+                            <button type="button" onclick="addClassRoom()" class="px-4 py-2 rounded-full bg-navy hover:bg-navy-dark text-white text-xs font-bold">
+                                <i class="fas fa-plus mr-1"></i> បន្ថែមថ្នាក់
+                            </button>
+                        </div>
+                        <div id="class-list-tags" class="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto p-3 bg-slate-50 rounded-2xl border"></div>
+                    </div>
+
+                    <div class="model-card p-5 space-y-3.5">
+                        <h2 class="text-base font-bold text-navy pb-2 border-b">
+                            <i class="fas fa-book text-primary-600 mr-1"></i> បញ្ជីមុខវិជ្ជា និងពិន្ទុសរុប
+                        </h2>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-subject-input" placeholder="ឧ. ប្រវត្តិវិទ្យា" class="flex-1 px-3.5 py-2 text-xs border border-slate-300 rounded-full outline-none">
+                            <input type="number" id="new-subject-max" min="1" value="100" class="w-20 px-3 py-2 text-xs border border-slate-300 rounded-full outline-none text-center">
+                            <button type="button" onclick="addSubjectItem()" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                                <i class="fas fa-plus mr-1"></i> បន្ថែម
+                            </button>
+                        </div>
+                        <div id="subject-config-list" class="space-y-2 max-h-60 overflow-y-auto p-3 bg-slate-50 rounded-2xl border"></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </section>
+
+    <script>
+        // =====================================================================
+        // SUPABASE CONFIGURATION (NO LOCALSTORAGE - DIRECT SUPABASE DATABASE)
+        // =====================================================================
+        const SUPABASE_URL = "https://nevbkkuavtvaycuhzzm.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_OsIpZVr1ahpu2WoXYazSUA_51cBjNWB";
+
+        const hasValidSupabaseUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL);
+        const supabaseClient = (window.supabase && hasValidSupabaseUrl)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
+        let supportsExtraPaymentCols = true;
+
+        const GRADE_LEVELS = ['7', '8', '9', '10', '11', '12'];
+        const GRADE_KHMER_LABELS = {
+            '7': 'ថ្នាក់ទី៧',
+            '8': 'ថ្នាក់ទី៨',
+            '9': 'ថ្នាក់ទី៩',
+            '10': 'ថ្នាក់ទី១០',
+            '11': 'ថ្នាក់ទី១១',
+            '12': 'ថ្នាក់ទី១២'
+        };
+        const SECTIONS_PER_GRADE = ['A', 'B', 'C', 'D'];
+        const STANDARD_CLASSES = GRADE_LEVELS.flatMap(g => SECTIONS_PER_GRADE.map(sec => `${g}${sec}`));
+
+        const FEATURE_TITLES = {
+            1: 'បញ្ជីឈ្មោះសិស្ស',
+            2: 'ប្រាក់ខែគ្រូ',
+            3: 'វត្តមានសិស្ស',
+            4: 'វត្តមានគ្រូ',
+            5: 'ពិន្ទុតាមខែទាំង១២និងឆមាស',
+            6: 'របាយការណ៍សរុប',
+            7: 'ការកំណត់ប្រព័ន្ធ'
+        };
+
+        const ATTENDANCE_OPTIONS = [
+            { value: 'វត្តមាន', activeClass: 'bg-emerald-600 text-white', cardBg: 'bg-emerald-50 border-emerald-200 text-emerald-800', badge: 'bg-emerald-100 text-emerald-700' },
+            { value: 'មកយឺត', activeClass: 'bg-amber-500 text-slate-900', cardBg: 'bg-amber-50 border-amber-200 text-amber-800', badge: 'bg-amber-100 text-amber-800' },
+            { value: 'សុំចេញមុន', activeClass: 'bg-sky-600 text-white', cardBg: 'bg-sky-50 border-sky-200 text-sky-800', badge: 'bg-sky-100 text-sky-700' },
+            { value: 'មានច្បាប់', activeClass: 'bg-indigo-600 text-white', cardBg: 'bg-indigo-50 border-indigo-200 text-indigo-800', badge: 'bg-indigo-100 text-indigo-700' },
+            { value: 'អត់ច្បាប់', activeClass: 'bg-rose-600 text-white', cardBg: 'bg-rose-50 border-rose-200 text-rose-800', badge: 'bg-rose-100 text-rose-700' }
+        ];
+
+        const DEFAULT_SUBJECTS = [
+            { name: 'គណិតវិទ្យា', maxScore: 100 },
+            { name: 'រូបវិទ្យា', maxScore: 100 },
+            { name: 'គីមីវិទ្យា', maxScore: 100 },
+            { name: 'ជីវវិទ្យា', maxScore: 100 },
+            { name: 'អក្សរសាស្ត្រខ្មែរ', maxScore: 100 },
+            { name: 'ភាសាអង់គ្លេស', maxScore: 100 }
+        ];
+
+        const MONTHS_SEM1 = [
+            { key: 'M10', label: 'ខែតុលា' },
+            { key: 'M11', label: 'ខែវិច្ឆិកា' },
+            { key: 'M12', label: 'ខែធ្នូ' },
+            { key: 'M01', label: 'ខែមករា' },
+            { key: 'M02', label: 'ខែកុម្ភៈ' },
+            { key: 'M03', label: 'ខែមីនា' }
+        ];
+
+        const MONTHS_SEM2 = [
+            { key: 'M04', label: 'ខែមេសា' },
+            { key: 'M05', label: 'ខែឧសភា' },
+            { key: 'M06', label: 'ខែមិថុនា' },
+            { key: 'M07', label: 'ខែកក្កដា' },
+            { key: 'M08', label: 'ខែសីហា' },
+            { key: 'M09', label: 'ខែកញ្ញា' }
+        ];
+
+        const FINE_RATE_KHR_PER_DAY = 2000;
+        const DUE_DAYS_AFTER_ENROLL = 10;
+        const EXPIRY_DAYS_AFTER_ENROLL = 30;
+        const MAX_FINE_DAYS = EXPIRY_DAYS_AFTER_ENROLL - DUE_DAYS_AFTER_ENROLL;
+
+        // In-memory runtime state (Synced directly with Supabase; zero localStorage usage)
+        let appState = {
+            loggedInUser: null,
+            activeForm: 1,
+            activeSemester: 1,
+            activeMenu: 1,
+            selectedGrade: 'ALL',
+            selectedSubClass: 'ALL',
+            openGradeDropdown: null,
+            classes: [...STANDARD_CLASSES],
+            subjects: [...DEFAULT_SUBJECTS],
+            students: [],
+            teachers: [],
+            studentAttendance: {},
+            teacherAttendance: {}
+        };
+
+        // Clean up any old localStorage keys to free browser storage quota
+        function clearLegacyLocalStorage() {
+            try {
+                const legacyKeys = [
+                    'OMIGA_SCHOOL_3FORMS_V1',
+                    'OMIGA_SCHOOL_3FORMS_V2',
+                    'OMIGA_SCHOOL_3FORMS_V3',
+                    'OMIGA_SCHOOL_3FORMS_V4',
+                    'OMIGA_SCHOOL_3FORMS_V5_SUPABASE'
+                ];
+                legacyKeys.forEach(k => localStorage.removeItem(k));
+            } catch (e) {
+                // Ignore storage access errors
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.grade-dd-wrap') && appState.openGradeDropdown !== null) {
+                appState.openGradeDropdown = null;
+                renderGradeDropdownBar();
+            }
+        });
+
+        function getTodayStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function addDaysToDateStr(dateStr, daysToAdd) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return '';
+            const dt = new Date(parts[0], parts[1] - 1, parts[2] + Number(daysToAdd));
+            const y = dt.getFullYear();
+            const m = String(dt.getMonth() + 1).padStart(2, '0');
+            const d = String(dt.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseLocalDate(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return null;
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function computeEnrollmentBilling(enrollDateStr, paymentStatus = 'សិស្សមិនទាន់បង់ប្រាក់', referenceDateStr = null) {
+            const enrollDate = enrollDateStr || getTodayStr();
+            const dueDate = addDaysToDateStr(enrollDate, DUE_DAYS_AFTER_ENROLL);
+            const expiryDate = addDaysToDateStr(enrollDate, EXPIRY_DAYS_AFTER_ENROLL);
+
+            const dueDt = parseLocalDate(dueDate);
+            const refDt = parseLocalDate(referenceDateStr || getTodayStr());
+
+            let lateDays = 0;
+            if (dueDt && refDt) {
+                const diffDays = Math.floor((refDt - dueDt) / (1000 * 60 * 60 * 24));
+                if (diffDays > 0) {
+                    lateDays = Math.min(diffDays, MAX_FINE_DAYS);
+                }
+            }
+
+            const fineKhr = lateDays * FINE_RATE_KHR_PER_DAY;
+            return {
+                enrollDate,
+                dueDate,
+                expiryDate,
+                lateDays,
+                fineKhr
+            };
+        }
+
+        function computePaidAndRemaining(netFee, paidAmountRaw, paymentStatus = '') {
+            const net = Math.max(0, Number(netFee) || 0);
+            let paid = Math.max(0, Number(paidAmountRaw) || 0);
+            if ((paidAmountRaw === '' || paidAmountRaw === undefined || paidAmountRaw === null) && paymentStatus === 'សិស្សបង់ប្រាក់រួច') {
+                paid = net;
+            }
+            const remaining = Math.max(0, Number((net - paid).toFixed(2)));
+            return { paidAmount: paid, remainingAmount: remaining };
+        }
+
+        function formatKhr(amount) {
+            return `${Number(amount || 0).toLocaleString('en-US')} ៛`;
+        }
+
+        function updatePaymentDatesAndFine() {
+            const enrollDate = document.getElementById('s-enroll-date')?.value || getTodayStr();
+            const paymentStatus = document.getElementById('s-payment-status')?.value || 'សិស្សមិនទាន់បង់ប្រាក់';
+            const editId = document.getElementById('s-edit-id')?.value;
+            const existingStu = editId ? appState.students.find(s => s.id === editId) : null;
+
+            const info = computeEnrollmentBilling(enrollDate, paymentStatus);
+            document.getElementById('s-due-date-preview').textContent = info.dueDate || '-';
+            document.getElementById('s-expiry-date-preview').textContent = info.expiryDate || '-';
+
+            let displayFine = info.fineKhr;
+            let displayLateDays = info.lateDays;
+            if (existingStu && existingStu.enrollDate === enrollDate && paymentStatus === 'សិស្សបង់ប្រាក់រួច' && typeof existingStu.fineKhr === 'number') {
+                displayFine = existingStu.fineKhr;
+                displayLateDays = existingStu.lateDays || 0;
+            }
+
+            document.getElementById('s-late-days-text').textContent = `យឺត ${displayLateDays} ថ្ងៃ (អតិបរមា ${MAX_FINE_DAYS} ថ្ងៃ • ${FINE_RATE_KHR_PER_DAY.toLocaleString('en-US')}៛/ថ្ងៃ)`;
+            document.getElementById('s-fine-preview').textContent = formatKhr(displayFine);
+        }
+
+        function handlePaymentStatusAutoFill() {
+            const status = document.getElementById('s-payment-status')?.value;
+            const paidInput = document.getElementById('s-paid-amount');
+            if (!paidInput) return;
+            const { net } = updateStudentFeePreview();
+            if (status === 'សិស្សបង់ប្រាក់រួច') {
+                paidInput.value = net;
+            } else if (status === 'សិស្សមិនទាន់បង់ប្រាក់' && Number(paidInput.value) === net && net > 0) {
+                paidInput.value = 0;
+            }
+            updateStudentFeePreview();
+        }
+
+        // =====================================================================
+        // SUPABASE MAPPING & DIRECT DATABASE CRUD
+        // =====================================================================
+        function mapStudentToSupabaseRow(stu, includeExtraCols = true) {
+            const billing = computeEnrollmentBilling(stu.enrollDate || getTodayStr(), stu.paymentStatus);
+            const { paidAmount, remainingAmount } = computePaidAndRemaining(stu.netFee, stu.paidAmount, stu.paymentStatus);
+
+            const row = {
+                student_name: stu.name,
+                gender: stu.gender || 'ប្រុស',
+                grade: stu.className || '7A',
+                previous_school: stu.fromSchool || '',
+                guardian_name: stu.guardianName || '',
+                phone_number: stu.phone || '',
+                enrollment_date: billing.enrollDate || null,
+                due_date_10: billing.dueDate || null,
+                expiry_date_30: billing.expiryDate || null,
+                fine_amount: Number(stu.fineKhr ?? billing.fineKhr) || 0,
+                late_days: Number(stu.lateDays ?? billing.lateDays) || 0,
+                payment_status: stu.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់',
+                subjects: Array.isArray(stu.subjects) ? stu.subjects : [],
+                package_type: stu.packageType || '1sub',
+                package_label: stu.packageLabel || 'រៀន១មុខវិជ្ជា (បង់ 15$)',
+                gross_fee: Number(stu.grossFee) || 0,
+                discount: Number(stu.discount) || 0,
+                net_fee: Number(stu.netFee) || 0,
+                scores: stu.scores && typeof stu.scores === 'object' ? stu.scores : {},
+                subject_scores: stu.subjectScores && typeof stu.subjectScores === 'object' ? stu.subjectScores : {}
+            };
+
+            if (includeExtraCols) {
+                row.paid_amount = paidAmount;
+                row.remaining_amount = remainingAmount;
+            }
+
+            if (stu.supabaseId) {
+                row.id = stu.supabaseId;
+            }
+            return row;
+        }
+
+        function mapSupabaseRowToStudent(row) {
+            const netFee = Number(row.net_fee) || 0;
+            const rawPaid = row.paid_amount !== undefined && row.paid_amount !== null
+                ? Number(row.paid_amount)
+                : (row.payment_status === 'សិស្សបង់ប្រាក់រួច' ? netFee : 0);
+            const remainingAmount = row.remaining_amount !== undefined && row.remaining_amount !== null
+                ? Number(row.remaining_amount)
+                : Math.max(0, Number((netFee - rawPaid).toFixed(2)));
+
+            return {
+                id: row.id ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                supabaseId: row.id,
+                name: row.student_name || '',
+                gender: row.gender || 'ប្រុស',
+                className: row.grade || '7A',
+                fromSchool: row.previous_school || '',
+                guardianName: row.guardian_name || '',
+                phone: row.phone_number || '',
+                enrollDate: row.enrollment_date || getTodayStr(),
+                dueDate: row.due_date_10 || '',
+                expiryDate: row.expiry_date_30 || '',
+                lateDays: Number(row.late_days) || 0,
+                fineKhr: Number(row.fine_amount) || 0,
+                paymentStatus: row.payment_status || 'សិស្សមិនទាន់បង់ប្រាក់',
+                subjects: Array.isArray(row.subjects) ? row.subjects : [],
+                packageType: row.package_type || '1sub',
+                packageLabel: row.package_label || '',
+                grossFee: Number(row.gross_fee) || 0,
+                discount: Number(row.discount) || 0,
+                netFee,
+                paidAmount: rawPaid,
+                remainingAmount,
+                scores: row.scores && typeof row.scores === 'object' ? row.scores : {},
+                subjectScores: row.subject_scores && typeof row.subject_scores === 'object' ? row.subject_scores : {}
+            };
+        }
+
+        async function upsertStudentToSupabase(stu) {
+            if (!supabaseClient) {
+                showToastMessage('សូមបញ្ចូល SUPABASE_URL ពិតប្រាកដដើម្បីរក្សាទុកក្នុង Supabase!', 'warning');
+                return stu;
+            }
+            try {
+                const payload = mapStudentToSupabaseRow(stu, supportsExtraPaymentCols);
+                let res = await supabaseClient
+                    .from('students')
+                    .upsert([payload], { onConflict: 'id' })
+                    .select();
+
+                if (res.error && supportsExtraPaymentCols && /paid_amount|remaining_amount|column/i.test(res.error.message || '')) {
+                    supportsExtraPaymentCols = false;
+                    const fallbackPayload = mapStudentToSupabaseRow(stu, false);
+                    res = await supabaseClient
+                        .from('students')
+                        .upsert([fallbackPayload], { onConflict: 'id' })
+                        .select();
+                }
+
+                if (res.error) {
+                    console.error('Supabase upsert error:', res.error.message);
+                    showToastMessage('Supabase Error: ' + res.error.message, 'error');
+                    return stu;
+                }
+
+                if (res.data && res.data[0]) {
+                    const saved = mapSupabaseRowToStudent(res.data[0]);
+                    stu.supabaseId = saved.supabaseId;
+                    stu.id = saved.id;
+                }
+                const badge = document.getElementById('db-sync-badge');
+                if (badge) badge.textContent = `Supabase (${appState.students.length})`;
+                return stu;
+            } catch (err) {
+                console.error('Supabase error:', err);
+                showToastMessage('មានបញ្ហាភ្ជាប់ទៅ Supabase!', 'error');
+                return stu;
+            }
+        }
+
+        async function deleteStudentFromSupabase(stu) {
+            if (!supabaseClient || !stu || !stu.supabaseId) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('students')
+                    .delete()
+                    .eq('id', stu.supabaseId);
+                if (error) {
+                    showToastMessage('Supabase Delete Error: ' + error.message, 'error');
+                } else {
+                    const badge = document.getElementById('db-sync-badge');
+                    if (badge) badge.textContent = `Supabase (${appState.students.length})`;
+                }
+            } catch (err) {
+                console.error('Supabase delete error:', err);
+            }
+        }
+
+        async function syncFromSupabase(showToast = false) {
+            const badge = document.getElementById('db-sync-badge');
+            if (!supabaseClient) {
+                if (badge) badge.textContent = 'សូមដាក់ SUPABASE_URL';
+                if (showToast) showToastMessage('សូមបំពេញ SUPABASE_URL ពិតប្រាកដក្នុងកូដដើម្បីភ្ជាប់ Supabase!', 'warning');
+                return;
+            }
+
+            try {
+                if (badge) badge.textContent = 'កំពុងទាញ...';
+                const { data, error } = await supabaseClient
+                    .from('students')
+                    .select('*')
+                    .order('id', { ascending: true });
+
+                if (error) {
+                    if (badge) badge.textContent = 'Supabase Error';
+                    if (showToast) showToastMessage('កំហុសទាញពី Supabase៖ ' + error.message, 'error');
+                    return;
+                }
+
+                const mapped = (data || []).map(mapSupabaseRowToStudent);
+                mapped.forEach(s => {
+                    if (s.className && !appState.classes.includes(s.className)) {
+                        appState.classes.push(s.className);
+                    }
+                });
+                appState.students = mapped;
+                populateClassSelects();
+                renderGradeDropdownBar();
+                if (badge) badge.textContent = `Supabase (${mapped.length})`;
+
+                if (appState.activeForm === 2) updateForm2DashboardStats();
+                else if (appState.activeForm === 3) renderActiveMenu();
+
+                if (showToast) showToastMessage(`បានទាញទិន្នន័យសិស្ស ${mapped.length} នាក់ពី Supabase!`, 'success');
+            } catch (err) {
+                if (badge) badge.textContent = 'Offline / Error';
+                if (showToast) showToastMessage('មានបញ្ហាភ្ជាប់ទៅ Supabase!', 'error');
+            }
+        }
+
+        async function syncAllStudentsToSupabase() {
+            if (!supabaseClient || !appState.students.length) return;
+            for (let i = 0; i < appState.students.length; i++) {
+                await upsertStudentToSupabase(appState.students[i]);
+            }
+        }
+
+        async function saveAllData(showToast = false) {
+            if (showToast) {
+                if (!supabaseClient) {
+                    showToastMessage('សូមកំណត់ SUPABASE_URL ពិតប្រាកដជាមុនសិន!', 'warning');
+                    return;
+                }
+                await syncAllStudentsToSupabase();
+                showToastMessage('បានរក្សាទុកទិន្នន័យទាំងអស់ទៅ Supabase ជោគជ័យ!', 'success');
+            }
+        }
+
+        function showForm(formNumber) {
+            appState.activeForm = formNumber;
+            document.querySelectorAll('.app-form').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+
+            const target = document.getElementById(`form-${formNumber}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('flex');
+            }
+
+            if (formNumber === 2) {
+                updateForm2DashboardStats();
+            } else if (formNumber === 3) {
+                renderActiveMenu();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openFeatureInForm3(menuNum) {
+            switchMenu(menuNum, false);
+            showForm(3);
+        }
+
+        function tallyAttendance(items, dayMap, defaultStatus = 'វត្តមាន') {
+            const counts = {
+                'វត្តមាន': 0,
+                'មកយឺត': 0,
+                'សុំចេញមុន': 0,
+                'មានច្បាប់': 0,
+                'អត់ច្បាប់': 0
+            };
+            items.forEach(item => {
+                const st = (dayMap && dayMap[item.id]) || defaultStatus;
+                if (counts[st] !== undefined) counts[st]++;
+                else counts[defaultStatus]++;
+            });
+            return counts;
+        }
+
+        function render5StatusCardsHtml(counts, totalCount) {
+            return ATTENDANCE_OPTIONS.map(opt => {
+                const n = counts[opt.value] || 0;
+                const pct = totalCount > 0 ? Math.round((n / totalCount) * 100) : 0;
+                return `
+                    <div class="p-2.5 rounded-2xl border ${opt.cardBg}">
+                        <div class="text-[10px] font-bold opacity-90">${opt.value}</div>
+                        <div class="text-lg font-extrabold mt-0.5">${n} <span class="text-[10px] font-semibold">(${pct}%)</span></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateForm2DashboardStats() {
+            const dashDate = document.getElementById('dash-date')?.value || getTodayStr();
+            const stuDayMap = appState.studentAttendance[dashDate] || {};
+            const teaDayMap = appState.teacherAttendance[dashDate] || {};
+
+            const totalStu = appState.students.length;
+            const totalTea = appState.teachers.length;
+            const totalTuition = appState.students.reduce((sum, s) => sum + (Number(s.netFee) || 0), 0);
+            const totalPayroll = appState.teachers.reduce((sum, t) => sum + Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0)), 0);
+
+            document.getElementById('f2-stat-students').textContent = `${totalStu} នាក់`;
+            document.getElementById('f2-stat-teachers').textContent = `${totalTea} នាក់`;
+            document.getElementById('f2-stat-tuition').textContent = `$${totalTuition.toFixed(2)}`;
+            document.getElementById('f2-stat-payroll').textContent = `$${totalPayroll.toFixed(2)}`;
+
+            document.getElementById('f2-card-students').textContent = `${totalStu} នាក់`;
+            document.getElementById('f2-card-payroll').textContent = `$${totalPayroll.toFixed(2)}`;
+            document.getElementById('f2-card-tuition').textContent = `$${totalTuition.toFixed(2)}`;
+
+            const stuCounts = tallyAttendance(appState.students, stuDayMap, 'វត្តមាន');
+            const teaCounts = tallyAttendance(appState.teachers, teaDayMap, 'វត្តមាន');
+
+            document.getElementById('f2-card-att-stu').textContent = `វត្តមាន ${stuCounts['វត្តមាន']}/${totalStu}`;
+            document.getElementById('f2-card-att-tea').textContent = `វត្តមាន ${teaCounts['វត្តមាន']}/${totalTea}`;
+
+            document.getElementById('dash-stu-5cards').innerHTML = render5StatusCardsHtml(stuCounts, totalStu);
+            document.getElementById('dash-tea-5cards').innerHTML = render5StatusCardsHtml(teaCounts, totalTea);
+
+            const stuTbody = document.getElementById('dash-stu-summary-tbody');
+            const classesWithStu = [...new Set(appState.students.map(s => s.className))];
+            if (!classesWithStu.length) {
+                stuTbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">មិនទាន់មានទិន្នន័យសិស្សទេ</td></tr>`;
+            } else {
+                stuTbody.innerHTML = classesWithStu.map(cls => {
+                    const clsStudents = appState.students.filter(s => s.className === cls);
+                    const c = tallyAttendance(clsStudents, stuDayMap, 'វត្តមាន');
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2.5 font-extrabold text-navy">${cls}</td>
+                            <td class="py-2 px-2 text-center font-bold text-emerald-700">${c['វត្តមាន']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-amber-700">${c['មកយឺត']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-sky-700">${c['សុំចេញមុន']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-indigo-700">${c['មានច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-rose-700">${c['អត់ច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-extrabold">${clsStudents.length}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const teaTbody = document.getElementById('dash-tea-summary-tbody');
+            if (!appState.teachers.length) {
+                teaTbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">មិនទាន់មានទិន្នន័យគ្រូទេ</td></tr>`;
+            } else {
+                teaTbody.innerHTML = appState.teachers.map((t, idx) => {
+                    const st = teaDayMap[t.id] || 'វត្តមាន';
+                    const opt = ATTENDANCE_OPTIONS.find(o => o.value === st) || ATTENDANCE_OPTIONS[0];
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2.5">${idx + 1}</td>
+                            <td class="py-2 px-2.5 font-bold">${t.name}</td>
+                            <td class="py-2 px-2.5 text-slate-600">${t.subject}</td>
+                            <td class="py-2 px-2.5 text-center"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${opt.badge}">${st}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function showToastMessage(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-slate-900',
+                info: 'bg-navy text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-full shadow-lg text-xs font-bold flex items-center gap-2 ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fas fa-bell"></i> <span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 2800);
+        }
+
+        function openModal({ title, body, iconBg = 'bg-blue-100 text-blue-600', iconClass = 'fa-info-circle', actions = [] }) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = body;
+            document.getElementById('modal-icon').className = `w-10 h-10 rounded-full flex items-center justify-center text-lg ${iconBg}`;
+            document.getElementById('modal-icon-i').className = `fas ${iconClass}`;
+            const actionsEl = document.getElementById('modal-actions');
+            actionsEl.innerHTML = '';
+            actions.forEach(act => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = act.className || 'px-4 py-2 rounded-full bg-navy text-white text-xs font-bold';
+                btn.textContent = act.label;
+                btn.onclick = () => {
+                    closeModal();
+                    if (act.onClick) act.onClick();
+                };
+                actionsEl.appendChild(btn);
+            });
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function togglePasswordVisibility() {
+            const inp = document.getElementById('login-password');
+            const ic = document.getElementById('login-eye-icon');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                ic.className = 'fas fa-eye-slash';
+            } else {
+                inp.type = 'password';
+                ic.className = 'fas fa-eye';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            appState.loggedInUser = document.getElementById('login-username').value.trim() || 'admin';
+            document.querySelectorAll('.f2-user-label').forEach(el => el.textContent = appState.loggedInUser);
+            initAppUI();
+            showForm(2);
+            await syncFromSupabase(false);
+            showToastMessage(`សូមស្វាគមន៍ ${appState.loggedInUser}!`, 'success');
+        }
+
+        function logoutUser() {
+            appState.loggedInUser = null;
+            showForm(1);
+        }
+
+        function initAppUI() {
+            const today = getTodayStr();
+            if (!document.getElementById('dash-date').value) document.getElementById('dash-date').value = today;
+            if (!document.getElementById('m3-date').value) document.getElementById('m3-date').value = today;
+            if (!document.getElementById('m4-date').value) document.getElementById('m4-date').value = today;
+            if (!document.getElementById('s-enroll-date').value) document.getElementById('s-enroll-date').value = today;
+
+            renderGradeDropdownBar();
+            populateClassSelects();
+            renderSubjectCheckboxes();
+            setSemester(appState.activeSemester || 1);
+            switchMenu(appState.activeMenu || 1);
+            updateStudentFeePreview();
+            updatePaymentDatesAndFine();
+        }
+
+        function setSemester(sem) {
+            appState.activeSemester = sem;
+            const label = sem === 1 ? 'ឆមាសទី១' : 'ឆមាសទី២';
+            document.getElementById('active-semester-badge').textContent = label;
+            document.querySelectorAll('.sem-badge').forEach(el => el.textContent = label);
+
+            document.querySelectorAll('.sem-btn-1').forEach(btn => {
+                btn.className = sem === 1
+                    ? 'sem-btn-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold shadow'
+                    : 'sem-btn-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white hover:bg-white/10';
+            });
+            document.querySelectorAll('.sem-btn-2').forEach(btn => {
+                btn.className = sem === 2
+                    ? 'sem-btn-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold shadow'
+                    : 'sem-btn-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white hover:bg-white/10';
+            });
+
+            if (appState.activeForm === 3) renderActiveMenu();
+        }
+
+        function switchMenu(menuNum) {
+            appState.activeMenu = menuNum;
+            document.getElementById('f3-current-feature-title').textContent = FEATURE_TITLES[menuNum] || 'ព័ត៌មានលម្អិត';
+
+            document.querySelectorAll('.menu-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`menu-${menuNum}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.menu-tab').forEach((tab, idx) => {
+                const num = idx + 1;
+                const badge = tab.querySelector('span');
+                if (num === menuNum) {
+                    tab.className = 'menu-tab px-3 py-1 rounded-full text-[11px] md:text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all bg-navy-light text-navy border border-navy/20';
+                    badge.className = 'w-4 h-4 rounded-full bg-navy text-white text-[10px] flex items-center justify-center';
+                } else {
+                    tab.className = 'menu-tab px-3 py-1 rounded-full text-[11px] md:text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100';
+                    badge.className = 'w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center';
+                }
+            });
+
+            renderActiveMenu();
+        }
+
+        function renderActiveMenu() {
+            const m = appState.activeMenu;
+            if (m === 1) renderMenu1();
+            else if (m === 2) renderMenu2();
+            else if (m === 3) renderMenu3();
+            else if (m === 4) renderMenu4();
+            else if (m === 5) renderMenu5();
+            else if (m === 6) renderMenu6();
+            else if (m === 7) renderMenu7();
+        }
+
+        function toggleGradeDropdown(grade, event) {
+            if (event) event.stopPropagation();
+            appState.openGradeDropdown = (appState.openGradeDropdown === grade) ? null : grade;
+            renderGradeDropdownBar();
+        }
+
+        function selectGradeAndSection(grade, subClass = 'ALL', event) {
+            if (event) event.stopPropagation();
+            appState.selectedGrade = grade;
+            appState.selectedSubClass = subClass;
+            appState.openGradeDropdown = null;
+            renderGradeDropdownBar();
+            renderActiveMenu();
+        }
+
+        function renderGradeDropdownBar() {
+            const bar = document.getElementById('grade-dropdown-bar');
+            if (!bar) return;
+
+            const isAllActive = appState.selectedGrade === 'ALL';
+            const allBtn = `
+                <button type="button" onclick="selectGradeAndSection('ALL', 'ALL', event)"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${isAllActive ? 'bg-amber-400 text-slate-900 shadow' : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'}">
+                    ទាំងអស់
+                </button>
+            `;
+
+            const gradeButtons = GRADE_LEVELS.map(g => {
+                const isSelectedGrade = appState.selectedGrade === g;
+                const isOpen = appState.openGradeDropdown === g;
+                const activeLabel = (isSelectedGrade && appState.selectedSubClass !== 'ALL')
+                    ? `${GRADE_KHMER_LABELS[g]} (${appState.selectedSubClass})`
+                    : GRADE_KHMER_LABELS[g];
+
+                const btnStyle = isSelectedGrade
+                    ? 'bg-amber-400 text-slate-900 shadow'
+                    : 'bg-white/10 hover:bg-white/20 text-white border border-white/15';
+
+                const sections = SECTIONS_PER_GRADE.map(sec => `${g}${sec}`);
+                const menuItems = `
+                    <button type="button" onclick="selectGradeAndSection('${g}', 'ALL', event)"
+                        class="w-full text-left px-3 py-1.5 text-xs font-bold flex items-center justify-between hover:bg-navy-light transition ${isSelectedGrade && appState.selectedSubClass === 'ALL' ? 'bg-navy-light text-navy' : 'text-slate-700'}">
+                        <span>គ្រប់ថ្នាក់ទី${g} (${g}A-${g}D)</span>
+                        ${isSelectedGrade && appState.selectedSubClass === 'ALL' ? '<i class="fas fa-check text-navy"></i>' : ''}
+                    </button>
+                    <div class="border-t border-slate-100"></div>
+                    ${sections.map(cls => {
+                        const isSecActive = isSelectedGrade && appState.selectedSubClass === cls;
+                        return `
+                            <button type="button" onclick="selectGradeAndSection('${g}', '${cls}', event)"
+                                class="w-full text-left px-3 py-1.5 text-xs font-bold flex items-center justify-between hover:bg-navy-light transition ${isSecActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700'}">
+                                <span>ថ្នាក់ ${cls}</span>
+                                ${isSecActive ? '<i class="fas fa-check text-emerald-600"></i>' : ''}
+                            </button>
+                        `;
+                    }).join('')}
+                `;
+
+                return `
+                    <div class="relative grade-dd-wrap shrink-0">
+                        <button type="button" onclick="toggleGradeDropdown('${g}', event)"
+                            class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition ${btnStyle}">
+                            <span>${activeLabel}</span>
+                            <i class="fas fa-chevron-down text-[9px] transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                        </button>
+                        ${isOpen ? `
+                            <div class="fixed mt-1 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1 z-50 overflow-hidden">
+                                ${menuItems}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const customClasses = appState.classes.filter(c => !STANDARD_CLASSES.includes(c));
+            const isCustomSelected = appState.selectedGrade === 'CUSTOM';
+            const isCustomOpen = appState.openGradeDropdown === 'CUSTOM';
+            const customLabel = (isCustomSelected && appState.selectedSubClass !== 'ALL')
+                ? `Customise (${appState.selectedSubClass})`
+                : 'Customise';
+
+            const customBtn = `
+                <div class="relative grade-dd-wrap shrink-0">
+                    <button type="button" onclick="${customClasses.length ? `toggleGradeDropdown('CUSTOM', event)` : `selectGradeAndSection('CUSTOM', 'ALL', event)`}"
+                        class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition ${isCustomSelected ? 'bg-amber-400 text-slate-900 shadow' : 'bg-amber-500/25 hover:bg-amber-400 hover:text-slate-900 text-amber-200 border border-amber-300/40'}">
+                        <i class="fas fa-sliders-h text-[10px]"></i>
+                        <span>${customLabel}</span>
+                    </button>
+                    ${isCustomOpen && customClasses.length ? `
+                        <div class="fixed mt-1 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1 z-50 overflow-hidden">
+                            <button type="button" onclick="selectGradeAndSection('CUSTOM', 'ALL', event)"
+                                class="w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-amber-50 text-slate-700">
+                                គ្រប់ថ្នាក់ Customise
+                            </button>
+                            <div class="border-t border-slate-100"></div>
+                            ${customClasses.map(c => `
+                                <button type="button" onclick="selectGradeAndSection('CUSTOM', '${c}', event)"
+                                    class="w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-amber-50 text-slate-700">
+                                    ថ្នាក់ ${c}
+                                </button>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            bar.innerHTML = `
+                <span class="text-[11px] font-bold text-amber-300 mr-1 flex items-center gap-1 whitespace-nowrap shrink-0">
+                    <i class="fas fa-layer-group"></i> ថ្នាក់៖
+                </span>
+                ${allBtn}
+                ${gradeButtons}
+                ${customBtn}
+            `;
+        }
+
+        function matchesClassFilter(className) {
+            if (appState.selectedSubClass && appState.selectedSubClass !== 'ALL') {
+                return className === appState.selectedSubClass;
+            }
+            const g = appState.selectedGrade;
+            if (!g || g === 'ALL') return true;
+            if (g === 'CUSTOM') return !STANDARD_CLASSES.includes(className);
+            return new RegExp(`^${g}[A-Za-z]`).test(String(className));
+        }
+
+        function toggleCustomInput(selectId, wrapId) {
+            const sel = document.getElementById(selectId);
+            const wrap = document.getElementById(wrapId);
+            if (sel && wrap) wrap.classList.toggle('hidden', sel.value !== 'Customise');
+        }
+
+        function resolveClassValue(selectId, customInputId) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return '7A';
+            if (sel.value === 'Customise') {
+                const customName = (document.getElementById(customInputId)?.value || '').trim();
+                if (customName && !appState.classes.includes(customName)) {
+                    appState.classes.push(customName);
+                    populateClassSelects();
+                    renderGradeDropdownBar();
+                }
+                return customName || 'Customise';
+            }
+            return sel.value;
+        }
+
+        function resolveCustomStatus(selectId, customInputId, fallbackLabel) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return fallbackLabel;
+            if (sel.value === 'Customise') {
+                return (document.getElementById(customInputId)?.value || '').trim() || 'Customise';
+            }
+            return sel.value;
+        }
+
+        function populateClassSelects() {
+            const allClasses = [...new Set([...STANDARD_CLASSES, ...appState.classes])];
+            const formOpts = allClasses.map(c => `<option value="${c}">${c}</option>`).join('') + `<option value="Customise">Customise</option>`;
+            const filterOpts = `<option value="ALL">គ្រប់ថ្នាក់ទាំងអស់</option>` + allClasses.map(c => `<option value="${c}">${c}</option>`).join('') + `<option value="Customise">Customise</option>`;
+
+            ['s-class', 'qs-class'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = formOpts;
+            });
+            ['m1-filter-class', 'm3-class', 'm5-filter-class'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = filterOpts;
+            });
+            const m5SubClass = document.getElementById('m5-sub-class');
+            if (m5SubClass) m5SubClass.innerHTML = allClasses.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function calculateGradeByMax(score, maxScore) {
+            if (score === '' || score === null || score === undefined || isNaN(Number(score))) {
+                return { grade: '-', badgeClass: 'bg-slate-100 text-slate-400' };
+            }
+            const s = Number(score);
+            const total = Number(maxScore) > 0 ? Number(maxScore) : 100;
+            if (s < total * 0.5) return { grade: 'F', badgeClass: 'bg-rose-100 text-rose-700 border border-rose-200' };
+            if (s < total * 0.6) return { grade: 'E', badgeClass: 'bg-orange-100 text-orange-700 border border-orange-200' };
+            if (s < total * 0.7) return { grade: 'D', badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200' };
+            if (s < total * 0.8) return { grade: 'C', badgeClass: 'bg-sky-100 text-sky-700 border border-sky-200' };
+            if (s < total * 0.9) return { grade: 'B', badgeClass: 'bg-indigo-100 text-indigo-700 border border-indigo-200' };
+            return { grade: 'A', badgeClass: 'bg-emerald-100 text-emerald-700 border border-emerald-200' };
+        }
+
+        function getSubjectMaxScore(subjectName) {
+            const found = appState.subjects.find(sub => sub.name === subjectName);
+            return found ? Number(found.maxScore) || 100 : 100;
+        }
+
+        function renderSubjectCheckboxes() {
+            const container = document.getElementById('s-subjects-container');
+            container.innerHTML = appState.subjects.map((sub, i) => `
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 bg-white rounded-full border border-slate-200 hover:border-primary-400 cursor-pointer transition">
+                    <input type="checkbox" name="s-subject" value="${sub.name}" ${i === 0 ? 'checked' : ''} onchange="handleSubjectSelectionChange(true)" class="w-3.5 h-3.5 rounded text-primary-600">
+                    <span class="font-medium text-slate-700 truncate">${sub.name}</span>
+                </label>
+            `).join('');
+            handleSubjectSelectionChange(false);
+        }
+
+        function handleSubjectSelectionChange(autoSyncPackage = false) {
+            const customCb = document.getElementById('s-subject-custom-cb');
+            const customBox = document.getElementById('s-subject-custom-box');
+            customBox.classList.toggle('hidden', !customCb.checked);
+
+            const selected = getSelectedSubjectsFromForm();
+            document.getElementById('s-subject-count-badge').textContent = `បានជ្រើសរើស៖ ${selected.length} មុខ`;
+
+            if (autoSyncPackage && !document.getElementById('s-edit-id').value) {
+                const count = selected.length;
+                let targetPkg = count === 1 ? '1sub' : count === 2 ? '2sub' : count === 3 ? '3sub' : count >= 4 ? 'custom' : null;
+                if (targetPkg) {
+                    const radio = document.querySelector(`input[name="s-package"][value="${targetPkg}"]`);
+                    if (radio) {
+                        radio.checked = true;
+                        if (targetPkg === 'custom') {
+                            document.getElementById('s-custom-label').value = `រៀន${count}មុខវិជ្ជា`;
+                            document.getElementById('s-custom-base').value = count * 15;
+                            document.getElementById('s-custom-discount').value = 15;
+                        }
+                        updateStudentFeePreview();
+                    }
+                }
+            }
+        }
+
+        function getSelectedSubjectsFromForm() {
+            const list = [];
+            document.querySelectorAll('input[name="s-subject"]:checked').forEach(cb => list.push(cb.value));
+            const customCb = document.getElementById('s-subject-custom-cb');
+            const customText = document.getElementById('s-subject-custom-text').value.trim();
+            if (customCb.checked) {
+                if (customText) {
+                    customText.split(',').map(s => s.trim()).filter(Boolean).forEach(s => { if (!list.includes(s)) list.push(s); });
+                } else {
+                    list.push('Customise');
+                }
+            }
+            return list;
+        }
+
+        function updateStudentFeePreview() {
+            const pkg = document.querySelector('input[name="s-package"]:checked').value;
+            const customFields = document.getElementById('s-custom-fields');
+            let gross = 15, discount = 0;
+
+            if (pkg === '1sub') { customFields.classList.add('hidden'); gross = 15; discount = 0; }
+            else if (pkg === '2sub') { customFields.classList.add('hidden'); gross = 30; discount = 5; }
+            else if (pkg === '3sub') { customFields.classList.add('hidden'); gross = 45; discount = 10; }
+            else {
+                customFields.classList.remove('hidden');
+                gross = parseFloat(document.getElementById('s-custom-base').value) || 0;
+                discount = parseFloat(document.getElementById('s-custom-discount').value) || 0;
+            }
+            const net = Math.max(0, gross - discount);
+            const paid = Math.max(0, parseFloat(document.getElementById('s-paid-amount')?.value) || 0);
+            const remaining = Math.max(0, Number((net - paid).toFixed(2)));
+
+            document.getElementById('s-fee-preview').textContent = `$${net.toFixed(2)}`;
+            const remEl = document.getElementById('s-remaining-preview');
+            if (remEl) remEl.value = `$${remaining.toFixed(2)}`;
+            return { pkg, gross, discount, net, paidAmount: paid, remainingAmount: remaining };
+        }
+
+        async function handleSaveStudent(e) {
+            e.preventDefault();
+            const editId = document.getElementById('s-edit-id').value;
+            const supabaseId = document.getElementById('s-supabase-id').value || null;
+            const name = document.getElementById('s-name').value.trim();
+            const gender = document.getElementById('s-gender').value;
+            const className = resolveClassValue('s-class', 's-class-custom');
+            const fromSchool = document.getElementById('s-from-school').value.trim();
+            const guardianName = document.getElementById('s-guardian').value.trim();
+            const phone = document.getElementById('s-phone').value.trim();
+            const enrollDate = document.getElementById('s-enroll-date').value || getTodayStr();
+            const paymentStatus = resolveCustomStatus('s-payment-status', 's-payment-custom', 'សិស្សមិនទាន់បង់ប្រាក់');
+            const subjects = getSelectedSubjectsFromForm();
+            const { pkg, gross, discount, net, paidAmount, remainingAmount } = updateStudentFeePreview();
+
+            const billing = computeEnrollmentBilling(enrollDate, paymentStatus);
+
+            let packageLabel = pkg === '2sub' ? 'រៀន២មុខវិជ្ជា (បង់ 30$)'
+                : pkg === '3sub' ? 'រៀន៣មុខវិជ្ជា (បង់ 45$)'
+                : pkg === 'custom' ? (document.getElementById('s-custom-label').value.trim() || 'Customise')
+                : 'រៀន១មុខវិជ្ជា (បង់ 15$)';
+
+            let savedRecord;
+            if (editId) {
+                const idx = appState.students.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    const prev = appState.students[idx];
+                    const keepOldFine = prev.enrollDate === enrollDate && paymentStatus === 'សិស្សបង់ប្រាក់រួច' && typeof prev.fineKhr === 'number';
+                    savedRecord = {
+                        ...prev,
+                        supabaseId: prev.supabaseId || supabaseId,
+                        name, gender, className, fromSchool,
+                        guardianName, phone,
+                        enrollDate: billing.enrollDate,
+                        dueDate: billing.dueDate,
+                        expiryDate: billing.expiryDate,
+                        lateDays: keepOldFine ? prev.lateDays : billing.lateDays,
+                        fineKhr: keepOldFine ? prev.fineKhr : billing.fineKhr,
+                        paymentStatus, subjects,
+                        packageType: pkg, packageLabel, grossFee: gross, discount, netFee: net,
+                        paidAmount, remainingAmount
+                    };
+                    appState.students[idx] = savedRecord;
+                    await upsertStudentToSupabase(savedRecord);
+                    showToastMessage('បានកែសម្រួល និងរក្សាទុកក្នុង Supabase!', 'success');
+                }
+            } else {
+                savedRecord = {
+                    id: 'stu-' + Date.now(), supabaseId: null, name, gender, className, fromSchool,
+                    guardianName, phone,
+                    enrollDate: billing.enrollDate,
+                    dueDate: billing.dueDate,
+                    expiryDate: billing.expiryDate,
+                    lateDays: billing.lateDays,
+                    fineKhr: billing.fineKhr,
+                    paymentStatus, subjects,
+                    packageType: pkg, packageLabel, grossFee: gross, discount, netFee: net,
+                    paidAmount, remainingAmount,
+                    scores: {}, subjectScores: {}
+                };
+                appState.students.push(savedRecord);
+                await upsertStudentToSupabase(savedRecord);
+                showToastMessage('បានបន្ថែម និងរក្សាទុកក្នុង Supabase ជោគជ័យ!', 'success');
+            }
+            resetStudentForm();
+            renderMenu1();
+        }
+
+        function editStudent(id) {
+            const stu = appState.students.find(s => s.id === id);
+            if (!stu) return;
+            document.getElementById('s-edit-id').value = stu.id;
+            document.getElementById('s-supabase-id').value = stu.supabaseId || '';
+            document.getElementById('s-name').value = stu.name;
+            document.getElementById('s-gender').value = stu.gender;
+            document.getElementById('s-from-school').value = stu.fromSchool || '';
+            document.getElementById('s-guardian').value = stu.guardianName || '';
+            document.getElementById('s-phone').value = stu.phone || '';
+            document.getElementById('s-enroll-date').value = stu.enrollDate || getTodayStr();
+
+            const sClass = document.getElementById('s-class');
+            if ([...sClass.options].some(o => o.value === stu.className)) {
+                sClass.value = stu.className;
+                document.getElementById('s-class-custom-wrap').classList.add('hidden');
+            } else {
+                sClass.value = 'Customise';
+                document.getElementById('s-class-custom').value = stu.className;
+                document.getElementById('s-class-custom-wrap').classList.remove('hidden');
+            }
+
+            const paySel = document.getElementById('s-payment-status');
+            const pStatus = stu.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់';
+            if (pStatus === 'សិស្សបង់ប្រាក់រួច' || pStatus === 'សិស្សមិនទាន់បង់ប្រាក់') {
+                paySel.value = pStatus;
+                document.getElementById('s-payment-custom-wrap').classList.add('hidden');
+            } else {
+                paySel.value = 'Customise';
+                document.getElementById('s-payment-custom').value = pStatus;
+                document.getElementById('s-payment-custom-wrap').classList.remove('hidden');
+            }
+
+            document.querySelectorAll('input[name="s-subject"]').forEach(cb => cb.checked = (stu.subjects || []).includes(cb.value));
+            handleSubjectSelectionChange(false);
+
+            const radio = document.querySelector(`input[name="s-package"][value="${stu.packageType || '1sub'}"]`);
+            if (radio) radio.checked = true;
+
+            const { paidAmount } = computePaidAndRemaining(stu.netFee, stu.paidAmount, pStatus);
+            document.getElementById('s-paid-amount').value = paidAmount;
+
+            updateStudentFeePreview();
+            updatePaymentDatesAndFine();
+
+            document.getElementById('m1-form-title').textContent = 'កែសម្រួលព័ត៌មានសិស្ស';
+            document.getElementById('m1-submit-text').textContent = 'រក្សាទុកការកែប្រែ';
+            document.getElementById('m1-cancel-edit').classList.remove('hidden');
+        }
+
+        function resetStudentForm() {
+            document.getElementById('s-edit-id').value = '';
+            document.getElementById('s-supabase-id').value = '';
+            document.getElementById('student-form').reset();
+            document.getElementById('s-class-custom-wrap').classList.add('hidden');
+            document.getElementById('s-payment-custom-wrap').classList.add('hidden');
+            document.getElementById('s-enroll-date').value = getTodayStr();
+            document.getElementById('s-paid-amount').value = '0';
+            renderSubjectCheckboxes();
+            updateStudentFeePreview();
+            updatePaymentDatesAndFine();
+            document.getElementById('m1-form-title').textContent = 'បញ្ចូលព័ត៌មានសិស្ស និងតម្លៃសិក្សា';
+            document.getElementById('m1-submit-text').textContent = 'រក្សាទុកឈ្មោះសិស្ស';
+            document.getElementById('m1-cancel-edit').classList.add('hidden');
+        }
+
+        async function deleteStudent(id) {
+            const target = appState.students.find(s => s.id === id);
+            appState.students = appState.students.filter(s => s.id !== id);
+            if (target) await deleteStudentFromSupabase(target);
+            renderMenu1();
+            showToastMessage('បានលុបសិស្សចេញពី Supabase!', 'info');
+        }
+
+        function openQuickStudentModal() {
+            populateClassSelects();
+            const m = document.getElementById('quick-student-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            document.getElementById('qs-name').focus();
+        }
+
+        function closeQuickStudentModal() {
+            const m = document.getElementById('quick-student-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            document.getElementById('quick-student-form').reset();
+        }
+
+        async function handleQuickAddStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('qs-name').value.trim();
+            const gender = document.getElementById('qs-gender').value;
+            const className = resolveClassValue('qs-class', 'qs-class-custom');
+            const fromSchool = (document.getElementById('qs-from-school')?.value || '').trim();
+            if (!name) return;
+
+            const enrollDate = getTodayStr();
+            const billing = computeEnrollmentBilling(enrollDate, 'សិស្សមិនទាន់បង់ប្រាក់');
+
+            const newStu = {
+                id: 'stu-' + Date.now(), supabaseId: null, name, gender, className, fromSchool,
+                guardianName: '', phone: '',
+                enrollDate: billing.enrollDate,
+                dueDate: billing.dueDate,
+                expiryDate: billing.expiryDate,
+                lateDays: billing.lateDays,
+                fineKhr: billing.fineKhr,
+                paymentStatus: 'សិស្សមិនទាន់បង់ប្រាក់',
+                subjects: [appState.subjects[0]?.name || 'គណិតវិទ្យា'],
+                packageType: '1sub', packageLabel: 'រៀន១មុខវិជ្ជា (បង់ 15$)',
+                grossFee: 15, discount: 0, netFee: 15,
+                paidAmount: 0, remainingAmount: 15,
+                scores: {}, subjectScores: {}
+            };
+            appState.students.push(newStu);
+            await upsertStudentToSupabase(newStu);
+            closeQuickStudentModal();
+            if (appState.activeForm === 2) updateForm2DashboardStats();
+            else renderActiveMenu();
+            showToastMessage(`បានបន្ថែមសិស្ស "${name}" (${className}) ទៅ Supabase!`, 'success');
+        }
+
+        function getPaymentBadge(status) {
+            const st = status || 'សិស្សមិនទាន់បង់ប្រាក់';
+            if (st === 'សិស្សបង់ប្រាក់រួច') return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">${st}</span>`;
+            if (st === 'សិស្សមិនទាន់បង់ប្រាក់') return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">${st}</span>`;
+            return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">${st}</span>`;
+        }
+
+        function getStudentLiveFine(s) {
+            const enrollDate = s.enrollDate || getTodayStr();
+            const billing = computeEnrollmentBilling(enrollDate, s.paymentStatus);
+            if (s.paymentStatus === 'សិស្សបង់ប្រាក់រួច' && typeof s.fineKhr === 'number') {
+                return { fineKhr: s.fineKhr, lateDays: s.lateDays || 0, dueDate: billing.dueDate, expiryDate: billing.expiryDate, enrollDate };
+            }
+            return { fineKhr: billing.fineKhr, lateDays: billing.lateDays, dueDate: billing.dueDate, expiryDate: billing.expiryDate, enrollDate };
+        }
+
+        function renderMenu1() {
+            const filterClass = document.getElementById('m1-filter-class').value;
+            const filterPay = document.getElementById('m1-filter-payment').value;
+            const search = document.getElementById('m1-search').value.trim().toLowerCase();
+
+            const filtered = appState.students.filter(s => {
+                const matchSelectClass = filterClass === 'ALL' || s.className === filterClass;
+                const matchGradeBar = matchesClassFilter(s.className);
+                const st = s.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់';
+                const isStdPay = st === 'សិស្សបង់ប្រាក់រួច' || st === 'សិស្សមិនទាន់បង់ប្រាក់';
+                const matchPay = filterPay === 'ALL' || (filterPay === 'CUSTOM' && !isStdPay) || st === filterPay;
+                const matchSearch = !search
+                    || (s.name || '').toLowerCase().includes(search)
+                    || (s.fromSchool || '').toLowerCase().includes(search)
+                    || (s.guardianName || '').toLowerCase().includes(search)
+                    || (s.phone || '').toLowerCase().includes(search);
+                return matchSelectClass && matchGradeBar && matchPay && matchSearch;
+            });
+
+            const totalFineKhr = filtered.reduce((acc, s) => acc + getStudentLiveFine(s).fineKhr, 0);
+            const totalPaid = filtered.reduce((acc, s) => acc + computePaidAndRemaining(s.netFee, s.paidAmount, s.paymentStatus).paidAmount, 0);
+            const totalRemaining = filtered.reduce((acc, s) => acc + computePaidAndRemaining(s.netFee, s.paidAmount, s.paymentStatus).remainingAmount, 0);
+
+            document.getElementById('m1-stat-total').textContent = `${filtered.length} នាក់`;
+            document.getElementById('m1-stat-gross').textContent = `$${filtered.reduce((a, s) => a + (Number(s.grossFee) || 0), 0).toFixed(2)}`;
+            document.getElementById('m1-stat-discount').textContent = `$${filtered.reduce((a, s) => a + (Number(s.discount) || 0), 0).toFixed(2)}`;
+            document.getElementById('m1-stat-paid').textContent = `$${totalPaid.toFixed(2)}`;
+            document.getElementById('m1-stat-remaining').textContent = `$${totalRemaining.toFixed(2)}`;
+            document.getElementById('m1-stat-fine').textContent = formatKhr(totalFineKhr);
+
+            const tbody = document.getElementById('m1-table-body');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="17" class="py-8 text-center text-slate-400">មិនមានទិន្នន័យសិស្សទេ</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((s, idx) => {
+                const fInfo = getStudentLiveFine(s);
+                const { paidAmount, remainingAmount } = computePaidAndRemaining(s.netFee, s.paidAmount, s.paymentStatus);
+                const fineBadge = fInfo.fineKhr > 0
+                    ? `<div class="font-extrabold text-rose-700">${formatKhr(fInfo.fineKhr)}</div><div class="text-[10px] text-rose-500">យឺត ${fInfo.lateDays} ថ្ងៃ</div>`
+                    : `<span class="text-slate-400 font-semibold">0 ៛</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-2.5 font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="py-2.5 px-2.5 font-bold text-slate-800 whitespace-nowrap">${s.name}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap">${s.gender}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-navy-light text-navy font-bold text-[11px]">${s.className}</span></td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap font-medium text-indigo-800">${s.fromSchool || '<span class="text-slate-400">-</span>'}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap font-medium text-slate-700">${s.guardianName || '<span class="text-slate-400">-</span>'}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap text-slate-700">${s.phone || '<span class="text-slate-400">-</span>'}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap text-[11px] font-semibold text-slate-700">${fInfo.enrollDate}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap text-[11px] font-bold text-indigo-700">${fInfo.dueDate}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap text-[11px] font-bold text-amber-700">${fInfo.expiryDate}</td>
+                        <td class="py-2.5 px-2.5 text-right whitespace-nowrap">${fineBadge}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap">${getPaymentBadge(s.paymentStatus)}</td>
+                        <td class="py-2.5 px-2.5 max-w-[180px]">${(s.subjects || []).map(sub => `<span class="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100 mr-1 mb-0.5">${sub}</span>`).join('')}</td>
+                        <td class="py-2.5 px-2.5 text-right font-extrabold text-navy whitespace-nowrap">$${Number(s.netFee || 0).toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-right font-extrabold text-emerald-700 whitespace-nowrap">$${paidAmount.toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-right font-extrabold ${remainingAmount > 0 ? 'text-orange-700' : 'text-slate-400'} whitespace-nowrap">$${remainingAmount.toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-center whitespace-nowrap no-print">
+                            <button type="button" onclick="editStudent('${s.id}')" class="text-primary-600 hover:text-primary-800 p-1.5"><i class="fas fa-edit"></i></button>
+                            <button type="button" onclick="deleteStudent('${s.id}')" class="text-rose-600 hover:text-rose-800 p-1.5"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function handleSaveTeacher(e) {
+            e.preventDefault();
+            const name = document.getElementById('t-name').value.trim();
+            const subject = document.getElementById('t-subject').value.trim() || 'ទូទៅ';
+            const baseSalary = parseFloat(document.getElementById('t-base').value) || 0;
+            const bonus = parseFloat(document.getElementById('t-bonus').value) || 0;
+            const deduction = parseFloat(document.getElementById('t-deduct').value) || 0;
+            const salaryStatus = resolveCustomStatus('t-salary-status', 't-salary-custom', 'គ្រូមិនទាន់បើកប្រាក់ខែ');
+
+            appState.teachers.push({ id: 't-' + Date.now(), name, subject, salaryStatus, baseSalary, bonus, deduction });
+            document.getElementById('teacher-form').reset();
+            document.getElementById('t-salary-custom-wrap').classList.add('hidden');
+            renderMenu2();
+            showToastMessage('បានបន្ថែមទិន្នន័យគ្រូ!', 'success');
+        }
+
+        function deleteTeacher(id) {
+            appState.teachers = appState.teachers.filter(t => t.id !== id);
+            renderMenu2();
+        }
+
+        function getSalaryBadge(status) {
+            const st = status || 'គ្រូមិនទាន់បើកប្រាក់ខែ';
+            if (st === 'គ្រូបើកប្រាក់ខែរួច') return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">${st}</span>`;
+            if (st === 'គ្រូមិនទាន់បើកប្រាក់ខែ') return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">${st}</span>`;
+            return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">${st}</span>`;
+        }
+
+        function renderMenu2() {
+            const filterStatus = document.getElementById('m2-filter-status').value;
+            const tbody = document.getElementById('m2-table-body');
+            let grandTotal = 0;
+
+            const list = appState.teachers.filter(t => {
+                const st = t.salaryStatus || 'គ្រូមិនទាន់បើកប្រាក់ខែ';
+                const isStd = st === 'គ្រូបើកប្រាក់ខែរួច' || st === 'គ្រូមិនទាន់បើកប្រាក់ខែ';
+                return filterStatus === 'ALL' || (filterStatus === 'CUSTOM' && !isStd) || st === filterStatus;
+            });
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">មិនទាន់មានទិន្នន័យគ្រូបង្រៀនទេ</td></tr>`;
+                document.getElementById('m2-total-payroll').textContent = `សរុប៖ $0.00`;
+                return;
+            }
+            tbody.innerHTML = list.map((t, idx) => {
+                const net = Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0));
+                grandTotal += net;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-2.5">${idx + 1}</td>
+                        <td class="py-2.5 px-2.5 font-bold">${t.name}</td>
+                        <td class="py-2.5 px-2.5">${t.subject}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap">${getSalaryBadge(t.salaryStatus)}</td>
+                        <td class="py-2.5 px-2.5 text-right">$${Number(t.baseSalary).toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-right text-emerald-600">+$${Number(t.bonus).toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-right text-rose-600">-$${Number(t.deduction).toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-right font-extrabold text-navy">$${net.toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-center no-print"><button type="button" onclick="deleteTeacher('${t.id}')" class="text-rose-600 hover:text-rose-800 p-1"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('m2-total-payroll').textContent = `សរុប៖ $${grandTotal.toFixed(2)}`;
+        }
+
+        function renderAttendanceButtonsHtml(currentStatus, onClickPrefix, id) {
+            const st = currentStatus || 'វត្តមាន';
+            return ATTENDANCE_OPTIONS.map(opt => {
+                const isActive = st === opt.value;
+                const cls = isActive ? `${opt.activeClass} font-bold ring-2 ring-offset-1 shadow-sm` : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                return `<button type="button" onclick="${onClickPrefix}('${id}','${opt.value}')" class="px-2.5 py-1 rounded-full text-[11px] transition ${cls}">${opt.value}</button>`;
+            }).join('');
+        }
+
+        function setStudentAtt(studentId, status) {
+            const date = document.getElementById('m3-date').value;
+            if (!appState.studentAttendance[date]) appState.studentAttendance[date] = {};
+            appState.studentAttendance[date][studentId] = status;
+            renderMenu3();
+        }
+
+        function markAllStudentAttendance(status) {
+            const date = document.getElementById('m3-date').value;
+            const cls = document.getElementById('m3-class').value;
+            if (!appState.studentAttendance[date]) appState.studentAttendance[date] = {};
+            appState.students.filter(s => (cls === 'ALL' || s.className === cls) && matchesClassFilter(s.className)).forEach(s => {
+                appState.studentAttendance[date][s.id] = status;
+            });
+            renderMenu3();
+            showToastMessage(`បានកំណត់ "${status}" ទាំងអស់!`, 'success');
+        }
+
+        function renderMenu3() {
+            const date = document.getElementById('m3-date').value;
+            const cls = document.getElementById('m3-class').value;
+            const dayMap = appState.studentAttendance[date] || {};
+            const list = appState.students.filter(s => (cls === 'ALL' || s.className === cls) && matchesClassFilter(s.className));
+
+            const counts = tallyAttendance(list, dayMap, 'វត្តមាន');
+            document.getElementById('m3-summary-cards').innerHTML = render5StatusCardsHtml(counts, list.length);
+
+            const sumTbody = document.getElementById('m3-summary-tbody');
+            const groups = [...new Set(list.map(s => s.className))];
+            if (!groups.length) {
+                sumTbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">មិនមានទិន្នន័យសរុបទេ</td></tr>`;
+            } else {
+                sumTbody.innerHTML = groups.map(gName => {
+                    const gStudents = list.filter(s => s.className === gName);
+                    const c = tallyAttendance(gStudents, dayMap, 'វត្តមាន');
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-3 font-extrabold text-navy">${gName}</td>
+                            <td class="py-2 px-2 text-center font-bold text-emerald-700">${c['វត្តមាន']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-amber-700">${c['មកយឺត']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-sky-700">${c['សុំចេញមុន']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-indigo-700">${c['មានច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-rose-700">${c['អត់ច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-extrabold">${gStudents.length}</td>
+                        </tr>
+                    `;
+                }).join('') + `
+                    <tr class="bg-slate-100 font-extrabold">
+                        <td class="py-2 px-3">សរុបរួម</td>
+                        <td class="py-2 px-2 text-center text-emerald-800">${counts['វត្តមាន']}</td>
+                        <td class="py-2 px-2 text-center text-amber-800">${counts['មកយឺត']}</td>
+                        <td class="py-2 px-2 text-center text-sky-800">${counts['សុំចេញមុន']}</td>
+                        <td class="py-2 px-2 text-center text-indigo-800">${counts['មានច្បាប់']}</td>
+                        <td class="py-2 px-2 text-center text-rose-800">${counts['អត់ច្បាប់']}</td>
+                        <td class="py-2 px-2 text-center text-navy">${list.length}</td>
+                    </tr>
+                `;
+            }
+
+            const tbody = document.getElementById('m3-table-body');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">មិនមានបញ្ជីសិស្សទេ</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((s, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-2.5">${idx + 1}</td>
+                    <td class="py-2.5 px-2.5 font-bold">${s.name}</td>
+                    <td class="py-2.5 px-2.5">${s.gender}</td>
+                    <td class="py-2.5 px-2.5"><span class="px-2 py-0.5 rounded-full bg-navy-light text-navy font-bold text-[11px]">${s.className}</span></td>
+                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[s.id] || 'វត្តមាន', 'setStudentAtt', s.id)}</div></td>
+                </tr>
+            `).join('');
+        }
+
+        function setTeacherAtt(teacherId, status) {
+            const date = document.getElementById('m4-date').value;
+            if (!appState.teacherAttendance[date]) appState.teacherAttendance[date] = {};
+            appState.teacherAttendance[date][teacherId] = status;
+            renderMenu4();
+        }
+
+        function renderMenu4() {
+            const date = document.getElementById('m4-date').value;
+            const dayMap = appState.teacherAttendance[date] || {};
+            const counts = tallyAttendance(appState.teachers, dayMap, 'វត្តមាន');
+
+            document.getElementById('m4-summary-cards').innerHTML = render5StatusCardsHtml(counts, appState.teachers.length);
+            document.getElementById('m4-summary-tbody').innerHTML = `
+                <tr class="font-bold">
+                    <td class="py-2.5 px-3 text-center text-emerald-700">${counts['វត្តមាន']}</td>
+                    <td class="py-2.5 px-3 text-center text-amber-700">${counts['មកយឺត']}</td>
+                    <td class="py-2.5 px-3 text-center text-sky-700">${counts['សុំចេញមុន']}</td>
+                    <td class="py-2.5 px-3 text-center text-indigo-700">${counts['មានច្បាប់']}</td>
+                    <td class="py-2.5 px-3 text-center text-rose-700">${counts['អត់ច្បាប់']}</td>
+                    <td class="py-2.5 px-3 text-center font-extrabold text-navy">${appState.teachers.length}</td>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('m4-table-body');
+            if (!appState.teachers.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">សូមបញ្ចូលឈ្មោះគ្រូនៅ «ប្រាក់ខែគ្រូ» ជាមុនសិន</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = appState.teachers.map((t, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-2.5">${idx + 1}</td>
+                    <td class="py-2.5 px-2.5 font-bold">${t.name}</td>
+                    <td class="py-2.5 px-2.5">${t.subject}</td>
+                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[t.id] || 'វត្តមាន', 'setTeacherAtt', t.id)}</div></td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateMonthScore(studentId, monthKey, val) {
+            const stu = appState.students.find(s => s.id === studentId);
+            if (!stu) return;
+            if (!stu.scores) stu.scores = {};
+            stu.scores[monthKey] = val === '' ? '' : Number(val);
+            await upsertStudentToSupabase(stu);
+            renderMenu5();
+        }
+
+        async function fillSampleScores() {
+            appState.students.forEach((stu, i) => {
+                stu.scores = stu.scores || {};
+                [...MONTHS_SEM1, ...MONTHS_SEM2].forEach((m, j) => {
+                    if (stu.scores[m.key] === undefined || stu.scores[m.key] === '') {
+                        stu.scores[m.key] = Math.min(100, 72 + ((i * 5 + j * 2) % 24));
+                    }
+                });
+            });
+            await syncAllStudentsToSupabase();
+            renderMenu5();
+            showToastMessage('បានបំពេញពិន្ទុគំរូ និងរក្សាទុកក្នុង Supabase!', 'success');
+        }
+
+        function calcAvg(arr) {
+            const nums = arr.map(v => Number(v)).filter(v => !isNaN(v) && v !== '');
+            if (!nums.length) return null;
+            return nums.reduce((a, b) => a + b, 0) / nums.length;
+        }
+
+        function renderMenu5() {
+            const filterClass = document.getElementById('m5-filter-class').value;
+            const students = appState.students.filter(s => (filterClass === 'ALL' || s.className === filterClass) && matchesClassFilter(s.className));
+            const tbody = document.getElementById('m5-table-body');
+
+            if (!students.length) {
+                tbody.innerHTML = `<tr><td colspan="19" class="py-6 text-center text-slate-400">មិនមានទិន្នន័យសិស្សទេ</td></tr>`;
+                renderSubjectScoresByClass();
+                return;
+            }
+
+            tbody.innerHTML = students.map((s, idx) => {
+                const sc = s.scores || {};
+                const s1Avg = calcAvg(MONTHS_SEM1.map(m => sc[m.key]));
+                const s2Avg = calcAvg(MONTHS_SEM2.map(m => sc[m.key]));
+                const allVals = [s1Avg, s2Avg].filter(v => v !== null);
+                const overall = allVals.length ? allVals.reduce((a, b) => a + b, 0) / allVals.length : null;
+                const gObj = overall !== null ? calculateGradeByMax(overall, 100) : { grade: '-', badgeClass: 'bg-slate-100 text-slate-400' };
+
+                const mCells = (months) => months.map(m => `
+                    <td class="py-1.5 px-1 text-center">
+                        <input type="number" min="0" max="100" step="0.5" value="${sc[m.key] ?? ''}" onchange="updateMonthScore('${s.id}','${m.key}',this.value)" class="w-12 px-1 py-1 text-center border border-slate-200 rounded-full outline-none">
+                    </td>
+                `).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-2 sticky left-0 bg-white font-semibold">${idx + 1}</td>
+                        <td class="py-2 px-2 sticky left-8 bg-white font-bold whitespace-nowrap">${s.name}</td>
+                        <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-navy-light text-navy font-bold">${s.className}</span></td>
+                        ${mCells(MONTHS_SEM1)}
+                        <td class="py-2 px-2 text-center font-bold bg-amber-50 text-amber-900">${s1Avg !== null ? s1Avg.toFixed(1) : '-'}</td>
+                        ${mCells(MONTHS_SEM2)}
+                        <td class="py-2 px-2 text-center font-bold bg-teal-50 text-teal-900">${s2Avg !== null ? s2Avg.toFixed(1) : '-'}</td>
+                        <td class="py-2 px-2 text-center font-extrabold bg-blue-50 text-navy">${overall !== null ? overall.toFixed(1) : '-'}</td>
+                        <td class="py-2 px-2 text-center"><span class="px-2.5 py-0.5 rounded-full font-extrabold ${gObj.badgeClass}">${gObj.grade}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            renderSubjectScoresByClass();
+        }
+
+        function updateSubjectMaxScore(subjectName, newMax) {
+            const sub = appState.subjects.find(item => item.name === subjectName);
+            if (sub) {
+                sub.maxScore = Math.max(1, Number(newMax) || 100);
+                renderSubjectScoresByClass();
+            }
+        }
+
+        async function updateStudentSubjectScore(studentId, periodKey, subjectName, val) {
+            const stu = appState.students.find(s => s.id === studentId);
+            if (!stu) return;
+            if (!stu.subjectScores) stu.subjectScores = {};
+            if (!stu.subjectScores[periodKey]) stu.subjectScores[periodKey] = {};
+            stu.subjectScores[periodKey][subjectName] = val === '' ? '' : Number(val);
+            await upsertStudentToSupabase(stu);
+            renderSubjectScoresByClass();
+        }
+
+        function renderSubjectScoresByClass() {
+            const selectedClass = document.getElementById('m5-sub-class').value;
+            const periodKey = document.getElementById('m5-sub-period').value;
+
+            document.getElementById('m5-max-scores-bar').innerHTML = appState.subjects.map(sub => `
+                <div class="flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-slate-200">
+                    <span class="font-bold text-slate-700">${sub.name}:</span>
+                    <span class="text-[11px] text-slate-400">ពិន្ទុសរុប</span>
+                    <input type="number" min="1" step="1" value="${sub.maxScore}" onchange="updateSubjectMaxScore('${sub.name}', this.value)" class="w-14 px-1.5 py-0.5 text-center font-bold border border-slate-300 rounded-full outline-none">
+                </div>
+            `).join('');
+
+            const classStudents = appState.students.filter(s => s.className === selectedClass);
+            const subjectSet = new Set(appState.subjects.map(s => s.name));
+            classStudents.forEach(s => (s.subjects || []).forEach(sub => subjectSet.add(sub)));
+            const subjectsList = Array.from(subjectSet);
+
+            document.getElementById('m5-sub-thead').innerHTML = `
+                <th class="py-2 px-3">ល.រ</th>
+                <th class="py-2 px-3">ឈ្មោះសិស្ស</th>
+                <th class="py-2 px-3">ថ្នាក់</th>
+                ${subjectsList.map(sub => `<th class="py-2 px-2 text-center"><div>${sub}</div><div class="text-[10px] font-normal text-amber-300">(ពិន្ទុសរុប: ${getSubjectMaxScore(sub)})</div></th>`).join('')}
+            `;
+
+            const tbody = document.getElementById('m5-sub-tbody');
+            if (!classStudents.length) {
+                tbody.innerHTML = `<tr><td colspan="${3 + subjectsList.length}" class="py-6 text-center text-slate-400">មិនមានសិស្សក្នុងថ្នាក់ ${selectedClass} ទេ</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = classStudents.map((stu, idx) => {
+                const pScores = (stu.subjectScores && stu.subjectScores[periodKey]) || {};
+                const cells = subjectsList.map(sub => {
+                    const maxVal = getSubjectMaxScore(sub);
+                    const scoreVal = pScores[sub] ?? '';
+                    const gObj = calculateGradeByMax(scoreVal, maxVal);
+                    return `
+                        <td class="py-2 px-2 text-center">
+                            <div class="flex flex-col items-center gap-1">
+                                <input type="number" min="0" max="${maxVal * 2}" step="0.5" value="${scoreVal}" placeholder="ពិន្ទុ" onchange="updateStudentSubjectScore('${stu.id}','${periodKey}','${sub}',this.value)" class="w-16 px-2 py-1 text-center font-bold border border-slate-300 rounded-full outline-none">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${gObj.badgeClass}">និទ្ទេស៖ ${gObj.grade}</span>
+                            </div>
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 font-semibold">${idx + 1}</td>
+                        <td class="py-2 px-3 font-bold whitespace-nowrap">${stu.name}</td>
+                        <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-bold">${stu.className}</span></td>
+                        ${cells}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderMenu6() {
+            document.getElementById('m6-sem-label').textContent = appState.activeSemester === 1 ? 'ឆមាសទី១' : 'ឆមាសទី២';
+            document.getElementById('m6-students').textContent = `${appState.students.length} នាក់`;
+            document.getElementById('m6-tuition').textContent = `$${appState.students.reduce((sum, s) => sum + (Number(s.netFee) || 0), 0).toFixed(2)}`;
+            document.getElementById('m6-payroll').textContent = `$${appState.teachers.reduce((sum, t) => sum + Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0)), 0).toFixed(2)}`;
+
+            const periodKey = document.getElementById('m5-sub-period')?.value || 'M10';
+            const sumBody = document.getElementById('m6-subject-summary-body');
+            if (!appState.students.length) {
+                sumBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">មិនទាន់មានទិន្នន័យ</td></tr>`;
+                return;
+            }
+            sumBody.innerHTML = appState.students.map((s, idx) => {
+                const pScores = (s.subjectScores && s.subjectScores[periodKey]) || {};
+                const items = Object.entries(pScores).filter(([_, sc]) => sc !== '' && sc !== undefined).map(([sub, sc]) => {
+                    const maxVal = getSubjectMaxScore(sub);
+                    const g = calculateGradeByMax(sc, maxVal);
+                    return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 border mr-1.5 mb-1"><b>${sub}:</b> ${sc}/${maxVal} <span class="px-1.5 rounded-full font-extrabold ${g.badgeClass}">${g.grade}</span></span>`;
+                }).join('');
+                return `<tr><td class="py-2 px-3">${idx + 1}</td><td class="py-2 px-3 font-bold">${s.name}</td><td class="py-2 px-3">${s.className}</td><td class="py-2 px-3">${items || '<span class="text-slate-400">មិនទាន់មានពិន្ទុមុខវិជ្ជា</span>'}</td></tr>`;
+            }).join('');
+        }
+
+        function addClassRoom() {
+            const inp = document.getElementById('new-class-input');
+            const name = inp.value.trim();
+            if (name && !appState.classes.includes(name)) {
+                appState.classes.push(name);
+                populateClassSelects();
+                renderGradeDropdownBar();
+                renderMenu7();
+                showToastMessage(`បានបន្ថែមថ្នាក់ "${name}"!`, 'success');
+            }
+            inp.value = '';
+        }
+
+        function removeClassRoom(name) {
+            if (STANDARD_CLASSES.includes(name)) return showToastMessage('មិនអាចលុបថ្នាក់ស្តង់ដារ ៧A–១២D បានទេ!', 'warning');
+            appState.classes = appState.classes.filter(c => c !== name);
+            populateClassSelects();
+            renderGradeDropdownBar();
+            renderMenu7();
+        }
+
+        function addSubjectItem() {
+            const nameInp = document.getElementById('new-subject-input');
+            const maxInp = document.getElementById('new-subject-max');
+            const name = nameInp.value.trim();
+            const maxScore = Math.max(1, Number(maxInp.value) || 100);
+            if (name && !appState.subjects.some(s => s.name === name)) {
+                appState.subjects.push({ name, maxScore });
+                renderSubjectCheckboxes();
+                renderMenu7();
+                showToastMessage(`បានបន្ថែមមុខវិជ្ជា "${name}"!`, 'success');
+            }
+            nameInp.value = '';
+        }
+
+        function removeSubjectItem(name) {
+            appState.subjects = appState.subjects.filter(s => s.name !== name);
+            renderSubjectCheckboxes();
+            renderMenu7();
+        }
+
+        function renderMenu7() {
+            document.getElementById('class-list-tags').innerHTML = appState.classes.map(c => {
+                const isStd = STANDARD_CLASSES.includes(c);
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${isStd ? 'bg-navy-light text-navy border border-navy/20' : 'bg-amber-50 text-amber-800 border border-amber-200'} text-xs font-bold">${c}${!isStd ? `<button type="button" onclick="removeClassRoom('${c}')" class="text-rose-500"><i class="fas fa-times"></i></button>` : ''}</span>`;
+            }).join('') + `<span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">Customise</span>`;
+
+            document.getElementById('subject-config-list').innerHTML = appState.subjects.map(sub => `
+                <div class="flex items-center justify-between px-3.5 py-2 rounded-full bg-slate-50 border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-800">${sub.name} <span class="text-slate-500 font-normal">(ពិន្ទុសរុប: ${sub.maxScore})</span></span>
+                    <button type="button" onclick="removeSubjectItem('${sub.name}')" class="text-rose-600"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+                    let added = 0;
+                    for (const r of rows) {
+                        const name = r['ឈ្មោះសិស្ស'] || r['Name'] || r['name'];
+                        if (name) {
+                            const className = String(r['ថ្នាក់'] || r['Class'] || '7A').trim();
+                            if (!appState.classes.includes(className)) appState.classes.push(className);
+                            const netFee = Number(r['ត្រូវបង់សរុប'] || r['Fee'] || 15);
+                            const enrollDate = String(r['កាលបរិច្ឆេទចូលរៀន'] || r['EnrollDate'] || getTodayStr()).trim();
+                            const paymentStatus = r['ស្ថានភាពបង់ប្រាក់'] || 'សិស្សមិនទាន់បង់ប្រាក់';
+                            const billing = computeEnrollmentBilling(enrollDate, paymentStatus);
+                            const { paidAmount, remainingAmount } = computePaidAndRemaining(
+                                netFee,
+                                r['បង់មុន'] ?? r['Paid'] ?? 0,
+                                paymentStatus
+                            );
+
+                            const newStu = {
+                                id: 'stu-' + Date.now() + '-' + added,
+                                supabaseId: null,
+                                name: String(name).trim(),
+                                gender: r['ភេទ'] || r['Gender'] || 'ប្រុស',
+                                className,
+                                fromSchool: String(r['សិស្សមកពីសាលា'] || r['FromSchool'] || r['School'] || '').trim(),
+                                guardianName: String(r['ឈ្មោះអាណាព្យាបាល'] || r['Guardian'] || '').trim(),
+                                phone: String(r['លេខទូរសព្ទ'] || r['Phone'] || '').trim(),
+                                enrollDate: billing.enrollDate,
+                                dueDate: billing.dueDate,
+                                expiryDate: billing.expiryDate,
+                                lateDays: billing.lateDays,
+                                fineKhr: billing.fineKhr,
+                                paymentStatus,
+                                subjects: [appState.subjects[0]?.name || 'គណិតវិទ្យា'],
+                                packageType: 'custom', packageLabel: 'Import Excel',
+                                grossFee: netFee, discount: 0, netFee,
+                                paidAmount, remainingAmount,
+                                scores: {}, subjectScores: {}
+                            };
+                            appState.students.push(newStu);
+                            await upsertStudentToSupabase(newStu);
+                            added++;
+                        }
+                    }
+                    populateClassSelects();
+                    renderGradeDropdownBar();
+                    if (appState.activeForm === 2) updateForm2DashboardStats();
+                    else renderActiveMenu();
+                    showToastMessage(`បាននាំចូលសិស្ស ${added} នាក់ពី Excel ទៅ Supabase!`, 'success');
+                } catch (err) {
+                    showToastMessage('មិនអាចអានឯកសារ Excel បានទេ!', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportCurrentMenuToExcel() {
+            const rows = appState.students.map((s, i) => {
+                const fInfo = getStudentLiveFine(s);
+                const { paidAmount, remainingAmount } = computePaidAndRemaining(s.netFee, s.paidAmount, s.paymentStatus);
+                return {
+                    'ល.រ': i + 1,
+                    'ឈ្មោះសិស្ស': s.name,
+                    'ភេទ': s.gender,
+                    'ថ្នាក់': s.className,
+                    'សិស្សមកពីសាលា': s.fromSchool || '',
+                    'ឈ្មោះអាណាព្យាបាល': s.guardianName || '',
+                    'លេខទូរសព្ទ': s.phone || '',
+                    'កាលបរិច្ឆេទចូលរៀន': fInfo.enrollDate,
+                    'ថ្ងៃត្រូវបង់ប្រាក់ (+១០ថ្ងៃ)': fInfo.dueDate,
+                    'ថ្ងៃផុតកំណត់ (+៣០ថ្ងៃ)': fInfo.expiryDate,
+                    'ចំនួនថ្ងៃយឺត': fInfo.lateDays,
+                    'ប្រាក់ពិន័យ (៛)': fInfo.fineKhr,
+                    'ស្ថានភាពបង់ប្រាក់': s.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់',
+                    'មុខវិជ្ជា': (s.subjects || []).join(', '),
+                    'តម្លៃដើម': s.grossFee,
+                    'បញ្ចុះតម្លៃ': s.discount,
+                    'ត្រូវបង់សរុប': s.netFee,
+                    'បង់មុន': paidAmount,
+                    'នៅខ្វះ': remainingAmount
+                };
+            });
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Students');
+            XLSX.writeFile(wb, 'OMIGA_SCHOOL_Students.xlsx');
+            showToastMessage('បានទាញយកឯកសារ Excel រួចរាល់!', 'success');
+        }
+
+        function exportFullWorkbook() {
+            const wb = XLSX.utils.book_new();
+            const stuRows = appState.students.map((s, i) => {
+                const fInfo = getStudentLiveFine(s);
+                const { paidAmount, remainingAmount } = computePaidAndRemaining(s.netFee, s.paidAmount, s.paymentStatus);
+                return {
+                    'ល.រ': i + 1,
+                    'ឈ្មោះសិស្ស': s.name,
+                    'ភេទ': s.gender,
+                    'ថ្នាក់': s.className,
+                    'សិស្សមកពីសាលា': s.fromSchool || '',
+                    'ឈ្មោះអាណាព្យាបាល': s.guardianName || '',
+                    'លេខទូរសព្ទ': s.phone || '',
+                    'កាលបរិច្ឆេទចូលរៀន': fInfo.enrollDate,
+                    'ថ្ងៃត្រូវបង់ប្រាក់ (+១០ថ្ងៃ)': fInfo.dueDate,
+                    'ថ្ងៃផុតកំណត់ (+៣០ថ្ងៃ)': fInfo.expiryDate,
+                    'ចំនួនថ្ងៃយឺត': fInfo.lateDays,
+                    'ប្រាក់ពិន័យ (៛)': fInfo.fineKhr,
+                    'ស្ថានភាពបង់ប្រាក់': s.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់',
+                    'មុខវិជ្ជា': (s.subjects || []).join(', '),
+                    'ត្រូវបង់សរុប': s.netFee,
+                    'បង់មុន': paidAmount,
+                    'នៅខ្វះ': remainingAmount
+                };
+            });
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stuRows), 'បញ្ជីសិស្ស');
+
+            const tRows = appState.teachers.map((t, i) => ({
+                'ល.រ': i + 1, 'ឈ្មោះគ្រូ': t.name, 'មុខវិជ្ជា': t.subject,
+                'ស្ថានភាពបើកប្រាក់': t.salaryStatus || 'គ្រូមិនទាន់បើកប្រាក់ខែ',
+                'ប្រាក់ខែគោល': t.baseSalary, 'ប្រាក់បន្ថែម': t.bonus, 'កាត់ប្រាក់': t.deduction,
+                'ប្រាក់ខែសុទ្ធ': Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0))
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tRows), 'ប្រាក់ខែគ្រូ');
+            XLSX.writeFile(wb, 'OMIGA_SCHOOL_Full_Report.xlsx');
+            showToastMessage('បានទាញយករបាយការណ៍ពេញលេញ (.xlsx)!', 'success');
+        }
+
+        function confirmClearData() {
+            openModal({
+                title: 'សម្អាតទិន្នន័យលើអេក្រង់',
+                body: 'តើអ្នកប្រាកដទេថាចង់សម្អាតទិន្នន័យដែលបង្ហាញនៅលើអេក្រង់បច្ចុប្បន្ន?',
+                iconBg: 'bg-rose-100 text-rose-600',
+                iconClass: 'fa-exclamation-triangle',
+                actions: [
+                    { label: 'បោះបង់', className: 'px-4 py-2 rounded-full border border-slate-300 text-xs font-bold' },
+                    {
+                        label: 'សម្អាតឥឡូវ', className: 'px-4 py-2 rounded-full bg-rose-600 text-white text-xs font-bold',
+                        onClick: () => {
+                            appState.students = [];
+                            appState.teachers = [];
+                            appState.studentAttendance = {};
+                            appState.teacherAttendance = {};
+                            renderActiveMenu();
+                            showToastMessage('បានសម្អាតទិន្នន័យលើអេក្រង់រួចរាល់!', 'warning');
+                        }
+                    }
+                ]
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            clearLegacyLocalStorage();
+            renderGradeDropdownBar();
+            populateClassSelects();
+            renderSubjectCheckboxes();
+            if (!document.getElementById('s-enroll-date').value) {
+                document.getElementById('s-enroll-date').value = getTodayStr();
+            }
+            updateStudentFeePreview();
+            updatePaymentDatesAndFine();
+            showForm(1);
+        });
+    </script>
+</body>
+</html>
