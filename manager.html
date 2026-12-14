@@ -457,13 +457,13 @@
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-white/10 text-[11px]">
                     <label class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer flex items-center gap-1 whitespace-nowrap transition">
                         <i class="fas fa-file-excel"></i>
-                        <span>Upload Excel</span>
+                        <span>Upload CSV/Excel</span>
                         <input type="file" id="excel-upload-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
                     </label>
 
                     <button type="button" onclick="exportCurrentMenuToExcel()" class="px-2.5 py-1 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-semibold flex items-center gap-1 whitespace-nowrap transition">
                         <i class="fas fa-file-export"></i>
-                        <span>Insert Excel</span>
+                        <span>Export CSV</span>
                     </button>
 
                     <button type="button" onclick="openQuickStudentModal()" class="px-2.5 py-1 rounded-full bg-violet-600 hover:bg-violet-500 text-white font-bold flex items-center gap-1 whitespace-nowrap transition">
@@ -2823,50 +2823,85 @@
             `).join('');
         }
 
+        function parseJsonField(val, fallback) {
+            if (Array.isArray(val) || (val && typeof val === 'object')) return val;
+            if (typeof val === 'string') {
+                const trimmed = val.trim();
+                if (!trimmed) return fallback;
+                try {
+                    return JSON.parse(trimmed);
+                } catch (e) {
+                    if (Array.isArray(fallback)) {
+                        return trimmed.split(',').map(s => s.trim()).filter(Boolean);
+                    }
+                    return fallback;
+                }
+            }
+            return fallback;
+        }
+
         function handleExcelUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (e) => {
                 try {
-                    const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+                    const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array', raw: false });
+                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
                     let added = 0;
                     for (const r of rows) {
-                        const name = r['ឈ្មោះសិស្ស'] || r['Name'] || r['name'];
-                        if (name) {
-                            const className = String(r['ថ្នាក់'] || r['Class'] || '7A').trim();
+                        const name = r['student_name'] || r['ឈ្មោះសិស្ស'] || r['Name'] || r['name'];
+                        if (name && String(name).trim() !== '') {
+                            const className = String(r['grade'] || r['ថ្នាក់'] || r['Class'] || '7A').trim() || '7A';
                             if (!appState.classes.includes(className)) appState.classes.push(className);
-                            const netFee = Number(r['ត្រូវបង់សរុប'] || r['Fee'] || 15);
-                            const enrollDate = String(r['កាលបរិច្ឆេទចូលរៀន'] || r['EnrollDate'] || getTodayStr()).trim();
-                            const paymentStatus = r['ស្ថានភាពបង់ប្រាក់'] || 'សិស្សមិនទាន់បង់ប្រាក់';
+
+                            const grossFee = Number(r['gross_fee'] !== '' && r['gross_fee'] !== undefined ? r['gross_fee'] : (r['net_fee'] || r['ត្រូវបង់សរុប'] || r['Fee'] || 15)) || 0;
+                            const discount = Number(r['discount'] !== '' && r['discount'] !== undefined ? r['discount'] : 0) || 0;
+                            const netFee = Number(r['net_fee'] !== '' && r['net_fee'] !== undefined ? r['net_fee'] : (r['ត្រូវបង់សរុប'] || r['Fee'] || Math.max(0, grossFee - discount))) || 0;
+
+                            const rawEnroll = String(r['enrollment_date'] || r['កាលបរិច្ឆេទចូលរៀន'] || r['EnrollDate'] || '').trim();
+                            const enrollDate = rawEnroll || getTodayStr();
+                            const paymentStatus = String(r['payment_status'] || r['ស្ថានភាពបង់ប្រាក់'] || 'សិស្សមិនទាន់បង់ប្រាក់').trim();
                             const billing = computeEnrollmentBilling(enrollDate, paymentStatus);
-                            const { paidAmount, remainingAmount } = computePaidAndRemaining(
-                                netFee,
-                                r['បង់មុន'] ?? r['Paid'] ?? 0,
-                                paymentStatus
-                            );
+
+                            const rawPaid = (r['paid_amount'] !== '' && r['paid_amount'] !== undefined)
+                                ? r['paid_amount']
+                                : (r['បង់មុន'] !== '' && r['បង់មុន'] !== undefined ? r['បង់មុន'] : (r['Paid'] ?? 0));
+                            const { paidAmount, remainingAmount } = computePaidAndRemaining(netFee, rawPaid, paymentStatus);
+
+                            const parsedSubjects = parseJsonField(r['subjects'] || r['មុខវិជ្ជា'], []);
+                            const subjects = parsedSubjects.length ? parsedSubjects : [appState.subjects[0]?.name || 'គណិតវិទ្យា'];
+                            const scores = parseJsonField(r['scores'], {});
+                            const subjectScores = parseJsonField(r['subject_scores'], {});
+
+                            const rawId = r['id'];
+                            const supabaseId = (rawId !== '' && rawId !== undefined && !isNaN(Number(rawId))) ? Number(rawId) : null;
 
                             const newStu = {
-                                id: 'stu-' + Date.now() + '-' + added,
-                                supabaseId: null,
+                                id: supabaseId ? `sb-${supabaseId}` : ('stu-' + Date.now() + '-' + added),
+                                supabaseId,
                                 name: String(name).trim(),
-                                gender: r['ភេទ'] || r['Gender'] || 'ប្រុស',
+                                gender: String(r['gender'] || r['ភេទ'] || r['Gender'] || 'ប្រុស').trim(),
                                 className,
-                                fromSchool: String(r['សិស្សមកពីសាលា'] || r['FromSchool'] || r['School'] || '').trim(),
-                                guardianName: String(r['ឈ្មោះអាណាព្យាបាល'] || r['Guardian'] || '').trim(),
-                                phone: String(r['លេខទូរសព្ទ'] || r['Phone'] || '').trim(),
+                                fromSchool: String(r['previous_school'] || r['សិស្សមកពីសាលា'] || r['FromSchool'] || r['School'] || '').trim(),
+                                guardianName: String(r['guardian_name'] || r['ឈ្មោះអាណាព្យាបាល'] || r['Guardian'] || '').trim(),
+                                phone: String(r['phone_number'] || r['លេខទូរសព្ទ'] || r['Phone'] || '').trim(),
                                 enrollDate: billing.enrollDate,
-                                dueDate: billing.dueDate,
-                                expiryDate: billing.expiryDate,
-                                lateDays: billing.lateDays,
-                                fineKhr: billing.fineKhr,
+                                dueDate: String(r['due_date_10'] || '').trim() || billing.dueDate,
+                                expiryDate: String(r['expiry_date_30'] || '').trim() || billing.expiryDate,
+                                lateDays: Number(r['late_days'] !== '' && r['late_days'] !== undefined ? r['late_days'] : billing.lateDays) || 0,
+                                fineKhr: Number(r['fine_amount'] !== '' && r['fine_amount'] !== undefined ? r['fine_amount'] : billing.fineKhr) || 0,
                                 paymentStatus,
-                                subjects: [appState.subjects[0]?.name || 'គណិតវិទ្យា'],
-                                packageType: 'custom', packageLabel: 'Import Excel',
-                                grossFee: netFee, discount: 0, netFee,
-                                paidAmount, remainingAmount,
-                                scores: {}, subjectScores: {}
+                                subjects,
+                                packageType: String(r['package_type'] || '1sub').trim(),
+                                packageLabel: String(r['package_label'] || 'Import CSV/Excel').trim(),
+                                grossFee,
+                                discount,
+                                netFee,
+                                paidAmount,
+                                remainingAmount,
+                                scores,
+                                subjectScores
                             };
                             appState.students.push(newStu);
                             await upsertStudentToSupabase(newStu);
@@ -2877,81 +2912,70 @@
                     renderGradeDropdownBar();
                     if (appState.activeForm === 2) updateForm2DashboardStats();
                     else renderActiveMenu();
-                    showToastMessage(`បាននាំចូលសិស្ស ${added} នាក់ពី Excel ទៅ Supabase!`, 'success');
+                    showToastMessage(`បាននាំចូលសិស្ស ${added} នាក់ពី CSV/Excel ទៅ Supabase!`, 'success');
                 } catch (err) {
-                    showToastMessage('មិនអាចអានឯកសារ Excel បានទេ!', 'error');
+                    console.error(err);
+                    showToastMessage('មិនអាចអានឯកសារ CSV/Excel បានទេ!', 'error');
                 }
                 event.target.value = '';
             };
             reader.readAsArrayBuffer(file);
         }
 
-        function exportCurrentMenuToExcel() {
-            const rows = appState.students.map((s, i) => {
+        function buildSupabaseCompatibleRows() {
+            return appState.students.map((s, i) => {
                 const fInfo = getStudentLiveFine(s);
-                const { paidAmount, remainingAmount } = computePaidAndRemaining(s.netFee, s.paidAmount, s.paymentStatus);
                 return {
-                    'ល.រ': i + 1,
-                    'ឈ្មោះសិស្ស': s.name,
-                    'ភេទ': s.gender,
-                    'ថ្នាក់': s.className,
-                    'សិស្សមកពីសាលា': s.fromSchool || '',
-                    'ឈ្មោះអាណាព្យាបាល': s.guardianName || '',
-                    'លេខទូរសព្ទ': s.phone || '',
-                    'កាលបរិច្ឆេទចូលរៀន': fInfo.enrollDate,
-                    'ថ្ងៃត្រូវបង់ប្រាក់ (+១០ថ្ងៃ)': fInfo.dueDate,
-                    'ថ្ងៃផុតកំណត់ (+៣០ថ្ងៃ)': fInfo.expiryDate,
-                    'ចំនួនថ្ងៃយឺត': fInfo.lateDays,
-                    'ប្រាក់ពិន័យ (៛)': fInfo.fineKhr,
-                    'ស្ថានភាពបង់ប្រាក់': s.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់',
-                    'មុខវិជ្ជា': (s.subjects || []).join(', '),
-                    'តម្លៃដើម': s.grossFee,
-                    'បញ្ចុះតម្លៃ': s.discount,
-                    'ត្រូវបង់សរុប': s.netFee,
-                    'បង់មុន': paidAmount,
-                    'នៅខ្វះ': remainingAmount
+                    id: s.supabaseId || (i + 1),
+                    student_name: s.name,
+                    gender: s.gender || 'ប្រុស',
+                    grade: s.className || '7A',
+                    previous_school: s.fromSchool || '',
+                    guardian_name: s.guardianName || '',
+                    phone_number: s.phone || '',
+                    enrollment_date: fInfo.enrollDate || '',
+                    due_date_10: fInfo.dueDate || '',
+                    expiry_date_30: fInfo.expiryDate || '',
+                    fine_amount: Number(fInfo.fineKhr) || 0,
+                    late_days: Number(fInfo.lateDays) || 0,
+                    payment_status: s.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់',
+                    subjects: JSON.stringify(Array.isArray(s.subjects) ? s.subjects : []),
+                    package_type: s.packageType || '1sub',
+                    package_label: s.packageLabel || '',
+                    gross_fee: Number(s.grossFee) || 0,
+                    discount: Number(s.discount) || 0,
+                    net_fee: Number(s.netFee) || 0,
+                    scores: JSON.stringify(s.scores && typeof s.scores === 'object' ? s.scores : {}),
+                    subject_scores: JSON.stringify(s.subjectScores && typeof s.subjectScores === 'object' ? s.subjectScores : {}),
+                    created_at: new Date().toISOString()
                 };
             });
+        }
+
+        function exportCurrentMenuToExcel() {
+            const rows = buildSupabaseCompatibleRows();
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Students');
-            XLSX.writeFile(wb, 'OMIGA_SCHOOL_Students.xlsx');
-            showToastMessage('បានទាញយកឯកសារ Excel រួចរាល់!', 'success');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'students');
+            XLSX.writeFile(wb, 'OMIGA_SCHOOL_Students.csv', { bookType: 'csv' });
+            showToastMessage('បានទាញយកឯកសារ CSV (Supabase Format) រួចរាល់!', 'success');
         }
 
         function exportFullWorkbook() {
             const wb = XLSX.utils.book_new();
-            const stuRows = appState.students.map((s, i) => {
-                const fInfo = getStudentLiveFine(s);
-                const { paidAmount, remainingAmount } = computePaidAndRemaining(s.netFee, s.paidAmount, s.paymentStatus);
-                return {
-                    'ល.រ': i + 1,
-                    'ឈ្មោះសិស្ស': s.name,
-                    'ភេទ': s.gender,
-                    'ថ្នាក់': s.className,
-                    'សិស្សមកពីសាលា': s.fromSchool || '',
-                    'ឈ្មោះអាណាព្យាបាល': s.guardianName || '',
-                    'លេខទូរសព្ទ': s.phone || '',
-                    'កាលបរិច្ឆេទចូលរៀន': fInfo.enrollDate,
-                    'ថ្ងៃត្រូវបង់ប្រាក់ (+១០ថ្ងៃ)': fInfo.dueDate,
-                    'ថ្ងៃផុតកំណត់ (+៣០ថ្ងៃ)': fInfo.expiryDate,
-                    'ចំនួនថ្ងៃយឺត': fInfo.lateDays,
-                    'ប្រាក់ពិន័យ (៛)': fInfo.fineKhr,
-                    'ស្ថានភាពបង់ប្រាក់': s.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់',
-                    'មុខវិជ្ជា': (s.subjects || []).join(', '),
-                    'ត្រូវបង់សរុប': s.netFee,
-                    'បង់មុន': paidAmount,
-                    'នៅខ្វះ': remainingAmount
-                };
-            });
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stuRows), 'បញ្ជីសិស្ស');
+            const stuRows = buildSupabaseCompatibleRows();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stuRows), 'students');
 
             const tRows = appState.teachers.map((t, i) => ({
-                'ល.រ': i + 1, 'ឈ្មោះគ្រូ': t.name, 'មុខវិជ្ជា': t.subject,
-                'ស្ថានភាពបើកប្រាក់': t.salaryStatus || 'គ្រូមិនទាន់បើកប្រាក់ខែ',
-                'ប្រាក់ខែគោល': t.baseSalary, 'ប្រាក់បន្ថែម': t.bonus, 'កាត់ប្រាក់': t.deduction,
-                'ប្រាក់ខែសុទ្ធ': Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0))
+                id: i + 1,
+                teacher_name: t.name,
+                subject: t.subject,
+                salary_status: t.salaryStatus || 'គ្រូមិនទាន់បើកប្រាក់ខែ',
+                base_salary: t.baseSalary,
+                bonus: t.bonus,
+                deduction: t.deduction,
+                net_salary: Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0))
             }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tRows), 'ប្រាក់ខែគ្រូ');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tRows), 'teachers');
             XLSX.writeFile(wb, 'OMIGA_SCHOOL_Full_Report.xlsx');
             showToastMessage('បានទាញយករបាយការណ៍ពេញលេញ (.xlsx)!', 'success');
         }

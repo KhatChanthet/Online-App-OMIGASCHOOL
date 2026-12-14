@@ -108,7 +108,7 @@
                         <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-blue-500">
                             <i class="fas fa-user-tie"></i>
                         </span>
-                        <input id="t-login-username" type="text" required placeholder="ឧ. គ្រូ សុខា ឬ teacher" class="w-full pl-11 pr-4 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                        <input id="t-login-username" type="text" required placeholder="e.g. Teacher Sokha or teacher" class="w-full pl-11 pr-4 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
                     </div>
                 </div>
 
@@ -123,12 +123,12 @@
                                 <i class="fas fa-layer-group text-xs"></i>
                             </span>
                             <select id="t-login-grade" required onchange="updateLoginSectionOptions()" class="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 outline-none bg-white text-sm font-bold text-navy">
-                                <option value="7">ថ្នាក់ទី៧</option>
-                                <option value="8">ថ្នាក់ទី៨</option>
-                                <option value="9">ថ្នាក់ទី៩</option>
-                                <option value="10">ថ្នាក់ទី១០</option>
-                                <option value="11">ថ្នាក់ទី១១</option>
-                                <option value="12">ថ្នាក់ទី១២</option>
+                                <option value="7">ថ្នាក់ទី៧ (Grade 7)</option>
+                                <option value="8">ថ្នាក់ទី៨ (Grade 8)</option>
+                                <option value="9">ថ្នាក់ទី៩ (Grade 9)</option>
+                                <option value="10">ថ្នាក់ទី១០ (Grade 10)</option>
+                                <option value="11">ថ្នាក់ទី១១ (Grade 11)</option>
+                                <option value="12">ថ្នាក់ទី១២ (Grade 12)</option>
                             </select>
                         </div>
                     </div>
@@ -138,11 +138,11 @@
                             បន្ទប់ថ្នាក់ (Section)
                         </label>
                         <select id="t-login-section" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 outline-none bg-white text-sm font-bold text-slate-700">
-                            <option value="ALL">គ្រប់បន្ទប់ (7A-7D)</option>
-                            <option value="7A">ថ្នាក់ 7A</option>
-                            <option value="7B">ថ្នាក់ 7B</option>
-                            <option value="7C">ថ្នាក់ 7C</option>
-                            <option value="7D">ថ្នាក់ 7D</option>
+                            <option value="ALL">All (7A-7D)</option>
+                            <option value="7A">7A</option>
+                            <option value="7B">7B</option>
+                            <option value="7C">7C</option>
+                            <option value="7D">7D</option>
                         </select>
                     </div>
                 </div>
@@ -155,7 +155,7 @@
                         <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-indigo-500">
                             <i class="fas fa-lock"></i>
                         </span>
-                        <input id="t-login-password" type="password" required value="123456" placeholder="បញ្ចូលពាក្យសម្ងាត់" class="w-full pl-11 pr-11 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                        <input id="t-login-password" type="password" required value="123456" placeholder="Enter password" class="w-full pl-11 pr-11 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
                         <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600">
                             <i id="login-eye-icon" class="fas fa-eye"></i>
                         </button>
@@ -164,10 +164,10 @@
 
                 <div class="flex items-center justify-between text-xs px-1 pt-0.5">
                     <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ប្រព័ន្ធស្រង់វត្តមាន និងពិន្ទុ
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Attendance & Scores
                     </span>
                     <span class="inline-flex items-center gap-1 text-slate-500 font-semibold">
-                        <i class="fas fa-shield-alt text-amber-600"></i> សិទ្ធិគ្រូបង្រៀន
+                        <i class="fas fa-shield-alt text-amber-600"></i> Teacher Access
                     </span>
                 </div>
 
@@ -196,11 +196,11 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <h1 class="text-sm md:text-base font-extrabold tracking-wide">OMIGA TEACHER DASHBOARD</h1>
-                            <span id="t-grade-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">ថ្នាក់ទី៧</span>
-                            <span id="active-semester-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">ឆមាសទី១</span>
+                            <span id="t-grade-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">Grade 7</span>
+                            <span id="active-semester-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">Semester 1</span>
                         </div>
                         <p class="text-[11px] text-indigo-200">
-                            គ្រូបង្រៀន៖ <strong class="t-user-label text-white">គ្រូបង្រៀន</strong> • ផ្ទាំងគ្រប់គ្រងវត្តមាន និងពិន្ទុប្រចាំថ្នាក់
+                            Teacher: <strong class="t-user-label text-white">Teacher</strong> • Attendance & Score Management
                         </p>
                     </div>
                 </div>
@@ -208,7 +208,7 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button" onclick="syncFromMainWebsite(true)" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition shadow">
                         <i class="fas fa-sync-alt"></i>
-                        <span>Sync ទិន្នន័យ</span>
+                        <span>Sync Supabase</span>
                     </button>
 
                     <div class="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full border border-white/15 text-[11px]">
@@ -218,16 +218,16 @@
 
                     <div class="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
                         <button type="button" onclick="setSemester(1)" class="sem-btn-1 px-3 py-1 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold shadow">
-                            ឆមាសទី១
+                            Semester 1
                         </button>
                         <button type="button" onclick="setSemester(2)" class="sem-btn-2 px-3 py-1 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white hover:bg-white/10">
-                            ឆមាសទី២
+                            Semester 2
                         </button>
                     </div>
 
                     <button type="button" onclick="logoutTeacher()" class="px-3 py-1 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white text-[11px] font-semibold flex items-center gap-1 transition shadow">
                         <i class="fas fa-sign-out-alt"></i>
-                        <span>ចាកចេញ</span>
+                        <span>Logout</span>
                     </button>
                 </div>
             </div>
@@ -241,9 +241,9 @@
                         <i class="fas fa-clipboard-check"></i>
                     </div>
                     <div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">មុខងារទី ១</span>
-                        <h3 class="font-extrabold text-slate-900 text-base mt-1">វត្តមានសិស្ស</h3>
-                        <p id="f2-card-att-stu" class="text-xs font-bold text-amber-600 mt-0.5">វត្តមាន 0/0 នាក់</p>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Feature 1</span>
+                        <h3 class="font-extrabold text-slate-900 text-base mt-1">Student Attendance</h3>
+                        <p id="f2-card-att-stu" class="text-xs font-bold text-amber-600 mt-0.5">Present 0/0</p>
                     </div>
                 </button>
 
@@ -252,9 +252,9 @@
                         <i class="fas fa-user-check"></i>
                     </div>
                     <div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">មុខងារទី ២</span>
-                        <h3 class="font-extrabold text-slate-900 text-base mt-1">វត្តមានគ្រូ</h3>
-                        <p id="f2-card-att-tea" class="text-xs font-bold text-indigo-600 mt-0.5">វត្តមាន 0/0 នាក់</p>
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">Feature 2</span>
+                        <h3 class="font-extrabold text-slate-900 text-base mt-1">Teacher Attendance</h3>
+                        <p id="f2-card-att-tea" class="text-xs font-bold text-indigo-600 mt-0.5">Present 0/0</p>
                     </div>
                 </button>
 
@@ -263,9 +263,9 @@
                         <i class="fas fa-award"></i>
                     </div>
                     <div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">មុខងារទី ៣</span>
-                        <h3 class="font-extrabold text-slate-900 text-base mt-1">ពិន្ទុខែទាំង១២ និងឆមាស</h3>
-                        <p id="f2-card-scores" class="text-xs font-bold text-purple-600 mt-0.5">បញ្ចូលពិន្ទុ & គណនាមធ្យមភាគ</p>
+                        <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">Feature 3</span>
+                        <h3 class="font-extrabold text-slate-900 text-base mt-1">12 Months & Semester Scores</h3>
+                        <p id="f2-card-scores" class="text-xs font-bold text-purple-600 mt-0.5">Scores & Average</p>
                     </div>
                 </button>
             </div>
@@ -277,12 +277,12 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                         <div>
                             <h2 class="text-sm md:text-base font-extrabold text-navy flex items-center gap-2">
-                                <i class="fas fa-user-graduate text-emerald-600"></i> សរុបវត្តមានសិស្ស (<span class="t-grade-text">ថ្នាក់ទី៧</span>)
+                                <i class="fas fa-user-graduate text-emerald-600"></i> Student Attendance Summary (<span class="t-grade-text">Grade 7</span>)
                             </h2>
-                            <p class="text-[11px] text-slate-500">បូកសរុប៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់</p>
+                            <p class="text-[11px] text-slate-500">Present • Late • Early Leave • Excused • Absent</p>
                         </div>
                         <button type="button" onclick="openFeatureWorkspace(3)" class="px-3.5 py-1.5 rounded-full bg-navy text-white text-[11px] font-bold hover:bg-navy-dark transition">
-                            ស្រង់វត្តមានសិស្ស <i class="fas fa-arrow-right ml-1"></i>
+                            Take Student Attendance <i class="fas fa-arrow-right ml-1"></i>
                         </button>
                     </div>
 
@@ -292,13 +292,13 @@
                         <table class="w-full text-left border-collapse text-xs">
                             <thead class="sticky top-0 bg-slate-100 text-slate-700">
                                 <tr>
-                                    <th class="py-2 px-2.5 font-bold">ថ្នាក់</th>
-                                    <th class="py-2 px-2 text-center font-bold text-emerald-700">វត្តមាន</th>
-                                    <th class="py-2 px-2 text-center font-bold text-amber-700">មកយឺត</th>
-                                    <th class="py-2 px-2 text-center font-bold text-sky-700">សុំចេញមុន</th>
-                                    <th class="py-2 px-2 text-center font-bold text-indigo-700">មានច្បាប់</th>
-                                    <th class="py-2 px-2 text-center font-bold text-rose-700">អត់ច្បាប់</th>
-                                    <th class="py-2 px-2 text-center font-bold">សរុប</th>
+                                    <th class="py-2 px-2.5 font-bold">Grade</th>
+                                    <th class="py-2 px-2 text-center font-bold text-emerald-700">Present</th>
+                                    <th class="py-2 px-2 text-center font-bold text-amber-700">Late</th>
+                                    <th class="py-2 px-2 text-center font-bold text-sky-700">Early Leave</th>
+                                    <th class="py-2 px-2 text-center font-bold text-indigo-700">Excused</th>
+                                    <th class="py-2 px-2 text-center font-bold text-rose-700">Absent</th>
+                                    <th class="py-2 px-2 text-center font-bold">Total</th>
                                 </tr>
                             </thead>
                             <tbody id="dash-stu-summary-tbody" class="divide-y divide-slate-100"></tbody>
@@ -311,12 +311,12 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                         <div>
                             <h2 class="text-sm md:text-base font-extrabold text-navy flex items-center gap-2">
-                                <i class="fas fa-chalkboard-teacher text-indigo-600"></i> សរុបវត្តមានគ្រូបង្រៀន (ប្រចាំថ្ងៃ)
+                                <i class="fas fa-chalkboard-teacher text-indigo-600"></i> Teacher Attendance Summary (Daily)
                             </h2>
-                            <p class="text-[11px] text-slate-500">បូកសរុប៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់</p>
+                            <p class="text-[11px] text-slate-500">Present • Late • Early Leave • Excused • Absent</p>
                         </div>
                         <button type="button" onclick="openFeatureWorkspace(4)" class="px-3.5 py-1.5 rounded-full bg-navy text-white text-[11px] font-bold hover:bg-navy-dark transition">
-                            ស្រង់វត្តមានគ្រូ <i class="fas fa-arrow-right ml-1"></i>
+                            Take Teacher Attendance <i class="fas fa-arrow-right ml-1"></i>
                         </button>
                     </div>
 
@@ -327,9 +327,9 @@
                             <thead class="sticky top-0 bg-slate-100 text-slate-700">
                                 <tr>
                                     <th class="py-2 px-2.5 font-bold">#</th>
-                                    <th class="py-2 px-2.5 font-bold">ឈ្មោះគ្រូ</th>
-                                    <th class="py-2 px-2.5 font-bold">មុខវិជ្ជា</th>
-                                    <th class="py-2 px-2.5 text-center font-bold">ស្ថានភាពថ្ងៃនេះ</th>
+                                    <th class="py-2 px-2.5 font-bold">Teacher Name</th>
+                                    <th class="py-2 px-2.5 font-bold">Subject</th>
+                                    <th class="py-2 px-2.5 text-center font-bold">Status Today</th>
                                 </tr>
                             </thead>
                             <tbody id="dash-tea-summary-tbody" class="divide-y divide-slate-100"></tbody>
@@ -354,31 +354,31 @@
                             <span>Dashboard</span>
                         </button>
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <span id="f3-grade-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-white/15 text-amber-300">ថ្នាក់ទី៧</span>
-                            <h1 id="f3-current-feature-title" class="text-xs md:text-sm font-extrabold">វត្តមានសិស្ស</h1>
-                            <span class="sem-badge px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">ឆមាសទី១</span>
+                            <span id="f3-grade-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-white/15 text-amber-300">Grade 7</span>
+                            <h1 id="f3-current-feature-title" class="text-xs md:text-sm font-extrabold">Student Attendance</h1>
+                            <span class="sem-badge px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">Semester 1</span>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-1.5">
                         <button type="button" onclick="syncFromMainWebsite(true)" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition">
                             <i class="fas fa-sync-alt"></i>
-                            <span class="hidden sm:inline">Sync ទិន្នន័យ</span>
+                            <span class="hidden sm:inline">Sync Supabase</span>
                         </button>
 
                         <div class="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
-                            <button type="button" onclick="setSemester(1)" class="sem-btn-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold">ឆមាសទី១</button>
-                            <button type="button" onclick="setSemester(2)" class="sem-btn-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white">ឆមាសទី២</button>
+                            <button type="button" onclick="setSemester(1)" class="sem-btn-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all bg-white text-navy font-bold">Semester 1</button>
+                            <button type="button" onclick="setSemester(2)" class="sem-btn-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all text-white/80 hover:text-white">Semester 2</button>
                         </div>
 
                         <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold flex items-center gap-1 transition">
                             <i class="fas fa-print"></i>
-                            <span class="hidden sm:inline">បោះពុម្ព</span>
+                            <span class="hidden sm:inline">Print</span>
                         </button>
 
                         <button type="button" onclick="logoutTeacher()" class="px-2.5 py-1 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white text-[11px] font-semibold flex items-center gap-1 transition">
                             <i class="fas fa-sign-out-alt"></i>
-                            <span class="hidden sm:inline">ចាកចេញ</span>
+                            <span class="hidden sm:inline">Logout</span>
                         </button>
                     </div>
                 </div>
@@ -394,15 +394,15 @@
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2" id="menu-tabs-bar">
                     <button type="button" onclick="openFeatureWorkspace(3)" id="tab-3" class="menu-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all bg-navy-light text-navy border border-navy/20">
                         <span class="w-4 h-4 rounded-full bg-navy text-white text-[10px] flex items-center justify-center">1</span>
-                        វត្តមានសិស្ស
+                        Student Attendance
                     </button>
                     <button type="button" onclick="openFeatureWorkspace(4)" id="tab-4" class="menu-tab px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
                         <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">2</span>
-                        វត្តមានគ្រូ
+                        Teacher Attendance
                     </button>
                     <button type="button" onclick="openFeatureWorkspace(5)" id="tab-5" class="menu-tab px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all text-slate-600 hover:bg-slate-100">
                         <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">3</span>
-                        ពិន្ទុតាមខែទាំង១២និងឆមាស
+                        12 Months & Semester Scores
                     </button>
                 </div>
             </div>
@@ -411,19 +411,19 @@
         <!-- Content Area (3 Core Teacher Features Only) -->
         <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 md:px-4 py-4 print-full-width">
 
-            <!-- FEATURE 1 (MENU 3): វត្តមានសិស្ស -->
+            <!-- FEATURE 1 (MENU 3): Student Attendance -->
             <div id="menu-3" class="menu-section space-y-5">
                 <div class="model-card p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
                         <div>
-                            <h2 class="text-base font-extrabold text-navy">ស្រង់វត្តមានសិស្សប្រចាំថ្ងៃ & តារាងសរុប</h2>
-                            <p class="text-[11px] text-slate-500">ស្ថានភាព៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់ (រក្សាទុកស្វ័យប្រវត្តិ)</p>
+                            <h2 class="text-base font-extrabold text-navy">Daily Student Attendance & Summary</h2>
+                            <p class="text-[11px] text-slate-500">Status: Present • Late • Early Leave • Excused • Absent</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 no-print">
                             <select id="m3-class" onchange="renderMenu3()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
                             <input type="date" id="m3-date" onchange="renderMenu3()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white">
-                            <button type="button" onclick="markAllStudentAttendance('វត្តមាន')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-                                <i class="fas fa-check-double mr-1"></i> វត្តមានទាំងអស់
+                            <button type="button" onclick="markAllStudentAttendance('Present')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+                                <i class="fas fa-check-double mr-1"></i> Mark All Present
                             </button>
                         </div>
                     </div>
@@ -432,19 +432,19 @@
 
                     <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
                         <div class="text-xs font-extrabold text-navy mb-2 flex items-center gap-1.5">
-                            <i class="fas fa-table"></i> តារាងបង្ហាញសរុបវត្តមានសិស្សតាមថ្នាក់
+                            <i class="fas fa-table"></i> Student Attendance Summary by Grade
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs bg-white rounded-xl overflow-hidden">
                                 <thead>
                                     <tr class="bg-navy text-white">
-                                        <th class="py-2 px-3 font-bold">ថ្នាក់</th>
-                                        <th class="py-2 px-2 text-center font-bold">វត្តមាន</th>
-                                        <th class="py-2 px-2 text-center font-bold">មកយឺត</th>
-                                        <th class="py-2 px-2 text-center font-bold">សុំចេញមុន</th>
-                                        <th class="py-2 px-2 text-center font-bold">មានច្បាប់</th>
-                                        <th class="py-2 px-2 text-center font-bold">អត់ច្បាប់</th>
-                                        <th class="py-2 px-2 text-center font-bold">សរុបសិស្ស</th>
+                                        <th class="py-2 px-3 font-bold">Grade</th>
+                                        <th class="py-2 px-2 text-center font-bold">Present</th>
+                                        <th class="py-2 px-2 text-center font-bold">Late</th>
+                                        <th class="py-2 px-2 text-center font-bold">Early Leave</th>
+                                        <th class="py-2 px-2 text-center font-bold">Excused</th>
+                                        <th class="py-2 px-2 text-center font-bold">Absent</th>
+                                        <th class="py-2 px-2 text-center font-bold">Total Students</th>
                                     </tr>
                                 </thead>
                                 <tbody id="m3-summary-tbody" class="divide-y divide-slate-100"></tbody>
@@ -457,10 +457,10 @@
                             <thead>
                                 <tr class="bg-slate-100 text-slate-700 border-b">
                                     <th class="p-2.5 font-bold">#</th>
-                                    <th class="p-2.5 font-bold">ឈ្មោះសិស្ស</th>
-                                    <th class="p-2.5 font-bold">ភេទ</th>
-                                    <th class="p-2.5 font-bold">ថ្នាក់</th>
-                                    <th class="p-2.5 font-bold text-center">ស្ថានភាពវត្តមាន</th>
+                                    <th class="p-2.5 font-bold">Student Name</th>
+                                    <th class="p-2.5 font-bold">Gender</th>
+                                    <th class="p-2.5 font-bold">Grade</th>
+                                    <th class="p-2.5 font-bold text-center">Attendance Status</th>
                                 </tr>
                             </thead>
                             <tbody id="m3-table-body" class="divide-y divide-slate-100"></tbody>
@@ -469,13 +469,13 @@
                 </div>
             </div>
 
-            <!-- FEATURE 2 (MENU 4): វត្តមានគ្រូ -->
+            <!-- FEATURE 2 (MENU 4): Teacher Attendance -->
             <div id="menu-4" class="menu-section hidden space-y-5">
                 <div class="model-card p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
                         <div>
-                            <h2 class="text-base font-extrabold text-navy">ស្រង់វត្តមានគ្រូបង្រៀន & តារាងសរុប</h2>
-                            <p class="text-[11px] text-slate-500">ស្ថានភាព៖ វត្តមាន • មកយឺត • សុំចេញមុន • មានច្បាប់ • អត់ច្បាប់ (រក្សាទុកស្វ័យប្រវត្តិ)</p>
+                            <h2 class="text-base font-extrabold text-navy">Daily Teacher Attendance & Summary</h2>
+                            <p class="text-[11px] text-slate-500">Status: Present • Late • Early Leave • Excused • Absent</p>
                         </div>
                         <input type="date" id="m4-date" onchange="renderMenu4()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white no-print">
                     </div>
@@ -484,18 +484,18 @@
 
                     <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
                         <div class="text-xs font-extrabold text-navy mb-2 flex items-center gap-1.5">
-                            <i class="fas fa-table"></i> តារាងបង្ហាញសរុបវត្តមានគ្រូបង្រៀន
+                            <i class="fas fa-table"></i> Teacher Attendance Summary
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs bg-white rounded-xl overflow-hidden">
                                 <thead>
                                     <tr class="bg-navy text-white">
-                                        <th class="py-2 px-3 text-center font-bold">វត្តមាន</th>
-                                        <th class="py-2 px-3 text-center font-bold">មកយឺត</th>
-                                        <th class="py-2 px-3 text-center font-bold">សុំចេញមុន</th>
-                                        <th class="py-2 px-3 text-center font-bold">មានច្បាប់</th>
-                                        <th class="py-2 px-3 text-center font-bold">អត់ច្បាប់</th>
-                                        <th class="py-2 px-3 text-center font-bold">គ្រូសរុប</th>
+                                        <th class="py-2 px-3 text-center font-bold">Present</th>
+                                        <th class="py-2 px-3 text-center font-bold">Late</th>
+                                        <th class="py-2 px-3 text-center font-bold">Early Leave</th>
+                                        <th class="py-2 px-3 text-center font-bold">Excused</th>
+                                        <th class="py-2 px-3 text-center font-bold">Absent</th>
+                                        <th class="py-2 px-3 text-center font-bold">Total Teachers</th>
                                     </tr>
                                 </thead>
                                 <tbody id="m4-summary-tbody" class="divide-y divide-slate-100"></tbody>
@@ -508,9 +508,9 @@
                             <thead>
                                 <tr class="bg-slate-100 text-slate-700 border-b">
                                     <th class="p-2.5 font-bold">#</th>
-                                    <th class="p-2.5 font-bold">ឈ្មោះគ្រូ</th>
-                                    <th class="p-2.5 font-bold">មុខវិជ្ជា</th>
-                                    <th class="p-2.5 font-bold text-center">ស្ថានភាពវត្តមាន</th>
+                                    <th class="p-2.5 font-bold">Teacher Name</th>
+                                    <th class="p-2.5 font-bold">Subject</th>
+                                    <th class="p-2.5 font-bold text-center">Attendance Status</th>
                                 </tr>
                             </thead>
                             <tbody id="m4-table-body" class="divide-y divide-slate-100"></tbody>
@@ -519,18 +519,18 @@
                 </div>
             </div>
 
-            <!-- FEATURE 3 (MENU 5): ពិន្ទុតាមខែទាំង១២និងឆមាស -->
+            <!-- FEATURE 3 (MENU 5): 12 Months & Semester Scores -->
             <div id="menu-5" class="menu-section hidden space-y-5">
                 <div class="model-card p-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5 pb-2.5 border-b border-slate-100">
                         <div>
-                            <h2 class="text-base font-bold text-navy">ពិន្ទុសិស្សតាមខែទាំង១២ និងមធ្យមភាគឆមាស</h2>
-                            <p class="text-[11px] text-slate-500">ឆមាសទី១ (តុលា–មីនា) • ឆមាសទី២ (មេសា–កញ្ញា) — គណនាមធ្យមភាគ និងនិទ្ទេសស្វ័យប្រវត្តិ</p>
+                            <h2 class="text-base font-bold text-navy">12 Months Scores & Semester Averages</h2>
+                            <p class="text-[11px] text-slate-500">Semester 1 (Oct–Mar) • Semester 2 (Apr–Sep) — Auto Average & Grade</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 no-print">
                             <select id="m5-filter-class" onchange="renderMenu5()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
                             <button type="button" onclick="exportScoresExcel()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-                                <i class="fas fa-file-excel mr-1"></i> ទាញយក Excel
+                                <i class="fas fa-file-excel mr-1"></i> Export Excel
                             </button>
                         </div>
                     </div>
@@ -540,26 +540,26 @@
                             <thead>
                                 <tr class="bg-navy text-white">
                                     <th class="py-2 px-2 sticky left-0 bg-navy">#</th>
-                                    <th class="py-2 px-2 sticky left-8 bg-navy">ឈ្មោះសិស្ស</th>
-                                    <th class="py-2 px-2">ថ្នាក់</th>
-                                    <!-- ឆមាសទី១: តុលា - មីនា -->
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែតុលា</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែវិច្ឆិកា</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែធ្នូ</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមករា</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែកុម្ភៈ</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមីនា</th>
-                                    <th class="py-2 px-2 text-center bg-amber-600 whitespace-nowrap">មធ្យមឆ១</th>
-                                    <!-- ឆមាសទី២: មេសា - កញ្ញា -->
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមេសា</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែឧសភា</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែមិថុនា</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែកក្កដា</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែសីហា</th>
-                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">ខែកញ្ញា</th>
-                                    <th class="py-2 px-2 text-center bg-teal-600 whitespace-nowrap">មធ្យមឆ២</th>
-                                    <th class="py-2 px-2 text-center bg-blue-700 whitespace-nowrap">មធ្យមឆ្នាំ</th>
-                                    <th class="py-2 px-2 text-center whitespace-nowrap">និទ្ទេស</th>
+                                    <th class="py-2 px-2 sticky left-8 bg-navy">Student Name</th>
+                                    <th class="py-2 px-2">Grade</th>
+                                    <!-- Semester 1: Oct - Mar -->
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Oct</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Nov</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Dec</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Jan</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Feb</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Mar</th>
+                                    <th class="py-2 px-2 text-center bg-amber-600 whitespace-nowrap">Sem 1 Avg</th>
+                                    <!-- Semester 2: Apr - Sep -->
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Apr</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">May</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Jun</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Jul</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Aug</th>
+                                    <th class="py-2 px-1.5 text-center whitespace-nowrap">Sep</th>
+                                    <th class="py-2 px-2 text-center bg-teal-600 whitespace-nowrap">Sem 2 Avg</th>
+                                    <th class="py-2 px-2 text-center bg-blue-700 whitespace-nowrap">Annual Avg</th>
+                                    <th class="py-2 px-2 text-center whitespace-nowrap">Grade</th>
                                 </tr>
                             </thead>
                             <tbody id="m5-table-body" class="divide-y divide-slate-100"></tbody>
@@ -571,26 +571,26 @@
                 <div class="model-card p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
                         <div>
-                            <h3 class="text-base font-bold text-navy">តារាងបង្ហាញពិន្ទុ និងនិទ្ទេសតាមមុខវិជ្ជា</h3>
-                            <p class="text-[11px] text-slate-500">បញ្ចូលពិន្ទុសិស្សតាមមុខវិជ្ជា (រក្សាទុកស្វ័យប្រវត្តិ)</p>
+                            <h3 class="text-base font-bold text-navy">Subject Scores & Grades by Period</h3>
+                            <p class="text-[11px] text-slate-500">Enter scores by subject (Auto-saved to Supabase & Local)</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 no-print">
                             <select id="m5-sub-class" onchange="renderSubjectScoresByClass()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
                             <select id="m5-sub-period" onchange="renderSubjectScoresByClass()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold">
-                                <option value="M10">ខែតុលា (ឆ១)</option>
-                                <option value="M11">ខែវិច្ឆិកា (ឆ១)</option>
-                                <option value="M12">ខែធ្នូ (ឆ១)</option>
-                                <option value="M01">ខែមករា (ឆ១)</option>
-                                <option value="M02">ខែកុម្ភៈ (ឆ១)</option>
-                                <option value="M03">ខែមីនា (ឆ១)</option>
-                                <option value="S1">ឆមាសទី១ (តុលា–មីនា)</option>
-                                <option value="M04">ខែមេសា (ឆ២)</option>
-                                <option value="M05">ខែឧសភា (ឆ២)</option>
-                                <option value="M06">ខែមិថុនា (ឆ២)</option>
-                                <option value="M07">ខែកក្កដា (ឆ២)</option>
-                                <option value="M08">ខែសីហា (ឆ២)</option>
-                                <option value="M09">ខែកញ្ញា (ឆ២)</option>
-                                <option value="S2">ឆមាសទី២ (មេសា–កញ្ញា)</option>
+                                <option value="M10">Oct (Sem 1)</option>
+                                <option value="M11">Nov (Sem 1)</option>
+                                <option value="M12">Dec (Sem 1)</option>
+                                <option value="M01">Jan (Sem 1)</option>
+                                <option value="M02">Feb (Sem 1)</option>
+                                <option value="M03">Mar (Sem 1)</option>
+                                <option value="S1">Semester 1 (Oct–Mar)</option>
+                                <option value="M04">Apr (Sem 2)</option>
+                                <option value="M05">May (Sem 2)</option>
+                                <option value="M06">Jun (Sem 2)</option>
+                                <option value="M07">Jul (Sem 2)</option>
+                                <option value="M08">Aug (Sem 2)</option>
+                                <option value="M09">Sep (Sem 2)</option>
+                                <option value="S2">Semester 2 (Apr–Sep)</option>
                             </select>
                         </div>
                     </div>
@@ -610,9 +610,6 @@
     </section>
 
     <script>
-        // =====================================================================
-        // SUPABASE CLIENT & TWO-WAY SYNC (3 CORE TEACHER FEATURES)
-        // =====================================================================
         const SUPABASE_URL = "https://nevbkkuavtvaycuhzzm.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_OsIpZVr1ahpu2WoXYazSUA_51cBjNWB";
         const hasValidSupabaseUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL);
@@ -624,57 +621,86 @@
         const TEACHER_SESSION_KEY = 'OMIGA_TEACHER_SESSION_V1';
 
         const GRADE_LEVELS = ['7', '8', '9', '10', '11', '12'];
-        const GRADE_KHMER_LABELS = {
-            '7': 'ថ្នាក់ទី៧',
-            '8': 'ថ្នាក់ទី៨',
-            '9': 'ថ្នាក់ទី៩',
-            '10': 'ថ្នាក់ទី១០',
-            '11': 'ថ្នាក់ទី១១',
-            '12': 'ថ្នាក់ទី១២'
+        const GRADE_LABELS = {
+            '7': 'Grade 7',
+            '8': 'Grade 8',
+            '9': 'Grade 9',
+            '10': 'Grade 10',
+            '11': 'Grade 11',
+            '12': 'Grade 12'
         };
         const SECTIONS_PER_GRADE = ['A', 'B', 'C', 'D'];
         const STANDARD_CLASSES = GRADE_LEVELS.flatMap(g => SECTIONS_PER_GRADE.map(sec => `${g}${sec}`));
 
         const FEATURE_TITLES = {
-            3: 'វត្តមានសិស្ស',
-            4: 'វត្តមានគ្រូ',
-            5: 'ពិន្ទុតាមខែទាំង១២និងឆមាស'
+            3: 'Student Attendance',
+            4: 'Teacher Attendance',
+            5: '12 Months & Semester Scores'
         };
 
         const ATTENDANCE_OPTIONS = [
-            { value: 'វត្តមាន', activeClass: 'bg-emerald-600 text-white', cardBg: 'bg-emerald-50 border-emerald-200 text-emerald-800', badge: 'bg-emerald-100 text-emerald-700' },
-            { value: 'មកយឺត', activeClass: 'bg-amber-500 text-slate-900', cardBg: 'bg-amber-50 border-amber-200 text-amber-800', badge: 'bg-amber-100 text-amber-800' },
-            { value: 'សុំចេញមុន', activeClass: 'bg-sky-600 text-white', cardBg: 'bg-sky-50 border-sky-200 text-sky-800', badge: 'bg-sky-100 text-sky-700' },
-            { value: 'មានច្បាប់', activeClass: 'bg-indigo-600 text-white', cardBg: 'bg-indigo-50 border-indigo-200 text-indigo-800', badge: 'bg-indigo-100 text-indigo-700' },
-            { value: 'អត់ច្បាប់', activeClass: 'bg-rose-600 text-white', cardBg: 'bg-rose-50 border-rose-200 text-rose-800', badge: 'bg-rose-100 text-rose-700' }
+            { value: 'Present', activeClass: 'bg-emerald-600 text-white', cardBg: 'bg-emerald-50 border-emerald-200 text-emerald-800', badge: 'bg-emerald-100 text-emerald-700' },
+            { value: 'Late', activeClass: 'bg-amber-500 text-slate-900', cardBg: 'bg-amber-50 border-amber-200 text-amber-800', badge: 'bg-amber-100 text-amber-800' },
+            { value: 'Early Leave', activeClass: 'bg-sky-600 text-white', cardBg: 'bg-sky-50 border-sky-200 text-sky-800', badge: 'bg-sky-100 text-sky-700' },
+            { value: 'Excused', activeClass: 'bg-indigo-600 text-white', cardBg: 'bg-indigo-50 border-indigo-200 text-indigo-800', badge: 'bg-indigo-100 text-indigo-700' },
+            { value: 'Absent', activeClass: 'bg-rose-600 text-white', cardBg: 'bg-rose-50 border-rose-200 text-rose-800', badge: 'bg-rose-100 text-rose-700' }
         ];
 
         const DEFAULT_SUBJECTS = [
-            { name: 'គណិតវិទ្យា', maxScore: 100 },
-            { name: 'រូបវិទ្យា', maxScore: 100 },
-            { name: 'គីមីវិទ្យា', maxScore: 100 },
-            { name: 'ជីវវិទ្យា', maxScore: 100 },
-            { name: 'អក្សរសាស្ត្រខ្មែរ', maxScore: 100 },
-            { name: 'ភាសាអង់គ្លេស', maxScore: 100 }
+            { name: 'Mathematics', maxScore: 100 },
+            { name: 'Physics', maxScore: 100 },
+            { name: 'Chemistry', maxScore: 100 },
+            { name: 'Biology', maxScore: 100 },
+            { name: 'Khmer Literature', maxScore: 100 },
+            { name: 'English', maxScore: 100 }
         ];
 
         const MONTHS_SEM1 = [
-            { key: 'M10', label: 'ខែតុលា' },
-            { key: 'M11', label: 'ខែវិច្ឆិកា' },
-            { key: 'M12', label: 'ខែធ្នូ' },
-            { key: 'M01', label: 'ខែមករា' },
-            { key: 'M02', label: 'ខែកុម្ភៈ' },
-            { key: 'M03', label: 'ខែមីនា' }
+            { key: 'M10', label: 'Oct' },
+            { key: 'M11', label: 'Nov' },
+            { key: 'M12', label: 'Dec' },
+            { key: 'M01', label: 'Jan' },
+            { key: 'M02', label: 'Feb' },
+            { key: 'M03', label: 'Mar' }
         ];
 
         const MONTHS_SEM2 = [
-            { key: 'M04', label: 'ខែមេសា' },
-            { key: 'M05', label: 'ខែឧសភា' },
-            { key: 'M06', label: 'ខែមិថុនា' },
-            { key: 'M07', label: 'ខែកក្កដា' },
-            { key: 'M08', label: 'ខែសីហា' },
-            { key: 'M09', label: 'ខែកញ្ញា' }
+            { key: 'M04', label: 'Apr' },
+            { key: 'M05', label: 'May' },
+            { key: 'M06', label: 'Jun' },
+            { key: 'M07', label: 'Jul' },
+            { key: 'M08', label: 'Aug' },
+            { key: 'M09', label: 'Sep' }
         ];
+
+        function normalizeGender(val) {
+            const v = String(val || '').trim().toLowerCase();
+            if (v === 'female' || v === 'ស្រី' || v === 'f') return 'Female';
+            return 'Male';
+        }
+
+        function normalizeAttendanceStatus(val) {
+            const v = String(val || '').trim().toLowerCase();
+            if (v === 'present' || v === 'វត្តមាន') return 'Present';
+            if (v === 'late' || v === 'មកយឺត') return 'Late';
+            if (v === 'early leave' || v === 'early' || v === 'សុំចេញមុន') return 'Early Leave';
+            if (v === 'excused' || v === 'មានច្បាប់') return 'Excused';
+            if (v === 'absent' || v === 'អត់ច្បាប់') return 'Absent';
+            return 'Present';
+        }
+
+        function normalizeSubjectName(name) {
+            const map = {
+                'គណិតវិទ្យា': 'Mathematics',
+                'រូបវិទ្យា': 'Physics',
+                'គីមីវិទ្យា': 'Chemistry',
+                'ជីវវិទ្យា': 'Biology',
+                'អក្សរសាស្ត្រខ្មែរ': 'Khmer Literature',
+                'ភាសាអង់គ្លេស': 'English'
+            };
+            const trimmed = String(name || '').trim();
+            return map[trimmed] || trimmed || 'General';
+        }
 
         let sharedData = {
             classes: [...STANDARD_CLASSES],
@@ -695,7 +721,6 @@
             openGradeDropdown: null
         };
 
-        // Listen for real-time updates from website2 when open in another tab
         window.addEventListener('storage', (e) => {
             if (e.key === MAIN_STORAGE_KEY && teacherSession.teacherName) {
                 syncFromMainWebsite(false);
@@ -710,19 +735,30 @@
             }
         });
 
-        // =====================================================================
-        // SYNC FUNCTIONS (LIMITED ONLY TO ATTENDANCE & SCORES WITH WEBSITE2)
-        // =====================================================================
         function mapSupabaseRowToTeacherStudent(row) {
+            const rawSubs = Array.isArray(row.subjects)
+                ? row.subjects
+                : (typeof row.subjects === 'string' && row.subjects ? row.subjects.split(',').map(s => s.trim()) : []);
             return {
                 id: row.id ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
                 supabaseId: row.id,
-                name: row.student_name || '',
-                gender: row.gender || 'ប្រុស',
-                className: row.grade || '7A',
-                subjects: Array.isArray(row.subjects) ? row.subjects : [],
+                studentCode: row.student_code || '',
+                name: row.student_name || row.name || '',
+                gender: normalizeGender(row.gender),
+                className: row.grade || row.class_name || '7A',
+                subjects: rawSubs.map(normalizeSubjectName),
                 scores: row.scores && typeof row.scores === 'object' ? row.scores : {},
                 subjectScores: row.subject_scores && typeof row.subject_scores === 'object' ? row.subject_scores : {}
+            };
+        }
+
+        function mapSupabaseRowToTeacher(row) {
+            return {
+                id: row.id ? `sb-t-${row.id}` : ('t-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                supabaseId: row.id,
+                name: row.teacher_name || row.name || '',
+                gender: normalizeGender(row.gender),
+                subject: normalizeSubjectName(row.subject || 'General')
             };
         }
 
@@ -754,28 +790,50 @@
                             ? [...new Set([...STANDARD_CLASSES, ...parsed.classes])]
                             : [...STANDARD_CLASSES],
                         subjects: Array.isArray(parsed.subjects) && parsed.subjects.length
-                            ? parsed.subjects
+                            ? parsed.subjects.map(s => ({ ...s, name: normalizeSubjectName(s.name) }))
                             : [...DEFAULT_SUBJECTS],
-                        students: Array.isArray(parsed.students) ? parsed.students : [],
-                        teachers: Array.isArray(parsed.teachers) ? parsed.teachers : [],
+                        students: Array.isArray(parsed.students)
+                            ? parsed.students.map(s => ({
+                                ...s,
+                                gender: normalizeGender(s.gender),
+                                subjects: Array.isArray(s.subjects) ? s.subjects.map(normalizeSubjectName) : []
+                            }))
+                            : [],
+                        teachers: Array.isArray(parsed.teachers)
+                            ? parsed.teachers.map(t => ({
+                                ...t,
+                                gender: normalizeGender(t.gender),
+                                subject: normalizeSubjectName(t.subject)
+                            }))
+                            : [],
                         studentAttendance: parsed.studentAttendance || {},
                         teacherAttendance: parsed.teacherAttendance || {}
                     };
                 }
 
                 if (supabaseClient) {
-                    const { data, error } = await supabaseClient
+                    const { data: stuData, error: stuError } = await supabaseClient
                         .from('students')
                         .select('*')
                         .order('id', { ascending: true });
-                    if (!error && Array.isArray(data)) {
-                        const sbStudents = data.map(mapSupabaseRowToTeacherStudent);
+                    if (stuError) {
+                        console.error('Supabase students error:', stuError.message);
+                    } else if (Array.isArray(stuData)) {
+                        const sbStudents = stuData.map(mapSupabaseRowToTeacherStudent);
                         sbStudents.forEach(s => {
                             if (s.className && !sharedData.classes.includes(s.className)) {
                                 sharedData.classes.push(s.className);
                             }
                         });
                         sharedData.students = sbStudents;
+                    }
+
+                    const { data: teaData, error: teaError } = await supabaseClient
+                        .from('teachers')
+                        .select('*')
+                        .order('id', { ascending: true });
+                    if (!teaError && Array.isArray(teaData) && teaData.length > 0) {
+                        sharedData.teachers = teaData.map(mapSupabaseRowToTeacher);
                     }
                 }
 
@@ -785,7 +843,9 @@
                     if (teacherSession.activeForm === 2) updateTeacherDashboardStats();
                     else if (teacherSession.activeForm === 3) renderActiveMenu();
                 }
-                if (notify) showToastMessage('បានធ្វើសមកាលកម្មទិន្នន័យរួចរាល់!', 'success');
+                if (notify) {
+                    showToastMessage(`Sync ជោគជ័យ! (សិស្ស ${sharedData.students.length} នាក់, គ្រូ ${sharedData.teachers.length} នាក់)`, 'success');
+                }
             } catch (err) {
                 console.error('Sync read error:', err);
             }
@@ -827,15 +887,12 @@
             } catch (e) {}
         }
 
-        // =====================================================================
-        // LOGIN & NAVIGATION
-        // =====================================================================
         function updateLoginSectionOptions() {
             const g = document.getElementById('t-login-grade').value;
             const secSelect = document.getElementById('t-login-section');
             secSelect.innerHTML = `
-                <option value="ALL">គ្រប់បន្ទប់ (${g}A-${g}D)</option>
-                ${SECTIONS_PER_GRADE.map(s => `<option value="${g}${s}">ថ្នាក់ ${g}${s}</option>`).join('')}
+                <option value="ALL">All (${g}A-${g}D)</option>
+                ${SECTIONS_PER_GRADE.map(s => `<option value="${g}${s}">${g}${s}</option>`).join('')}
             `;
         }
 
@@ -853,7 +910,7 @@
 
         function handleTeacherLogin(e) {
             e.preventDefault();
-            const name = document.getElementById('t-login-username').value.trim() || 'គ្រូបង្រៀន';
+            const name = document.getElementById('t-login-username').value.trim() || 'Teacher';
             const grade = document.getElementById('t-login-grade').value;
             const subClass = document.getElementById('t-login-section').value;
 
@@ -865,7 +922,7 @@
             syncFromMainWebsite(false);
             initTeacherUI();
             showTeacherForm(2);
-            const label = subClass === 'ALL' ? GRADE_KHMER_LABELS[grade] : `${GRADE_KHMER_LABELS[grade]} (${subClass})`;
+            const label = subClass === 'ALL' ? GRADE_LABELS[grade] : `${GRADE_LABELS[grade]} (${subClass})`;
             showToastMessage(`សូមស្វាគមន៍ ${name} — ${label}!`, 'success');
         }
 
@@ -894,7 +951,7 @@
 
         function openFeatureWorkspace(menuNum) {
             teacherSession.activeMenu = menuNum;
-            document.getElementById('f3-current-feature-title').textContent = FEATURE_TITLES[menuNum] || 'មុខងារគ្រូបង្រៀន';
+            document.getElementById('f3-current-feature-title').textContent = FEATURE_TITLES[menuNum] || 'Teacher Feature';
 
             document.querySelectorAll('.menu-section').forEach(sec => sec.classList.add('hidden'));
             const activeSec = document.getElementById(`menu-${menuNum}`);
@@ -932,10 +989,10 @@
             const g = teacherSession.assignedGrade;
             const sc = teacherSession.assignedSubClass;
             const text = g === 'ALL'
-                ? 'គ្រប់កម្រិតថ្នាក់'
-                : (sc && sc !== 'ALL' ? `${GRADE_KHMER_LABELS[g]} (${sc})` : GRADE_KHMER_LABELS[g]);
+                ? 'All Grades'
+                : (sc && sc !== 'ALL' ? `${GRADE_LABELS[g]} (${sc})` : GRADE_LABELS[g]);
 
-            document.querySelectorAll('.t-user-label').forEach(el => el.textContent = teacherSession.teacherName || 'គ្រូបង្រៀន');
+            document.querySelectorAll('.t-user-label').forEach(el => el.textContent = teacherSession.teacherName || 'Teacher');
             document.querySelectorAll('.t-grade-text').forEach(el => el.textContent = text);
             const b1 = document.getElementById('t-grade-badge');
             const b2 = document.getElementById('f3-grade-badge');
@@ -945,7 +1002,7 @@
 
         function setSemester(sem, shouldSave = true) {
             teacherSession.activeSemester = sem;
-            const label = sem === 1 ? 'ឆមាសទី១' : 'ឆមាសទី២';
+            const label = sem === 1 ? 'Semester 1' : 'Semester 2';
             document.getElementById('active-semester-badge').textContent = label;
             document.querySelectorAll('.sem-badge').forEach(el => el.textContent = label);
 
@@ -971,9 +1028,6 @@
             else if (m === 5) renderMenu5();
         }
 
-        // =====================================================================
-        // GRADE FILTERING & DROPDOWN BAR
-        // =====================================================================
         function matchesGradeFilter(className) {
             if (teacherSession.assignedSubClass && teacherSession.assignedSubClass !== 'ALL') {
                 return className === teacherSession.assignedSubClass;
@@ -1009,7 +1063,7 @@
             const allBtn = `
                 <button type="button" onclick="selectGradeAndSection('ALL', 'ALL', event)"
                     class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${isAllActive ? 'bg-amber-400 text-slate-900 shadow' : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'}">
-                    គ្រប់កម្រិតថ្នាក់
+                    All Grades
                 </button>
             `;
 
@@ -1017,8 +1071,8 @@
                 const isSelectedGrade = teacherSession.assignedGrade === g;
                 const isOpen = teacherSession.openGradeDropdown === g;
                 const activeLabel = (isSelectedGrade && teacherSession.assignedSubClass !== 'ALL')
-                    ? `${GRADE_KHMER_LABELS[g]} (${teacherSession.assignedSubClass})`
-                    : GRADE_KHMER_LABELS[g];
+                    ? `${GRADE_LABELS[g]} (${teacherSession.assignedSubClass})`
+                    : GRADE_LABELS[g];
 
                 const btnStyle = isSelectedGrade
                     ? 'bg-amber-400 text-slate-900 shadow'
@@ -1036,7 +1090,7 @@
                             <div class="fixed mt-1 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1 z-50 overflow-hidden">
                                 <button type="button" onclick="selectGradeAndSection('${g}', 'ALL', event)"
                                     class="w-full text-left px-3 py-1.5 text-xs font-bold flex items-center justify-between hover:bg-navy-light transition ${isSelectedGrade && teacherSession.assignedSubClass === 'ALL' ? 'bg-navy-light text-navy' : 'text-slate-700'}">
-                                    <span>គ្រប់ថ្នាក់ទី${g} (${g}A-${g}D)</span>
+                                    <span>All Grade ${g} (${g}A-${g}D)</span>
                                     ${isSelectedGrade && teacherSession.assignedSubClass === 'ALL' ? '<i class="fas fa-check text-navy"></i>' : ''}
                                 </button>
                                 <div class="border-t border-slate-100"></div>
@@ -1045,7 +1099,7 @@
                                     return `
                                         <button type="button" onclick="selectGradeAndSection('${g}', '${cls}', event)"
                                             class="w-full text-left px-3 py-1.5 text-xs font-bold flex items-center justify-between hover:bg-navy-light transition ${isSecActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700'}">
-                                            <span>ថ្នាក់ ${cls}</span>
+                                            <span>Grade ${cls}</span>
                                             ${isSecActive ? '<i class="fas fa-check text-emerald-600"></i>' : ''}
                                         </button>
                                     `;
@@ -1058,7 +1112,7 @@
 
             bar.innerHTML = `
                 <span class="text-[11px] font-bold text-amber-300 mr-1 flex items-center gap-1 whitespace-nowrap shrink-0">
-                    <i class="fas fa-layer-group"></i> កម្រិតថ្នាក់៖
+                    <i class="fas fa-layer-group"></i> Grade Level:
                 </span>
                 ${allBtn}
                 ${gradeButtons}
@@ -1069,7 +1123,7 @@
             const gradeClasses = sharedData.classes.filter(c => matchesGradeFilter(c));
             const classesToUse = gradeClasses.length ? gradeClasses : sharedData.classes;
 
-            const filterOpts = `<option value="ALL">គ្រប់ថ្នាក់ក្នុងកម្រិតនេះ</option>` + classesToUse.map(c => `<option value="${c}">${c}</option>`).join('');
+            const filterOpts = `<option value="ALL">All Classes</option>` + classesToUse.map(c => `<option value="${c}">${c}</option>`).join('');
             ['m3-class', 'm5-filter-class'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = filterOpts;
@@ -1081,13 +1135,11 @@
             }
         }
 
-        // =====================================================================
-        // ATTENDANCE HELPERS & DASHBOARD STATS
-        // =====================================================================
-        function tallyAttendance(items, dayMap, defaultStatus = 'វត្តមាន') {
-            const counts = { 'វត្តមាន': 0, 'មកយឺត': 0, 'សុំចេញមុន': 0, 'មានច្បាប់': 0, 'អត់ច្បាប់': 0 };
+        function tallyAttendance(items, dayMap, defaultStatus = 'Present') {
+            const counts = { 'Present': 0, 'Late': 0, 'Early Leave': 0, 'Excused': 0, 'Absent': 0 };
             items.forEach(item => {
-                const st = (dayMap && dayMap[item.id]) || defaultStatus;
+                const rawSt = dayMap && dayMap[item.id];
+                const st = rawSt ? normalizeAttendanceStatus(rawSt) : defaultStatus;
                 if (counts[st] !== undefined) counts[st]++;
                 else counts[defaultStatus]++;
             });
@@ -1113,11 +1165,11 @@
             const teaDayMap = sharedData.teacherAttendance[dashDate] || {};
 
             const filteredStudents = sharedData.students.filter(s => matchesGradeFilter(s.className));
-            const stuCounts = tallyAttendance(filteredStudents, stuDayMap, 'វត្តមាន');
-            const teaCounts = tallyAttendance(sharedData.teachers, teaDayMap, 'វត្តមាន');
+            const stuCounts = tallyAttendance(filteredStudents, stuDayMap, 'Present');
+            const teaCounts = tallyAttendance(sharedData.teachers, teaDayMap, 'Present');
 
-            document.getElementById('f2-card-att-stu').textContent = `វត្តមាន ${stuCounts['វត្តមាន']}/${filteredStudents.length} នាក់`;
-            document.getElementById('f2-card-att-tea').textContent = `វត្តមាន ${teaCounts['វត្តមាន']}/${sharedData.teachers.length} នាក់`;
+            document.getElementById('f2-card-att-stu').textContent = `Present ${stuCounts['Present']}/${filteredStudents.length}`;
+            document.getElementById('f2-card-att-tea').textContent = `Present ${teaCounts['Present']}/${sharedData.teachers.length}`;
 
             document.getElementById('dash-stu-5cards').innerHTML = render5StatusCardsHtml(stuCounts, filteredStudents.length);
             document.getElementById('dash-tea-5cards').innerHTML = render5StatusCardsHtml(teaCounts, sharedData.teachers.length);
@@ -1129,15 +1181,15 @@
             } else {
                 stuTbody.innerHTML = classesWithStu.map(cls => {
                     const clsStudents = filteredStudents.filter(s => s.className === cls);
-                    const c = tallyAttendance(clsStudents, stuDayMap, 'វត្តមាន');
+                    const c = tallyAttendance(clsStudents, stuDayMap, 'Present');
                     return `
                         <tr class="hover:bg-slate-50">
                             <td class="py-2 px-2.5 font-extrabold text-navy">${cls}</td>
-                            <td class="py-2 px-2 text-center font-bold text-emerald-700">${c['វត្តមាន']}</td>
-                            <td class="py-2 px-2 text-center font-bold text-amber-700">${c['មកយឺត']}</td>
-                            <td class="py-2 px-2 text-center font-bold text-sky-700">${c['សុំចេញមុន']}</td>
-                            <td class="py-2 px-2 text-center font-bold text-indigo-700">${c['មានច្បាប់']}</td>
-                            <td class="py-2 px-2 text-center font-bold text-rose-700">${c['អត់ច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-emerald-700">${c['Present']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-amber-700">${c['Late']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-sky-700">${c['Early Leave']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-indigo-700">${c['Excused']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-rose-700">${c['Absent']}</td>
                             <td class="py-2 px-2 text-center font-extrabold">${clsStudents.length}</td>
                         </tr>
                     `;
@@ -1149,7 +1201,7 @@
                 teaTbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">មិនទាន់មានទិន្នន័យគ្រូទេ</td></tr>`;
             } else {
                 teaTbody.innerHTML = sharedData.teachers.map((t, idx) => {
-                    const st = teaDayMap[t.id] || 'វត្តមាន';
+                    const st = normalizeAttendanceStatus(teaDayMap[t.id] || 'Present');
                     const opt = ATTENDANCE_OPTIONS.find(o => o.value === st) || ATTENDANCE_OPTIONS[0];
                     return `
                         <tr class="hover:bg-slate-50">
@@ -1164,7 +1216,7 @@
         }
 
         function renderAttendanceButtonsHtml(currentStatus, onClickPrefix, id) {
-            const st = currentStatus || 'វត្តមាន';
+            const st = normalizeAttendanceStatus(currentStatus || 'Present');
             return ATTENDANCE_OPTIONS.map(opt => {
                 const isActive = st === opt.value;
                 const cls = isActive ? `${opt.activeClass} font-bold ring-2 ring-offset-1 shadow-sm` : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
@@ -1172,13 +1224,10 @@
             }).join('');
         }
 
-        // =====================================================================
-        // FEATURE 1 (MENU 3): វត្តមានសិស្ស
-        // =====================================================================
         function setStudentAtt(studentId, status) {
             const date = document.getElementById('m3-date').value;
             if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
-            sharedData.studentAttendance[date][studentId] = status;
+            sharedData.studentAttendance[date][studentId] = normalizeAttendanceStatus(status);
             saveToMainWebsite(false);
             renderMenu3();
         }
@@ -1186,13 +1235,14 @@
         function markAllStudentAttendance(status) {
             const date = document.getElementById('m3-date').value;
             const cls = document.getElementById('m3-class').value;
+            const norm = normalizeAttendanceStatus(status);
             if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
             sharedData.students
                 .filter(s => (cls === 'ALL' || s.className === cls) && matchesGradeFilter(s.className))
-                .forEach(s => { sharedData.studentAttendance[date][s.id] = status; });
+                .forEach(s => { sharedData.studentAttendance[date][s.id] = norm; });
             saveToMainWebsite(false);
             renderMenu3();
-            showToastMessage(`បានកំណត់ "${status}" ទាំងអស់រួចរាល់!`, 'success');
+            showToastMessage(`Mark All "${norm}" Complete!`, 'success');
         }
 
         function renderMenu3() {
@@ -1201,7 +1251,7 @@
             const dayMap = sharedData.studentAttendance[date] || {};
             const list = sharedData.students.filter(s => (cls === 'ALL' || s.className === cls) && matchesGradeFilter(s.className));
 
-            const counts = tallyAttendance(list, dayMap, 'វត្តមាន');
+            const counts = tallyAttendance(list, dayMap, 'Present');
             document.getElementById('m3-summary-cards').innerHTML = render5StatusCardsHtml(counts, list.length);
 
             const sumTbody = document.getElementById('m3-summary-tbody');
@@ -1211,26 +1261,26 @@
             } else {
                 sumTbody.innerHTML = groups.map(gName => {
                     const gStudents = list.filter(s => s.className === gName);
-                    const c = tallyAttendance(gStudents, dayMap, 'វត្តមាន');
+                    const c = tallyAttendance(gStudents, dayMap, 'Present');
                     return `
                         <tr class="hover:bg-slate-50">
                             <td class="py-2 px-3 font-extrabold text-navy">${gName}</td>
-                            <td class="py-2 px-2 text-center font-bold text-emerald-700">${c['វត្តមាន']}</td>
-                            <td class="py-2 px-2 text-center font-bold text-amber-700">${c['មកយឺត']}</td>
-                            <td class="py-2 px-2 text-center font-bold text-sky-700">${c['សុំចេញមុន']}</td>
-                            <td class="py-2 px-2 text-center font-bold text-indigo-700">${c['មានច្បាប់']}</td>
-                            <td class="py-2 px-2 text-center font-bold text-rose-700">${c['អត់ច្បាប់']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-emerald-700">${c['Present']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-amber-700">${c['Late']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-sky-700">${c['Early Leave']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-indigo-700">${c['Excused']}</td>
+                            <td class="py-2 px-2 text-center font-bold text-rose-700">${c['Absent']}</td>
                             <td class="py-2 px-2 text-center font-extrabold">${gStudents.length}</td>
                         </tr>
                     `;
                 }).join('') + `
                     <tr class="bg-slate-100 font-extrabold">
-                        <td class="py-2 px-3">សរុបរួម</td>
-                        <td class="py-2 px-2 text-center text-emerald-800">${counts['វត្តមាន']}</td>
-                        <td class="py-2 px-2 text-center text-amber-800">${counts['មកយឺត']}</td>
-                        <td class="py-2 px-2 text-center text-sky-800">${counts['សុំចេញមុន']}</td>
-                        <td class="py-2 px-2 text-center text-indigo-800">${counts['មានច្បាប់']}</td>
-                        <td class="py-2 px-2 text-center text-rose-800">${counts['អត់ច្បាប់']}</td>
+                        <td class="py-2 px-3">Total</td>
+                        <td class="py-2 px-2 text-center text-emerald-800">${counts['Present']}</td>
+                        <td class="py-2 px-2 text-center text-amber-800">${counts['Late']}</td>
+                        <td class="py-2 px-2 text-center text-sky-800">${counts['Early Leave']}</td>
+                        <td class="py-2 px-2 text-center text-indigo-800">${counts['Excused']}</td>
+                        <td class="py-2 px-2 text-center text-rose-800">${counts['Absent']}</td>
                         <td class="py-2 px-2 text-center text-navy">${list.length}</td>
                     </tr>
                 `;
@@ -1245,20 +1295,17 @@
                 <tr class="hover:bg-slate-50">
                     <td class="py-2.5 px-2.5">${idx + 1}</td>
                     <td class="py-2.5 px-2.5 font-bold">${s.name}</td>
-                    <td class="py-2.5 px-2.5">${s.gender}</td>
+                    <td class="py-2.5 px-2.5">${normalizeGender(s.gender)}</td>
                     <td class="py-2.5 px-2.5"><span class="px-2 py-0.5 rounded-full bg-navy-light text-navy font-bold text-[11px]">${s.className}</span></td>
-                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[s.id] || 'វត្តមាន', 'setStudentAtt', s.id)}</div></td>
+                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[s.id] || 'Present', 'setStudentAtt', s.id)}</div></td>
                 </tr>
             `).join('');
         }
 
-        // =====================================================================
-        // FEATURE 2 (MENU 4): វត្តមានគ្រូ
-        // =====================================================================
         function setTeacherAtt(teacherId, status) {
             const date = document.getElementById('m4-date').value;
             if (!sharedData.teacherAttendance[date]) sharedData.teacherAttendance[date] = {};
-            sharedData.teacherAttendance[date][teacherId] = status;
+            sharedData.teacherAttendance[date][teacherId] = normalizeAttendanceStatus(status);
             saveToMainWebsite(false);
             renderMenu4();
         }
@@ -1266,16 +1313,16 @@
         function renderMenu4() {
             const date = document.getElementById('m4-date').value;
             const dayMap = sharedData.teacherAttendance[date] || {};
-            const counts = tallyAttendance(sharedData.teachers, dayMap, 'វត្តមាន');
+            const counts = tallyAttendance(sharedData.teachers, dayMap, 'Present');
 
             document.getElementById('m4-summary-cards').innerHTML = render5StatusCardsHtml(counts, sharedData.teachers.length);
             document.getElementById('m4-summary-tbody').innerHTML = `
                 <tr class="font-bold">
-                    <td class="py-2.5 px-3 text-center text-emerald-700">${counts['វត្តមាន']}</td>
-                    <td class="py-2.5 px-3 text-center text-amber-700">${counts['មកយឺត']}</td>
-                    <td class="py-2.5 px-3 text-center text-sky-700">${counts['សុំចេញមុន']}</td>
-                    <td class="py-2.5 px-3 text-center text-indigo-700">${counts['មានច្បាប់']}</td>
-                    <td class="py-2.5 px-3 text-center text-rose-700">${counts['អត់ច្បាប់']}</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700">${counts['Present']}</td>
+                    <td class="py-2.5 px-3 text-center text-amber-700">${counts['Late']}</td>
+                    <td class="py-2.5 px-3 text-center text-sky-700">${counts['Early Leave']}</td>
+                    <td class="py-2.5 px-3 text-center text-indigo-700">${counts['Excused']}</td>
+                    <td class="py-2.5 px-3 text-center text-rose-700">${counts['Absent']}</td>
                     <td class="py-2.5 px-3 text-center font-extrabold text-navy">${sharedData.teachers.length}</td>
                 </tr>
             `;
@@ -1289,15 +1336,12 @@
                 <tr class="hover:bg-slate-50">
                     <td class="py-2.5 px-2.5">${idx + 1}</td>
                     <td class="py-2.5 px-2.5 font-bold">${t.name}</td>
-                    <td class="py-2.5 px-2.5">${t.subject}</td>
-                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[t.id] || 'វត្តមាន', 'setTeacherAtt', t.id)}</div></td>
+                    <td class="py-2.5 px-2.5">${normalizeSubjectName(t.subject)}</td>
+                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[t.id] || 'Present', 'setTeacherAtt', t.id)}</div></td>
                 </tr>
             `).join('');
         }
 
-        // =====================================================================
-        // FEATURE 3 (MENU 5): ពិន្ទុតាមខែទាំង១២និងឆមាស
-        // =====================================================================
         function calculateGradeByMax(score, maxScore) {
             if (score === '' || score === null || score === undefined || isNaN(Number(score))) {
                 return { grade: '-', badgeClass: 'bg-slate-100 text-slate-400' };
@@ -1313,7 +1357,8 @@
         }
 
         function getSubjectMaxScore(subjectName) {
-            const found = sharedData.subjects.find(sub => sub.name === subjectName);
+            const norm = normalizeSubjectName(subjectName);
+            const found = sharedData.subjects.find(sub => normalizeSubjectName(sub.name) === norm);
             return found ? Number(found.maxScore) || 100 : 100;
         }
 
@@ -1393,21 +1438,21 @@
 
             document.getElementById('m5-max-scores-bar').innerHTML = sharedData.subjects.map(sub => `
                 <div class="flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-slate-200">
-                    <span class="font-bold text-slate-700">${sub.name}:</span>
-                    <span class="text-[11px] font-bold text-primary-600">ពិន្ទុសរុប ${sub.maxScore}</span>
+                    <span class="font-bold text-slate-700">${normalizeSubjectName(sub.name)}:</span>
+                    <span class="text-[11px] font-bold text-primary-600">Max ${sub.maxScore}</span>
                 </div>
             `).join('');
 
             const classStudents = sharedData.students.filter(s => s.className === selectedClass);
-            const subjectSet = new Set(sharedData.subjects.map(s => s.name));
-            classStudents.forEach(s => (s.subjects || []).forEach(sub => subjectSet.add(sub)));
+            const subjectSet = new Set(sharedData.subjects.map(s => normalizeSubjectName(s.name)));
+            classStudents.forEach(s => (s.subjects || []).forEach(sub => subjectSet.add(normalizeSubjectName(sub))));
             const subjectsList = Array.from(subjectSet);
 
             document.getElementById('m5-sub-thead').innerHTML = `
-                <th class="py-2 px-3">ល.រ</th>
-                <th class="py-2 px-3">ឈ្មោះសិស្ស</th>
-                <th class="py-2 px-3">ថ្នាក់</th>
-                ${subjectsList.map(sub => `<th class="py-2 px-2 text-center"><div>${sub}</div><div class="text-[10px] font-normal text-amber-300">(ពិន្ទុសរុប: ${getSubjectMaxScore(sub)})</div></th>`).join('')}
+                <th class="py-2 px-3">No</th>
+                <th class="py-2 px-3">Student Name</th>
+                <th class="py-2 px-3">Grade</th>
+                ${subjectsList.map(sub => `<th class="py-2 px-2 text-center"><div>${sub}</div><div class="text-[10px] font-normal text-amber-300">(Max: ${getSubjectMaxScore(sub)})</div></th>`).join('')}
             `;
 
             const tbody = document.getElementById('m5-sub-tbody');
@@ -1425,8 +1470,8 @@
                     return `
                         <td class="py-2 px-2 text-center">
                             <div class="flex flex-col items-center gap-1">
-                                <input type="number" min="0" max="${maxVal * 2}" step="0.5" value="${scoreVal}" placeholder="ពិន្ទុ" onchange="updateStudentSubjectScore('${stu.id}','${periodKey}','${sub}',this.value)" class="w-16 px-2 py-1 text-center font-bold border border-slate-300 rounded-full outline-none focus:ring-1 focus:ring-primary-500">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${gObj.badgeClass}">និទ្ទេស៖ ${gObj.grade}</span>
+                                <input type="number" min="0" max="${maxVal * 2}" step="0.5" value="${scoreVal}" placeholder="Score" onchange="updateStudentSubjectScore('${stu.id}','${periodKey}','${sub}',this.value)" class="w-16 px-2 py-1 text-center font-bold border border-slate-300 rounded-full outline-none focus:ring-1 focus:ring-primary-500">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${gObj.badgeClass}">Grade: ${gObj.grade}</span>
                             </div>
                         </td>
                     `;
@@ -1450,20 +1495,23 @@
                 const sc = s.scores || {};
                 const s1 = calcAvg(MONTHS_SEM1.map(m => sc[m.key]));
                 const s2 = calcAvg(MONTHS_SEM2.map(m => sc[m.key]));
+                const allVals = [s1, s2].filter(v => v !== null);
+                const overall = allVals.length ? allVals.reduce((a, b) => a + b, 0) / allVals.length : null;
                 return {
-                    'ល.រ': i + 1,
-                    'ឈ្មោះសិស្ស': s.name,
-                    'ថ្នាក់': s.className,
-                    'តុលា': sc.M10 ?? '', 'វិច្ឆិកា': sc.M11 ?? '', 'ធ្នូ': sc.M12 ?? '',
-                    'មករា': sc.M01 ?? '', 'កុម្ភៈ': sc.M02 ?? '', 'មីនា': sc.M03 ?? '',
-                    'មធ្យមឆមាស១': s1 !== null ? Number(s1.toFixed(1)) : '',
-                    'មេសា': sc.M04 ?? '', 'ឧសភា': sc.M05 ?? '', 'មិថុនា': sc.M06 ?? '',
-                    'កក្កដា': sc.M07 ?? '', 'សីហា': sc.M08 ?? '', 'កញ្ញា': sc.M09 ?? '',
-                    'មធ្យមឆមាស២': s2 !== null ? Number(s2.toFixed(1)) : ''
+                    'no': i + 1,
+                    'student_name': s.name,
+                    'grade': s.className,
+                    'oct': sc.M10 ?? '', 'nov': sc.M11 ?? '', 'dec': sc.M12 ?? '',
+                    'jan': sc.M01 ?? '', 'feb': sc.M02 ?? '', 'mar': sc.M03 ?? '',
+                    'sem1_avg': s1 !== null ? Number(s1.toFixed(1)) : '',
+                    'apr': sc.M04 ?? '', 'may': sc.M05 ?? '', 'jun': sc.M06 ?? '',
+                    'jul': sc.M07 ?? '', 'aug': sc.M08 ?? '', 'sep': sc.M09 ?? '',
+                    'sem2_avg': s2 !== null ? Number(s2.toFixed(1)) : '',
+                    'annual_avg': overall !== null ? Number(overall.toFixed(1)) : ''
                 };
             });
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'ពិន្ទុសិស្ស');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Student_Scores');
             XLSX.writeFile(wb, `OMIGA_Scores_Grade_${teacherSession.assignedGrade}.xlsx`);
             showToastMessage('បានទាញយកតារាងពិន្ទុ Excel រួចរាល់!', 'success');
         }
