@@ -1190,10 +1190,11 @@
 
     <script>
         // =====================================================================
-        // SUPABASE CONFIGURATION (NO LOCALSTORAGE - DIRECT SUPABASE DATABASE)
+        // SUPABASE CONFIGURATION (DIRECT SUPABASE DATABASE SYNC)
         // =====================================================================
-        const SUPABASE_URL = "https://nevbkkuavtvaycuhzzm.supabase.co";
+        const SUPABASE_URL = "https://nevbkkuavtvaycquhzzm.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_OsIpZVr1ahpu2WoXYazSUA_51cBjNWB";
+        const STUDENTS_TABLE = "students";
 
         const hasValidSupabaseUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL);
         const supabaseClient = (window.supabase && hasValidSupabaseUrl)
@@ -1264,7 +1265,6 @@
         const EXPIRY_DAYS_AFTER_ENROLL = 30;
         const MAX_FINE_DAYS = EXPIRY_DAYS_AFTER_ENROLL - DUE_DAYS_AFTER_ENROLL;
 
-        // In-memory runtime state (Synced directly with Supabase; zero localStorage usage)
         let appState = {
             loggedInUser: null,
             activeForm: 1,
@@ -1281,7 +1281,6 @@
             teacherAttendance: {}
         };
 
-        // Clean up any old localStorage keys to free browser storage quota
         function clearLegacyLocalStorage() {
             try {
                 const legacyKeys = [
@@ -1292,9 +1291,7 @@
                     'OMIGA_SCHOOL_3FORMS_V5_SUPABASE'
                 ];
                 legacyKeys.forEach(k => localStorage.removeItem(k));
-            } catch (e) {
-                // Ignore storage access errors
-            }
+            } catch (e) {}
         }
 
         document.addEventListener('click', (e) => {
@@ -1314,7 +1311,8 @@
 
         function addDaysToDateStr(dateStr, daysToAdd) {
             if (!dateStr) return '';
-            const parts = dateStr.split('-').map(Number);
+            const cleanStr = String(dateStr).slice(0, 10);
+            const parts = cleanStr.split('-').map(Number);
             if (parts.length !== 3 || parts.some(isNaN)) return '';
             const dt = new Date(parts[0], parts[1] - 1, parts[2] + Number(daysToAdd));
             const y = dt.getFullYear();
@@ -1325,13 +1323,19 @@
 
         function parseLocalDate(dateStr) {
             if (!dateStr) return null;
-            const parts = dateStr.split('-').map(Number);
+            const cleanStr = String(dateStr).slice(0, 10);
+            const parts = cleanStr.split('-').map(Number);
             if (parts.length !== 3 || parts.some(isNaN)) return null;
             return new Date(parts[0], parts[1] - 1, parts[2]);
         }
 
+        function isPaidStatus(status) {
+            const st = String(status || '').trim();
+            return st === 'បង់រួច' || st === 'សិស្សបង់ប្រាក់រួច';
+        }
+
         function computeEnrollmentBilling(enrollDateStr, paymentStatus = 'សិស្សមិនទាន់បង់ប្រាក់', referenceDateStr = null) {
-            const enrollDate = enrollDateStr || getTodayStr();
+            const enrollDate = enrollDateStr ? String(enrollDateStr).slice(0, 10) : getTodayStr();
             const dueDate = addDaysToDateStr(enrollDate, DUE_DAYS_AFTER_ENROLL);
             const expiryDate = addDaysToDateStr(enrollDate, EXPIRY_DAYS_AFTER_ENROLL);
 
@@ -1346,7 +1350,7 @@
                 }
             }
 
-            const fineKhr = lateDays * FINE_RATE_KHR_PER_DAY;
+            const fineKhr = isPaidStatus(paymentStatus) ? 0 : lateDays * FINE_RATE_KHR_PER_DAY;
             return {
                 enrollDate,
                 dueDate,
@@ -1359,7 +1363,7 @@
         function computePaidAndRemaining(netFee, paidAmountRaw, paymentStatus = '') {
             const net = Math.max(0, Number(netFee) || 0);
             let paid = Math.max(0, Number(paidAmountRaw) || 0);
-            if ((paidAmountRaw === '' || paidAmountRaw === undefined || paidAmountRaw === null) && paymentStatus === 'សិស្សបង់ប្រាក់រួច') {
+            if ((paidAmountRaw === '' || paidAmountRaw === undefined || paidAmountRaw === null) && isPaidStatus(paymentStatus)) {
                 paid = net;
             }
             const remaining = Math.max(0, Number((net - paid).toFixed(2)));
@@ -1382,7 +1386,7 @@
 
             let displayFine = info.fineKhr;
             let displayLateDays = info.lateDays;
-            if (existingStu && existingStu.enrollDate === enrollDate && paymentStatus === 'សិស្សបង់ប្រាក់រួច' && typeof existingStu.fineKhr === 'number') {
+            if (existingStu && existingStu.enrollDate === enrollDate && isPaidStatus(paymentStatus) && typeof existingStu.fineKhr === 'number') {
                 displayFine = existingStu.fineKhr;
                 displayLateDays = existingStu.lateDays || 0;
             }
@@ -1396,7 +1400,7 @@
             const paidInput = document.getElementById('s-paid-amount');
             if (!paidInput) return;
             const { net } = updateStudentFeePreview();
-            if (status === 'សិស្សបង់ប្រាក់រួច') {
+            if (isPaidStatus(status)) {
                 paidInput.value = net;
             } else if (status === 'សិស្សមិនទាន់បង់ប្រាក់' && Number(paidInput.value) === net && net > 0) {
                 paidInput.value = 0;
@@ -1405,19 +1409,36 @@
         }
 
         // =====================================================================
-        // SUPABASE MAPPING & DIRECT DATABASE CRUD
+        // SUPABASE MAPPING & DIRECT DATABASE CRUD (MATCHING SUPABASE COLUMNS)
         // =====================================================================
-        function mapStudentToSupabaseRow(stu, includeExtraCols = true) {
+        function parseJsonField(val, fallback) {
+            if (Array.isArray(val) || (val && typeof val === 'object')) return val;
+            if (typeof val === 'string') {
+                const trimmed = val.trim();
+                if (!trimmed) return fallback;
+                try {
+                    return JSON.parse(trimmed);
+                } catch (e) {
+                    if (Array.isArray(fallback)) {
+                        return trimmed.split(',').map(s => s.trim()).filter(Boolean);
+                    }
+                    return fallback;
+                }
+            }
+            return fallback;
+        }
+
+        function mapStudentToSupabaseRow(stu, includeExtraCols = false) {
             const billing = computeEnrollmentBilling(stu.enrollDate || getTodayStr(), stu.paymentStatus);
             const { paidAmount, remainingAmount } = computePaidAndRemaining(stu.netFee, stu.paidAmount, stu.paymentStatus);
 
             const row = {
                 student_name: stu.name,
                 gender: stu.gender || 'ប្រុស',
-                grade: stu.className || '7A',
-                previous_school: stu.fromSchool || '',
-                guardian_name: stu.guardianName || '',
-                phone_number: stu.phone || '',
+                grade: stu.className || null,
+                previous_school: stu.fromSchool || null,
+                guardian_name: stu.guardianName || null,
+                phone_number: stu.phone || null,
                 enrollment_date: billing.enrollDate || null,
                 due_date_10: billing.dueDate || null,
                 expiry_date_30: billing.expiryDate || null,
@@ -1426,7 +1447,7 @@
                 payment_status: stu.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់',
                 subjects: Array.isArray(stu.subjects) ? stu.subjects : [],
                 package_type: stu.packageType || '1sub',
-                package_label: stu.packageLabel || 'រៀន១មុខវិជ្ជា (បង់ 15$)',
+                package_label: stu.packageLabel || null,
                 gross_fee: Number(stu.grossFee) || 0,
                 discount: Number(stu.discount) || 0,
                 net_fee: Number(stu.netFee) || 0,
@@ -1439,7 +1460,7 @@
                 row.remaining_amount = remainingAmount;
             }
 
-            if (stu.supabaseId) {
+            if (stu.supabaseId !== null && stu.supabaseId !== undefined && stu.supabaseId !== '') {
                 row.id = stu.supabaseId;
             }
             return row;
@@ -1447,38 +1468,51 @@
 
         function mapSupabaseRowToStudent(row) {
             const netFee = Number(row.net_fee) || 0;
+            const paymentStatus = (row.payment_status && String(row.payment_status).trim()) || 'សិស្សមិនទាន់បង់ប្រាក់';
             const rawPaid = row.paid_amount !== undefined && row.paid_amount !== null
                 ? Number(row.paid_amount)
-                : (row.payment_status === 'សិស្សបង់ប្រាក់រួច' ? netFee : 0);
+                : (isPaidStatus(paymentStatus) ? netFee : 0);
             const remainingAmount = row.remaining_amount !== undefined && row.remaining_amount !== null
                 ? Number(row.remaining_amount)
                 : Math.max(0, Number((netFee - rawPaid).toFixed(2)));
 
+            const rawGrade = row.grade !== null && row.grade !== undefined ? String(row.grade).trim() : '';
+            const className = rawGrade || 'មិនទាន់កំណត់ថ្នាក់';
+
+            const enrollDate = row.enrollment_date
+                ? String(row.enrollment_date).slice(0, 10)
+                : (row.created_at ? String(row.created_at).slice(0, 10) : getTodayStr());
+
+            const subjects = parseJsonField(row.subjects, []);
+            const scores = parseJsonField(row.scores, {});
+            const subjectScores = parseJsonField(row.subject_scores, {});
+
             return {
-                id: row.id ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                id: row.id !== undefined && row.id !== null ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
                 supabaseId: row.id,
-                name: row.student_name || '',
-                gender: row.gender || 'ប្រុស',
-                className: row.grade || '7A',
-                fromSchool: row.previous_school || '',
-                guardianName: row.guardian_name || '',
-                phone: row.phone_number || '',
-                enrollDate: row.enrollment_date || getTodayStr(),
-                dueDate: row.due_date_10 || '',
-                expiryDate: row.expiry_date_30 || '',
+                name: (row.student_name && String(row.student_name).trim()) || '',
+                gender: (row.gender && String(row.gender).trim()) || 'ប្រុស',
+                className,
+                fromSchool: (row.previous_school && String(row.previous_school).trim()) || '',
+                guardianName: (row.guardian_name && String(row.guardian_name).trim()) || '',
+                phone: (row.phone_number && String(row.phone_number).trim()) || '',
+                enrollDate,
+                dueDate: row.due_date_10 ? String(row.due_date_10).slice(0, 10) : '',
+                expiryDate: row.expiry_date_30 ? String(row.expiry_date_30).slice(0, 10) : '',
                 lateDays: Number(row.late_days) || 0,
                 fineKhr: Number(row.fine_amount) || 0,
-                paymentStatus: row.payment_status || 'សិស្សមិនទាន់បង់ប្រាក់',
-                subjects: Array.isArray(row.subjects) ? row.subjects : [],
-                packageType: row.package_type || '1sub',
-                packageLabel: row.package_label || '',
+                paymentStatus,
+                subjects: Array.isArray(subjects) ? subjects : [],
+                packageType: (row.package_type && String(row.package_type).trim()) || '1sub',
+                packageLabel: (row.package_label && String(row.package_label).trim()) || '',
                 grossFee: Number(row.gross_fee) || 0,
                 discount: Number(row.discount) || 0,
                 netFee,
                 paidAmount: rawPaid,
                 remainingAmount,
-                scores: row.scores && typeof row.scores === 'object' ? row.scores : {},
-                subjectScores: row.subject_scores && typeof row.subject_scores === 'object' ? row.subject_scores : {}
+                scores: scores && typeof scores === 'object' ? scores : {},
+                subjectScores: subjectScores && typeof subjectScores === 'object' ? subjectScores : {},
+                createdAt: row.created_at || ''
             };
         }
 
@@ -1493,7 +1527,7 @@
                 if (badge) badge.textContent = 'កំពុងរក្សាទុក...';
                 const payload = mapStudentToSupabaseRow(stu, supportsExtraPaymentCols);
                 let res = await supabaseClient
-                    .from('students')
+                    .from(STUDENTS_TABLE)
                     .upsert([payload], { onConflict: 'id' })
                     .select();
 
@@ -1501,7 +1535,7 @@
                     supportsExtraPaymentCols = false;
                     const fallbackPayload = mapStudentToSupabaseRow(stu, false);
                     res = await supabaseClient
-                        .from('students')
+                        .from(STUDENTS_TABLE)
                         .upsert([fallbackPayload], { onConflict: 'id' })
                         .select();
                 }
@@ -1535,7 +1569,7 @@
             if (!supabaseClient || !stu || !stu.supabaseId) return;
             try {
                 const { error } = await supabaseClient
-                    .from('students')
+                    .from(STUDENTS_TABLE)
                     .delete()
                     .eq('id', stu.supabaseId);
                 if (error) {
@@ -1560,7 +1594,7 @@
             try {
                 if (badge) badge.textContent = 'កំពុងទាញ...';
                 const { data, error } = await supabaseClient
-                    .from('students')
+                    .from(STUDENTS_TABLE)
                     .select('*')
                     .order('id', { ascending: true });
 
@@ -1572,7 +1606,7 @@
 
                 const mapped = (data || []).map(mapSupabaseRowToStudent);
                 mapped.forEach(s => {
-                    if (s.className && !appState.classes.includes(s.className)) {
+                    if (s.className && s.className !== 'មិនទាន់កំណត់ថ្នាក់' && !appState.classes.includes(s.className)) {
                         appState.classes.push(s.className);
                     }
                 });
@@ -1587,7 +1621,7 @@
                 if (showToast) showToastMessage(`បានទាញទិន្នន័យសិស្ស ${mapped.length} នាក់ពី Supabase!`, 'success');
             } catch (err) {
                 if (badge) badge.textContent = 'Offline / Error';
-                if (showToast) showToastMessage('មិនអាចភ្ជាប់ទៅ Supabase បានទេ (ERR_NAME_NOT_RESOLVED ឬបណ្តាញ)!', 'error');
+                if (showToast) showToastMessage('មិនអាចភ្ជាប់ទៅ Supabase បានទេ (ពិនិត្យ Internet / RLS / URL)!', 'error');
             }
         }
 
@@ -2031,9 +2065,15 @@
         }
 
         function populateClassSelects() {
-            const allClasses = [...new Set([...STANDARD_CLASSES, ...appState.classes])];
+            const extraClasses = appState.students
+                .map(s => s.className)
+                .filter(c => c && c !== 'មិនទាន់កំណត់ថ្នាក់' && !STANDARD_CLASSES.includes(c));
+            const allClasses = [...new Set([...STANDARD_CLASSES, ...appState.classes, ...extraClasses])];
             const formOpts = allClasses.map(c => `<option value="${c}">${c}</option>`).join('') + `<option value="Customise">Customise</option>`;
-            const filterOpts = `<option value="ALL">គ្រប់ថ្នាក់ទាំងអស់</option>` + allClasses.map(c => `<option value="${c}">${c}</option>`).join('') + `<option value="Customise">Customise</option>`;
+            const filterOpts = `<option value="ALL">គ្រប់ថ្នាក់ទាំងអស់</option>`
+                + `<option value="មិនទាន់កំណត់ថ្នាក់">មិនទាន់កំណត់ថ្នាក់</option>`
+                + allClasses.map(c => `<option value="${c}">${c}</option>`).join('')
+                + `<option value="Customise">Customise</option>`;
 
             ['s-class', 'qs-class'].forEach(id => {
                 const el = document.getElementById(id);
@@ -2168,7 +2208,7 @@
                 const idx = appState.students.findIndex(s => s.id === editId);
                 if (idx !== -1) {
                     const prev = appState.students[idx];
-                    const keepOldFine = prev.enrollDate === enrollDate && paymentStatus === 'សិស្សបង់ប្រាក់រួច' && typeof prev.fineKhr === 'number';
+                    const keepOldFine = prev.enrollDate === enrollDate && isPaidStatus(paymentStatus) && typeof prev.fineKhr === 'number';
                     savedRecord = {
                         ...prev,
                         supabaseId: prev.supabaseId || supabaseId,
@@ -2233,7 +2273,7 @@
 
             const paySel = document.getElementById('s-payment-status');
             const pStatus = stu.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់';
-            if (pStatus === 'សិស្សបង់ប្រាក់រួច' || pStatus === 'សិស្សមិនទាន់បង់ប្រាក់') {
+            if (['បង់រួច', 'សិស្សបង់ប្រាក់រួច', 'សិស្សមិនទាន់បង់ប្រាក់'].includes(pStatus)) {
                 paySel.value = pStatus;
                 document.getElementById('s-payment-custom-wrap').classList.add('hidden');
             } else {
@@ -2334,7 +2374,7 @@
 
         function getPaymentBadge(status) {
             const st = status || 'សិស្សមិនទាន់បង់ប្រាក់';
-            if (st === 'សិស្សបង់ប្រាក់រួច') return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">${st}</span>`;
+            if (isPaidStatus(st)) return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">${st}</span>`;
             if (st === 'សិស្សមិនទាន់បង់ប្រាក់') return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">${st}</span>`;
             return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">${st}</span>`;
         }
@@ -2342,10 +2382,10 @@
         function getStudentLiveFine(s) {
             const enrollDate = s.enrollDate || getTodayStr();
             const billing = computeEnrollmentBilling(enrollDate, s.paymentStatus);
-            if (s.paymentStatus === 'សិស្សបង់ប្រាក់រួច' && typeof s.fineKhr === 'number') {
-                return { fineKhr: s.fineKhr, lateDays: s.lateDays || 0, dueDate: billing.dueDate, expiryDate: billing.expiryDate, enrollDate };
+            if (isPaidStatus(s.paymentStatus) && typeof s.fineKhr === 'number') {
+                return { fineKhr: s.fineKhr, lateDays: s.lateDays || 0, dueDate: s.dueDate || billing.dueDate, expiryDate: s.expiryDate || billing.expiryDate, enrollDate };
             }
-            return { fineKhr: billing.fineKhr, lateDays: billing.lateDays, dueDate: billing.dueDate, expiryDate: billing.expiryDate, enrollDate };
+            return { fineKhr: billing.fineKhr, lateDays: billing.lateDays, dueDate: s.dueDate || billing.dueDate, expiryDate: s.expiryDate || billing.expiryDate, enrollDate };
         }
 
         function renderMenu1() {
@@ -2355,9 +2395,9 @@
 
             const filtered = appState.students.filter(s => {
                 const matchSelectClass = filterClass === 'ALL' || s.className === filterClass;
-                const matchGradeBar = matchesClassFilter(s.className);
+                const matchGradeBar = (appState.selectedGrade === 'ALL' && s.className === 'មិនទាន់កំណត់ថ្នាក់') || matchesClassFilter(s.className);
                 const st = s.paymentStatus || 'សិស្សមិនទាន់បង់ប្រាក់';
-                const isStdPay = st === 'សិស្សបង់ប្រាក់រួច' || st === 'សិស្សមិនទាន់បង់ប្រាក់';
+                const isStdPay = ['បង់រួច', 'សិស្សបង់ប្រាក់រួច', 'សិស្សមិនទាន់បង់ប្រាក់'].includes(st);
                 const matchPay = filterPay === 'ALL' || (filterPay === 'CUSTOM' && !isStdPay) || st === filterPay;
                 const matchSearch = !search
                     || (s.name || '').toLowerCase().includes(search)
@@ -2393,7 +2433,7 @@
 
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-2.5 font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="py-2.5 px-2.5 font-semibold text-slate-500">${s.supabaseId || (idx + 1)}</td>
                         <td class="py-2.5 px-2.5 font-bold text-slate-800 whitespace-nowrap">${s.name}</td>
                         <td class="py-2.5 px-2.5 whitespace-nowrap">${s.gender}</td>
                         <td class="py-2.5 px-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-navy-light text-navy font-bold text-[11px]">${s.className}</span></td>
@@ -2405,7 +2445,7 @@
                         <td class="py-2.5 px-2.5 whitespace-nowrap text-[11px] font-bold text-amber-700">${fInfo.expiryDate}</td>
                         <td class="py-2.5 px-2.5 text-right whitespace-nowrap">${fineBadge}</td>
                         <td class="py-2.5 px-2.5 whitespace-nowrap">${getPaymentBadge(s.paymentStatus)}</td>
-                        <td class="py-2.5 px-2.5 max-w-[180px]">${(s.subjects || []).map(sub => `<span class="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100 mr-1 mb-0.5">${sub}</span>`).join('')}</td>
+                        <td class="py-2.5 px-2.5 max-w-[180px]">${(s.subjects || []).length ? (s.subjects || []).map(sub => `<span class="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100 mr-1 mb-0.5">${sub}</span>`).join('') : '<span class="text-slate-400">-</span>'}</td>
                         <td class="py-2.5 px-2.5 text-right font-extrabold text-navy whitespace-nowrap">$${Number(s.netFee || 0).toFixed(2)}</td>
                         <td class="py-2.5 px-2.5 text-right font-extrabold text-emerald-700 whitespace-nowrap">$${paidAmount.toFixed(2)}</td>
                         <td class="py-2.5 px-2.5 text-right font-extrabold ${remainingAmount > 0 ? 'text-orange-700' : 'text-slate-400'} whitespace-nowrap">$${remainingAmount.toFixed(2)}</td>
@@ -2513,7 +2553,7 @@
             const date = document.getElementById('m3-date').value;
             const cls = document.getElementById('m3-class').value;
             const dayMap = appState.studentAttendance[date] || {};
-            const list = appState.students.filter(s => (cls === 'ALL' || s.className === cls) && matchesClassFilter(s.className));
+            const list = appState.students.filter(s => (cls === 'ALL' || s.className === cls) && ((appState.selectedGrade === 'ALL' && s.className === 'មិនទាន់កំណត់ថ្នាក់') || matchesClassFilter(s.className)));
 
             const counts = tallyAttendance(list, dayMap, 'វត្តមាន');
             document.getElementById('m3-summary-cards').innerHTML = render5StatusCardsHtml(counts, list.length);
@@ -2636,7 +2676,7 @@
 
         function renderMenu5() {
             const filterClass = document.getElementById('m5-filter-class').value;
-            const students = appState.students.filter(s => (filterClass === 'ALL' || s.className === filterClass) && matchesClassFilter(s.className));
+            const students = appState.students.filter(s => (filterClass === 'ALL' || s.className === filterClass) && ((appState.selectedGrade === 'ALL' && s.className === 'មិនទាន់កំណត់ថ្នាក់') || matchesClassFilter(s.className)));
             const tbody = document.getElementById('m5-table-body');
 
             if (!students.length) {
@@ -2830,23 +2870,6 @@
             `).join('');
         }
 
-        function parseJsonField(val, fallback) {
-            if (Array.isArray(val) || (val && typeof val === 'object')) return val;
-            if (typeof val === 'string') {
-                const trimmed = val.trim();
-                if (!trimmed) return fallback;
-                try {
-                    return JSON.parse(trimmed);
-                } catch (e) {
-                    if (Array.isArray(fallback)) {
-                        return trimmed.split(',').map(s => s.trim()).filter(Boolean);
-                    }
-                    return fallback;
-                }
-            }
-            return fallback;
-        }
-
         function handleExcelUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -2859,25 +2882,25 @@
                     for (const r of rows) {
                         const name = r['student_name'] || r['ឈ្មោះសិស្ស'] || r['Name'] || r['name'];
                         if (name && String(name).trim() !== '') {
-                            const className = String(r['grade'] || r['ថ្នាក់'] || r['Class'] || '7A').trim() || '7A';
-                            if (!appState.classes.includes(className)) appState.classes.push(className);
+                            const rawGrade = String(r['grade'] || r['ថ្នាក់'] || r['Class'] || '').trim();
+                            const className = rawGrade || 'មិនទាន់កំណត់ថ្នាក់';
+                            if (rawGrade && !appState.classes.includes(rawGrade)) appState.classes.push(rawGrade);
 
-                            const grossFee = Number(r['gross_fee'] !== '' && r['gross_fee'] !== undefined ? r['gross_fee'] : (r['net_fee'] || r['ត្រូវបង់សរុប'] || r['Fee'] || 15)) || 0;
+                            const grossFee = Number(r['gross_fee'] !== '' && r['gross_fee'] !== undefined ? r['gross_fee'] : (r['net_fee'] || r['ត្រូវបង់សរុប'] || r['Fee'] || 0)) || 0;
                             const discount = Number(r['discount'] !== '' && r['discount'] !== undefined ? r['discount'] : 0) || 0;
                             const netFee = Number(r['net_fee'] !== '' && r['net_fee'] !== undefined ? r['net_fee'] : (r['ត្រូវបង់សរុប'] || r['Fee'] || Math.max(0, grossFee - discount))) || 0;
 
                             const rawEnroll = String(r['enrollment_date'] || r['កាលបរិច្ឆេទចូលរៀន'] || r['EnrollDate'] || '').trim();
-                            const enrollDate = rawEnroll || getTodayStr();
+                            const enrollDate = rawEnroll ? rawEnroll.slice(0, 10) : getTodayStr();
                             const paymentStatus = String(r['payment_status'] || r['ស្ថានភាពបង់ប្រាក់'] || 'សិស្សមិនទាន់បង់ប្រាក់').trim();
                             const billing = computeEnrollmentBilling(enrollDate, paymentStatus);
 
                             const rawPaid = (r['paid_amount'] !== '' && r['paid_amount'] !== undefined)
                                 ? r['paid_amount']
-                                : (r['បង់មុន'] !== '' && r['បង់មុន'] !== undefined ? r['បង់មុន'] : (r['Paid'] ?? 0));
+                                : (r['បង់មុន'] !== '' && r['បង់មុន'] !== undefined ? r['បង់មុន'] : (r['Paid'] ?? ''));
                             const { paidAmount, remainingAmount } = computePaidAndRemaining(netFee, rawPaid, paymentStatus);
 
-                            const parsedSubjects = parseJsonField(r['subjects'] || r['មុខវិជ្ជា'], []);
-                            const subjects = parsedSubjects.length ? parsedSubjects : [appState.subjects[0]?.name || 'គណិតវិទ្យា'];
+                            const subjects = parseJsonField(r['subjects'] || r['មុខវិជ្ជា'], []);
                             const scores = parseJsonField(r['scores'], {});
                             const subjectScores = parseJsonField(r['subject_scores'], {});
 
@@ -2894,21 +2917,21 @@
                                 guardianName: String(r['guardian_name'] || r['ឈ្មោះអាណាព្យាបាល'] || r['Guardian'] || '').trim(),
                                 phone: String(r['phone_number'] || r['លេខទូរសព្ទ'] || r['Phone'] || '').trim(),
                                 enrollDate: billing.enrollDate,
-                                dueDate: String(r['due_date_10'] || '').trim() || billing.dueDate,
-                                expiryDate: String(r['expiry_date_30'] || '').trim() || billing.expiryDate,
+                                dueDate: String(r['due_date_10'] || '').trim().slice(0, 10) || billing.dueDate,
+                                expiryDate: String(r['expiry_date_30'] || '').trim().slice(0, 10) || billing.expiryDate,
                                 lateDays: Number(r['late_days'] !== '' && r['late_days'] !== undefined ? r['late_days'] : billing.lateDays) || 0,
                                 fineKhr: Number(r['fine_amount'] !== '' && r['fine_amount'] !== undefined ? r['fine_amount'] : billing.fineKhr) || 0,
                                 paymentStatus,
-                                subjects,
+                                subjects: Array.isArray(subjects) ? subjects : [],
                                 packageType: String(r['package_type'] || '1sub').trim(),
-                                packageLabel: String(r['package_label'] || 'Import CSV/Excel').trim(),
+                                packageLabel: String(r['package_label'] || '').trim(),
                                 grossFee,
                                 discount,
                                 netFee,
                                 paidAmount,
                                 remainingAmount,
-                                scores,
-                                subjectScores
+                                scores: scores && typeof scores === 'object' ? scores : {},
+                                subjectScores: subjectScores && typeof subjectScores === 'object' ? subjectScores : {}
                             };
                             appState.students.push(newStu);
                             await upsertStudentToSupabase(newStu);
@@ -2936,7 +2959,7 @@
                     id: s.supabaseId || (i + 1),
                     student_name: s.name,
                     gender: s.gender || 'ប្រុស',
-                    grade: s.className || '7A',
+                    grade: s.className === 'មិនទាន់កំណត់ថ្នាក់' ? '' : (s.className || ''),
                     previous_school: s.fromSchool || '',
                     guardian_name: s.guardianName || '',
                     phone_number: s.phone || '',
@@ -2954,7 +2977,7 @@
                     net_fee: Number(s.netFee) || 0,
                     scores: JSON.stringify(s.scores && typeof s.scores === 'object' ? s.scores : {}),
                     subject_scores: JSON.stringify(s.subjectScores && typeof s.subjectScores === 'object' ? s.subjectScores : {}),
-                    created_at: new Date().toISOString()
+                    created_at: s.createdAt || new Date().toISOString()
                 };
             });
         }

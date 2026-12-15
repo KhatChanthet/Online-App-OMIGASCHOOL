@@ -704,23 +704,28 @@
         }
 
         function mapSupabaseRowToReportStudent(row) {
+            const rawSubs = Array.isArray(row.subjects)
+                ? row.subjects
+                : (typeof row.subjects === 'string' && row.subjects.trim()
+                    ? (() => { try { const p = JSON.parse(row.subjects); return Array.isArray(p) ? p : row.subjects.split(',').map(s => s.trim()); } catch(e) { return row.subjects.split(',').map(s => s.trim()); } })()
+                    : []);
             return {
-                id: row.id ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                id: row.id !== undefined && row.id !== null ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
                 supabaseId: row.id,
-                studentCode: row.student_code || '',
+                studentCode: row.student_code || formatStudentCode((Number(row.id) || 1) - 1),
                 name: row.student_name || row.name || '',
                 gender: normalizeGender(row.gender),
                 className: row.grade || row.class_name || '7A',
-                subjects: Array.isArray(row.subjects) ? row.subjects : (typeof row.subjects === 'string' && row.subjects ? row.subjects.split(',').map(s => s.trim()) : []),
-                enrollDate: row.enroll_date || getTodayStr(),
-                dueDate: row.due_date || '',
-                expiryDate: row.expiry_date || '',
+                subjects: rawSubs,
+                enrollDate: String(row.enrollment_date || row.enroll_date || row.created_at || getTodayStr()).slice(0, 10),
+                dueDate: String(row.due_date_10 || row.due_date || '').slice(0, 10),
+                expiryDate: String(row.expiry_date_30 || row.expiry_date || '').slice(0, 10),
                 netFee: Number(row.net_fee) || 0,
-                fineKhr: Number(row.fine_khr) || 0,
+                fineKhr: Number(row.fine_amount ?? row.fine_khr) || 0,
                 lateDays: Number(row.late_days) || 0,
                 paymentStatus: normalizePaymentStatus(row.payment_status),
-                scores: row.scores && typeof row.scores === 'object' ? row.scores : {},
-                subjectScores: row.subject_scores && typeof row.subject_scores === 'object' ? row.subject_scores : {}
+                scores: typeof row.scores === 'string' ? (() => { try { return JSON.parse(row.scores); } catch(e) { return {}; } })() : (row.scores || {}),
+                subjectScores: typeof row.subject_scores === 'string' ? (() => { try { return JSON.parse(row.subject_scores); } catch(e) { return {}; } })() : (row.subject_scores || {})
             };
         }
 
@@ -789,12 +794,42 @@
                     // 2. ទាញទិន្នន័យគ្រូបង្រៀនពី Supabase (ប្រសិនបើមានតារាង teachers)
                     const { data: teaData, error: teaError } = await supabaseClient
                         .from('teachers')
-                        .select('*')
-                        .order('id', { ascending: true });
+                        .select('*');
 
                     if (!teaError && Array.isArray(teaData) && teaData.length > 0) {
                         managerData.teachers = teaData.map(mapSupabaseRowToReportTeacher);
                         loaded = true;
+                    }
+
+                    // 3. ទាញវត្តមានសិស្ស និងគ្រូពី Supabase (បើមានតារាង)
+                    const { data: stuAttRows, error: stuAttErr } = await supabaseClient
+                        .from('student_attendance')
+                        .select('*');
+                    if (!stuAttErr && Array.isArray(stuAttRows) && stuAttRows.length > 0) {
+                        const mapStuAtt = {};
+                        stuAttRows.forEach(r => {
+                            const d = String(r.attendance_date || r.date || '').slice(0, 10);
+                            const sid = String(r.student_id || '');
+                            if (!d || !sid) return;
+                            if (!mapStuAtt[d]) mapStuAtt[d] = {};
+                            mapStuAtt[d][sid] = normalizeAttendanceStatus(r.status);
+                        });
+                        managerData.studentAttendance = mapStuAtt;
+                    }
+
+                    const { data: teaAttRows, error: teaAttErr } = await supabaseClient
+                        .from('teacher_attendance')
+                        .select('*');
+                    if (!teaAttErr && Array.isArray(teaAttRows) && teaAttRows.length > 0) {
+                        const mapTeaAtt = {};
+                        teaAttRows.forEach(r => {
+                            const d = String(r.attendance_date || r.date || '').slice(0, 10);
+                            const tid = String(r.teacher_id || '');
+                            if (!d || !tid) return;
+                            if (!mapTeaAtt[d]) mapTeaAtt[d] = {};
+                            mapTeaAtt[d][tid] = normalizeAttendanceStatus(r.status);
+                        });
+                        managerData.teacherAttendance = mapTeaAtt;
                     }
                 } catch (e) {
                     console.error('Supabase report sync error:', e);
@@ -1111,7 +1146,7 @@
         // =========================================================================
         // ៣. RENDER តារាងប្រាក់ចំណូលសរុប
         // =========================================================================
-        function handleAddExtraIncome(e) {
+        async function handleAddExtraIncome(e) {
             e.preventDefault();
             const date = document.getElementById('inc-date').value || getTodayStr();
             const desc = document.getElementById('inc-desc').value.trim();
@@ -1119,13 +1154,24 @@
             const khr = parseFloat(document.getElementById('inc-khr').value) || 0;
             if (!desc) return;
 
-            reportExtras.extraIncomes.push({
+            const newItem = {
                 id: 'inc-' + Date.now(),
                 date,
                 desc,
                 usd,
                 khr
-            });
+            };
+            reportExtras.extraIncomes.push(newItem);
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('extra_incomes').insert([{
+                        income_date: date,
+                        description: desc,
+                        amount_usd: usd,
+                        amount_khr: khr
+                    }]);
+                } catch (err) {}
+            }
             saveReportExtras();
             document.getElementById('inc-desc').value = '';
             document.getElementById('inc-usd').value = '0';
@@ -1227,7 +1273,7 @@
         // =========================================================================
         // ៤. RENDER តារាងប្រាក់ចំណាយសរុប
         // =========================================================================
-        function handleAddExpense(e) {
+        async function handleAddExpense(e) {
             e.preventDefault();
             const date = document.getElementById('exp-date').value || getTodayStr();
             const category = document.getElementById('exp-category').value.trim();
@@ -1237,7 +1283,7 @@
             const note = document.getElementById('exp-note').value.trim() || '-';
             if (!category) return;
 
-            reportExtras.expenses.push({
+            const newExp = {
                 id: 'exp-' + Date.now(),
                 date,
                 category,
@@ -1245,7 +1291,21 @@
                 qty,
                 price,
                 note
-            });
+            };
+            reportExtras.expenses.push(newExp);
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('expenses').insert([{
+                        expense_date: date,
+                        category,
+                        supplier,
+                        quantity: qty,
+                        unit_price: price,
+                        total_amount: qty * price,
+                        note
+                    }]);
+                } catch (err) {}
+            }
             saveReportExtras();
             document.getElementById('exp-category').value = '';
             document.getElementById('exp-supplier').value = '';

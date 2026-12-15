@@ -96,7 +96,7 @@
                 <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-900 via-indigo-800 to-sky-700 bg-clip-text text-transparent">
                     OMIGA SCHOOL
                 </h1>
-                <p class="text-sm text-slate-500 mt-1">ចូលប្រើប្រាស់តាមកម្រិតថ្នាក់ (ទី៧ – ទី១២)</p>
+                <p class="text-sm text-slate-500 mt-1">ចូលប្រើប្រាស់តាមកម្រិតថ្នាក់ (ទី៧ – ទី១២) • Supabase Cloud</p>
             </div>
 
             <form id="teacher-login-form" onsubmit="handleTeacherLogin(event)" class="space-y-3.5">
@@ -123,6 +123,7 @@
                                 <i class="fas fa-layer-group text-xs"></i>
                             </span>
                             <select id="t-login-grade" required onchange="updateLoginSectionOptions()" class="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 outline-none bg-white text-sm font-bold text-navy">
+                                <option value="ALL">ទាំងអស់ (All Grades)</option>
                                 <option value="7">ថ្នាក់ទី៧ (Grade 7)</option>
                                 <option value="8">ថ្នាក់ទី៨ (Grade 8)</option>
                                 <option value="9">ថ្នាក់ទី៩ (Grade 9)</option>
@@ -138,11 +139,7 @@
                             បន្ទប់ថ្នាក់ (Section)
                         </label>
                         <select id="t-login-section" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-full focus:ring-2 focus:ring-blue-500 outline-none bg-white text-sm font-bold text-slate-700">
-                            <option value="ALL">All (7A-7D)</option>
-                            <option value="7A">7A</option>
-                            <option value="7B">7B</option>
-                            <option value="7C">7C</option>
-                            <option value="7D">7D</option>
+                            <option value="ALL">All Grades</option>
                         </select>
                     </div>
                 </div>
@@ -164,7 +161,7 @@
 
                 <div class="flex items-center justify-between text-xs px-1 pt-0.5">
                     <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Attendance & Scores
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Supabase Direct DB
                     </span>
                     <span class="inline-flex items-center gap-1 text-slate-500 font-semibold">
                         <i class="fas fa-shield-alt text-amber-600"></i> Teacher Access
@@ -200,20 +197,20 @@
                             <span id="active-semester-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">Semester 1</span>
                         </div>
                         <p class="text-[11px] text-indigo-200">
-                            Teacher: <strong class="t-user-label text-white">Teacher</strong> • Attendance & Score Management
+                            Teacher: <strong class="t-user-label text-white">Teacher</strong> • Attendance & Score Management (Supabase)
                         </p>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" onclick="syncFromMainWebsite(true)" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition shadow">
+                    <button type="button" onclick="syncFromSupabase(true)" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition shadow">
                         <i class="fas fa-sync-alt"></i>
                         <span>Sync Supabase</span>
                     </button>
 
                     <div class="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full border border-white/15 text-[11px]">
                         <i class="fas fa-calendar-day text-amber-300"></i>
-                        <input type="date" id="dash-date" onchange="updateTeacherDashboardStats()" class="bg-transparent text-white font-semibold outline-none text-[11px]">
+                        <input type="date" id="dash-date" onchange="handleDashboardDateChange()" class="bg-transparent text-white font-semibold outline-none text-[11px]">
                     </div>
 
                     <div class="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
@@ -361,7 +358,7 @@
                     </div>
 
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="syncFromMainWebsite(true)" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition">
+                        <button type="button" onclick="syncFromSupabase(true)" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition">
                             <i class="fas fa-sync-alt"></i>
                             <span class="hidden sm:inline">Sync Supabase</span>
                         </button>
@@ -417,11 +414,11 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
                         <div>
                             <h2 class="text-base font-extrabold text-navy">Daily Student Attendance & Summary</h2>
-                            <p class="text-[11px] text-slate-500">Status: Present • Late • Early Leave • Excused • Absent</p>
+                            <p class="text-[11px] text-slate-500">Status: Present • Late • Early Leave • Excused • Absent (Saved to Supabase)</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 no-print">
                             <select id="m3-class" onchange="renderMenu3()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
-                            <input type="date" id="m3-date" onchange="renderMenu3()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white">
+                            <input type="date" id="m3-date" onchange="handleAttendanceDateChange('m3')" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white">
                             <button type="button" onclick="markAllStudentAttendance('Present')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
                                 <i class="fas fa-check-double mr-1"></i> Mark All Present
                             </button>
@@ -475,9 +472,9 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
                         <div>
                             <h2 class="text-base font-extrabold text-navy">Daily Teacher Attendance & Summary</h2>
-                            <p class="text-[11px] text-slate-500">Status: Present • Late • Early Leave • Excused • Absent</p>
+                            <p class="text-[11px] text-slate-500">Status: Present • Late • Early Leave • Excused • Absent (Saved to Supabase)</p>
                         </div>
-                        <input type="date" id="m4-date" onchange="renderMenu4()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white no-print">
+                        <input type="date" id="m4-date" onchange="handleAttendanceDateChange('m4')" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white no-print">
                     </div>
 
                     <div id="m4-summary-cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
@@ -525,7 +522,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5 pb-2.5 border-b border-slate-100">
                         <div>
                             <h2 class="text-base font-bold text-navy">12 Months Scores & Semester Averages</h2>
-                            <p class="text-[11px] text-slate-500">Semester 1 (Oct–Mar) • Semester 2 (Apr–Sep) — Auto Average & Grade</p>
+                            <p class="text-[11px] text-slate-500">Semester 1 (Oct–Mar) • Semester 2 (Apr–Sep) — Auto Average & Grade (Saved to Supabase)</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 no-print">
                             <select id="m5-filter-class" onchange="renderMenu5()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
@@ -542,7 +539,6 @@
                                     <th class="py-2 px-2 sticky left-0 bg-navy">#</th>
                                     <th class="py-2 px-2 sticky left-8 bg-navy">Student Name</th>
                                     <th class="py-2 px-2">Grade</th>
-                                    <!-- Semester 1: Oct - Mar -->
                                     <th class="py-2 px-1.5 text-center whitespace-nowrap">Oct</th>
                                     <th class="py-2 px-1.5 text-center whitespace-nowrap">Nov</th>
                                     <th class="py-2 px-1.5 text-center whitespace-nowrap">Dec</th>
@@ -550,7 +546,6 @@
                                     <th class="py-2 px-1.5 text-center whitespace-nowrap">Feb</th>
                                     <th class="py-2 px-1.5 text-center whitespace-nowrap">Mar</th>
                                     <th class="py-2 px-2 text-center bg-amber-600 whitespace-nowrap">Sem 1 Avg</th>
-                                    <!-- Semester 2: Apr - Sep -->
                                     <th class="py-2 px-1.5 text-center whitespace-nowrap">Apr</th>
                                     <th class="py-2 px-1.5 text-center whitespace-nowrap">May</th>
                                     <th class="py-2 px-1.5 text-center whitespace-nowrap">Jun</th>
@@ -572,7 +567,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
                         <div>
                             <h3 class="text-base font-bold text-navy">Subject Scores & Grades by Period</h3>
-                            <p class="text-[11px] text-slate-500">Enter scores by subject (Auto-saved to Supabase & Local)</p>
+                            <p class="text-[11px] text-slate-500">Enter scores by subject (Auto-saved to Supabase)</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 no-print">
                             <select id="m5-sub-class" onchange="renderSubjectScoresByClass()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold"></select>
@@ -617,7 +612,6 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
             : null;
 
-        const MAIN_STORAGE_KEY = 'OMIGA_SCHOOL_3FORMS_V4';
         const TEACHER_SESSION_KEY = 'OMIGA_TEACHER_SESSION_V1';
 
         const GRADE_LEVELS = ['7', '8', '9', '10', '11', '12'];
@@ -702,6 +696,14 @@
             return map[trimmed] || trimmed || 'General';
         }
 
+        function safeJsonParse(val, fallback) {
+            if (val && typeof val === 'object') return val;
+            if (typeof val === 'string' && val.trim()) {
+                try { return JSON.parse(val); } catch (e) { return fallback; }
+            }
+            return fallback;
+        }
+
         let sharedData = {
             classes: [...STANDARD_CLASSES],
             subjects: [...DEFAULT_SUBJECTS],
@@ -713,20 +715,13 @@
 
         let teacherSession = {
             teacherName: null,
-            assignedGrade: '7',
+            assignedGrade: 'ALL',
             assignedSubClass: 'ALL',
             activeForm: 1,
             activeMenu: 3,
             activeSemester: 1,
             openGradeDropdown: null
         };
-
-        window.addEventListener('storage', (e) => {
-            if (e.key === MAIN_STORAGE_KEY && teacherSession.teacherName) {
-                syncFromMainWebsite(false);
-                showToastMessage('ទិន្នន័យវត្តមាន និងពិន្ទុត្រូវបានធ្វើបច្ចុប្បន្នភាព!', 'info');
-            }
-        });
 
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.grade-dd-wrap') && teacherSession.openGradeDropdown !== null) {
@@ -738,23 +733,28 @@
         function mapSupabaseRowToTeacherStudent(row) {
             const rawSubs = Array.isArray(row.subjects)
                 ? row.subjects
-                : (typeof row.subjects === 'string' && row.subjects ? row.subjects.split(',').map(s => s.trim()) : []);
+                : (typeof row.subjects === 'string' && row.subjects.trim()
+                    ? safeJsonParse(row.subjects, row.subjects.split(',').map(s => s.trim()))
+                    : []);
+            const cleanGrade = String(row.grade || row.class_name || '').trim() || '7A';
+            const dbId = row.id !== undefined && row.id !== null ? String(row.id) : '';
             return {
-                id: row.id ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                id: dbId ? `sb-${dbId}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
                 supabaseId: row.id,
                 studentCode: row.student_code || '',
                 name: row.student_name || row.name || '',
                 gender: normalizeGender(row.gender),
-                className: row.grade || row.class_name || '7A',
-                subjects: rawSubs.map(normalizeSubjectName),
-                scores: row.scores && typeof row.scores === 'object' ? row.scores : {},
-                subjectScores: row.subject_scores && typeof row.subject_scores === 'object' ? row.subject_scores : {}
+                className: cleanGrade,
+                subjects: (Array.isArray(rawSubs) ? rawSubs : []).map(normalizeSubjectName),
+                scores: safeJsonParse(row.scores, {}),
+                subjectScores: safeJsonParse(row.subject_scores, {})
             };
         }
 
         function mapSupabaseRowToTeacher(row) {
+            const dbId = row.id !== undefined && row.id !== null ? String(row.id) : '';
             return {
-                id: row.id ? `sb-t-${row.id}` : ('t-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                id: dbId ? `sb-t-${dbId}` : ('t-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
                 supabaseId: row.id,
                 name: row.teacher_name || row.name || '',
                 gender: normalizeGender(row.gender),
@@ -763,7 +763,7 @@
         }
 
         async function upsertStudentScoresToSupabase(stu) {
-            if (!supabaseClient || !stu || !stu.supabaseId) return;
+            if (!supabaseClient || !stu || stu.supabaseId === undefined || stu.supabaseId === null) return;
             try {
                 const { error } = await supabaseClient
                     .from('students')
@@ -774,68 +774,167 @@
                     .eq('id', stu.supabaseId);
                 if (error) {
                     console.error('Supabase student score update error:', error.message);
+                    showToastMessage('កំហុសរក្សាពិន្ទុទៅ Supabase: ' + error.message, 'error');
                 }
             } catch (err) {
                 console.error('Supabase score sync error:', err);
             }
         }
 
-        async function syncFromMainWebsite(notify = false) {
+        async function saveStudentAttendanceToSupabase(dateStr, studentId, className, status) {
+            if (!supabaseClient || !dateStr || !studentId) return;
             try {
-                const raw = localStorage.getItem(MAIN_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    sharedData = {
-                        classes: Array.isArray(parsed.classes) && parsed.classes.length
-                            ? [...new Set([...STANDARD_CLASSES, ...parsed.classes])]
-                            : [...STANDARD_CLASSES],
-                        subjects: Array.isArray(parsed.subjects) && parsed.subjects.length
-                            ? parsed.subjects.map(s => ({ ...s, name: normalizeSubjectName(s.name) }))
-                            : [...DEFAULT_SUBJECTS],
-                        students: Array.isArray(parsed.students)
-                            ? parsed.students.map(s => ({
-                                ...s,
-                                gender: normalizeGender(s.gender),
-                                subjects: Array.isArray(s.subjects) ? s.subjects.map(normalizeSubjectName) : []
-                            }))
-                            : [],
-                        teachers: Array.isArray(parsed.teachers)
-                            ? parsed.teachers.map(t => ({
-                                ...t,
-                                gender: normalizeGender(t.gender),
-                                subject: normalizeSubjectName(t.subject)
-                            }))
-                            : [],
-                        studentAttendance: parsed.studentAttendance || {},
-                        teacherAttendance: parsed.teacherAttendance || {}
-                    };
+                const { error } = await supabaseClient
+                    .from('student_attendance')
+                    .upsert({
+                        attendance_date: dateStr,
+                        student_id: String(studentId),
+                        class_name: className || '7A',
+                        status: normalizeAttendanceStatus(status),
+                        recorded_by: teacherSession.teacherName || 'Teacher',
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'attendance_date,student_id' });
+                if (error) {
+                    console.error('Supabase student_attendance upsert error:', error.message);
+                    showToastMessage('កំហុសរក្សាវត្តមានសិស្សទៅ Supabase: ' + error.message, 'error');
+                }
+            } catch (err) {
+                console.error('Supabase student_attendance error:', err);
+            }
+        }
+
+        async function saveBulkStudentAttendanceToSupabase(dateStr, records) {
+            if (!supabaseClient || !dateStr || !Array.isArray(records) || !records.length) return;
+            try {
+                const payload = records.map(r => ({
+                    attendance_date: dateStr,
+                    student_id: String(r.studentId),
+                    class_name: r.className || '7A',
+                    status: normalizeAttendanceStatus(r.status),
+                    recorded_by: teacherSession.teacherName || 'Teacher',
+                    updated_at: new Date().toISOString()
+                }));
+                const { error } = await supabaseClient
+                    .from('student_attendance')
+                    .upsert(payload, { onConflict: 'attendance_date,student_id' });
+                if (error) {
+                    console.error('Supabase bulk student_attendance error:', error.message);
+                    showToastMessage('កំហុសរក្សាវត្តមានទាំងអស់: ' + error.message, 'error');
+                }
+            } catch (err) {
+                console.error('Supabase bulk attendance error:', err);
+            }
+        }
+
+        async function saveTeacherAttendanceToSupabase(dateStr, teacherId, status) {
+            if (!supabaseClient || !dateStr || !teacherId) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('teacher_attendance')
+                    .upsert({
+                        attendance_date: dateStr,
+                        teacher_id: String(teacherId),
+                        status: normalizeAttendanceStatus(status),
+                        recorded_by: teacherSession.teacherName || 'Teacher',
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'attendance_date,teacher_id' });
+                if (error) {
+                    console.error('Supabase teacher_attendance upsert error:', error.message);
+                    showToastMessage('កំហុសរក្សាវត្តមានគ្រូទៅ Supabase: ' + error.message, 'error');
+                }
+            } catch (err) {
+                console.error('Supabase teacher_attendance error:', err);
+            }
+        }
+
+        async function syncFromSupabase(notify = false) {
+            if (!supabaseClient) {
+                if (notify) showToastMessage('មិនមានការតភ្ជាប់ Supabase client ទេ!', 'error');
+                return;
+            }
+            try {
+                const [settingsRes, stuRes, teaRes, stuAttRes, teaAttRes] = await Promise.all([
+                    supabaseClient.from('school_settings').select('*').eq('id', 'default').maybeSingle(),
+                    supabaseClient.from('students').select('*'),
+                    supabaseClient.from('teachers').select('*'),
+                    supabaseClient.from('student_attendance').select('*'),
+                    supabaseClient.from('teacher_attendance').select('*')
+                ]);
+
+                let classesList = [...STANDARD_CLASSES];
+                let subjectsList = [...DEFAULT_SUBJECTS];
+
+                if (!settingsRes.error && settingsRes.data) {
+                    const parsedClasses = safeJsonParse(settingsRes.data.classes, []);
+                    const parsedSubjects = safeJsonParse(settingsRes.data.subjects, []);
+                    if (Array.isArray(parsedClasses) && parsedClasses.length) {
+                        classesList = [...new Set([...STANDARD_CLASSES, ...parsedClasses])];
+                    }
+                    if (Array.isArray(parsedSubjects) && parsedSubjects.length) {
+                        subjectsList = parsedSubjects.map(s => ({ ...s, name: normalizeSubjectName(s.name) }));
+                    }
                 }
 
-                if (supabaseClient) {
-                    const { data: stuData, error: stuError } = await supabaseClient
-                        .from('students')
-                        .select('*')
-                        .order('id', { ascending: true });
-                    if (stuError) {
-                        console.error('Supabase students error:', stuError.message);
-                    } else if (Array.isArray(stuData)) {
-                        const sbStudents = stuData.map(mapSupabaseRowToTeacherStudent);
-                        sbStudents.forEach(s => {
-                            if (s.className && !sharedData.classes.includes(s.className)) {
-                                sharedData.classes.push(s.className);
-                            }
-                        });
-                        sharedData.students = sbStudents;
-                    }
-
-                    const { data: teaData, error: teaError } = await supabaseClient
-                        .from('teachers')
-                        .select('*')
-                        .order('id', { ascending: true });
-                    if (!teaError && Array.isArray(teaData) && teaData.length > 0) {
-                        sharedData.teachers = teaData.map(mapSupabaseRowToTeacher);
-                    }
+                let studentsList = [];
+                if (stuRes.error) {
+                    console.error('Supabase students error:', stuRes.error);
+                    showToastMessage('កំហុសទាញទិន្នន័យសិស្ស (students): ' + stuRes.error.message, 'error');
+                } else if (Array.isArray(stuRes.data)) {
+                    const sortedStu = [...stuRes.data].sort((a, b) => {
+                        const na = Number(a.id), nb = Number(b.id);
+                        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+                        return String(a.id || '').localeCompare(String(b.id || ''));
+                    });
+                    studentsList = sortedStu.map(mapSupabaseRowToTeacherStudent);
+                    studentsList.forEach(s => {
+                        if (s.className && !classesList.includes(s.className)) {
+                            classesList.push(s.className);
+                        }
+                    });
                 }
+
+                let teachersList = [];
+                if (teaRes.error) {
+                    console.error('Supabase teachers error:', teaRes.error);
+                } else if (Array.isArray(teaRes.data)) {
+                    const sortedTea = [...teaRes.data].sort((a, b) => {
+                        const na = Number(a.id), nb = Number(b.id);
+                        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+                        return String(a.id || '').localeCompare(String(b.id || ''));
+                    });
+                    teachersList = sortedTea.map(mapSupabaseRowToTeacher);
+                }
+
+                const stuAttMap = {};
+                if (!stuAttRes.error && Array.isArray(stuAttRes.data)) {
+                    stuAttRes.data.forEach(row => {
+                        const d = String(row.attendance_date || '').slice(0, 10);
+                        const sid = String(row.student_id || '');
+                        if (!d || !sid) return;
+                        if (!stuAttMap[d]) stuAttMap[d] = {};
+                        stuAttMap[d][sid] = normalizeAttendanceStatus(row.status);
+                    });
+                }
+
+                const teaAttMap = {};
+                if (!teaAttRes.error && Array.isArray(teaAttRes.data)) {
+                    teaAttRes.data.forEach(row => {
+                        const d = String(row.attendance_date || '').slice(0, 10);
+                        const tid = String(row.teacher_id || '');
+                        if (!d || !tid) return;
+                        if (!teaAttMap[d]) teaAttMap[d] = {};
+                        teaAttMap[d][tid] = normalizeAttendanceStatus(row.status);
+                    });
+                }
+
+                sharedData = {
+                    classes: classesList,
+                    subjects: subjectsList,
+                    students: studentsList,
+                    teachers: teachersList,
+                    studentAttendance: stuAttMap,
+                    teacherAttendance: teaAttMap
+                };
 
                 if (teacherSession.teacherName) {
                     populateClassSelects();
@@ -843,31 +942,13 @@
                     if (teacherSession.activeForm === 2) updateTeacherDashboardStats();
                     else if (teacherSession.activeForm === 3) renderActiveMenu();
                 }
+
                 if (notify) {
-                    showToastMessage(`Sync ជោគជ័យ! (សិស្ស ${sharedData.students.length} នាក់, គ្រូ ${sharedData.teachers.length} នាក់)`, 'success');
+                    showToastMessage(`ទាញពី Supabase ជោគជ័យ! (សិស្ស ${studentsList.length} នាក់, គ្រូ ${teachersList.length} នាក់)`, 'success');
                 }
             } catch (err) {
-                console.error('Sync read error:', err);
-            }
-        }
-
-        function saveToMainWebsite(notify = false) {
-            try {
-                const raw = localStorage.getItem(MAIN_STORAGE_KEY);
-                const latestMain = raw ? JSON.parse(raw) : {};
-                const merged = {
-                    ...latestMain,
-                    classes: sharedData.classes,
-                    subjects: sharedData.subjects,
-                    students: sharedData.students,
-                    teachers: sharedData.teachers,
-                    studentAttendance: sharedData.studentAttendance,
-                    teacherAttendance: sharedData.teacherAttendance
-                };
-                localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(merged));
-                if (notify) showToastMessage('បានរក្សាទុកទិន្នន័យរួចរាល់!', 'success');
-            } catch (err) {
-                showToastMessage('មានបញ្ហាក្នុងការរក្សាទុកទិន្នន័យ!', 'error');
+                console.error('Supabase sync error:', err);
+                if (notify) showToastMessage('មានបញ្ហាក្នុងការទាញទិន្នន័យពី Supabase!', 'error');
             }
         }
 
@@ -890,6 +971,10 @@
         function updateLoginSectionOptions() {
             const g = document.getElementById('t-login-grade').value;
             const secSelect = document.getElementById('t-login-section');
+            if (g === 'ALL') {
+                secSelect.innerHTML = `<option value="ALL">All Grades</option>`;
+                return;
+            }
             secSelect.innerHTML = `
                 <option value="ALL">All (${g}A-${g}D)</option>
                 ${SECTIONS_PER_GRADE.map(s => `<option value="${g}${s}">${g}${s}</option>`).join('')}
@@ -908,7 +993,7 @@
             }
         }
 
-        function handleTeacherLogin(e) {
+        async function handleTeacherLogin(e) {
             e.preventDefault();
             const name = document.getElementById('t-login-username').value.trim() || 'Teacher';
             const grade = document.getElementById('t-login-grade').value;
@@ -919,10 +1004,12 @@
             teacherSession.assignedSubClass = subClass;
             saveTeacherSession();
 
-            syncFromMainWebsite(false);
+            await syncFromSupabase(false);
             initTeacherUI();
             showTeacherForm(2);
-            const label = subClass === 'ALL' ? GRADE_LABELS[grade] : `${GRADE_LABELS[grade]} (${subClass})`;
+            const label = grade === 'ALL'
+                ? 'All Grades'
+                : (subClass === 'ALL' ? GRADE_LABELS[grade] : `${GRADE_LABELS[grade]} (${subClass})`);
             showToastMessage(`សូមស្វាគមន៍ ${name} — ${label}!`, 'success');
         }
 
@@ -1034,7 +1121,7 @@
             }
             const g = teacherSession.assignedGrade;
             if (!g || g === 'ALL') return true;
-            return new RegExp(`^${g}[A-Za-z]`).test(String(className));
+            return new RegExp(`^${g}(?:[A-Za-z]|$)`).test(String(className || '').trim());
         }
 
         function toggleGradeDropdown(grade, event) {
@@ -1135,11 +1222,26 @@
             }
         }
 
+        function getAttendanceLookupKeys(item) {
+            const keys = [];
+            if (item.supabaseId !== undefined && item.supabaseId !== null) keys.push(String(item.supabaseId));
+            if (item.id !== undefined && item.id !== null) keys.push(String(item.id));
+            return keys;
+        }
+
+        function getAttendanceStatusForItem(item, dayMap, defaultStatus = 'Present') {
+            if (!dayMap) return defaultStatus;
+            const keys = getAttendanceLookupKeys(item);
+            for (const k of keys) {
+                if (dayMap[k] !== undefined) return normalizeAttendanceStatus(dayMap[k]);
+            }
+            return defaultStatus;
+        }
+
         function tallyAttendance(items, dayMap, defaultStatus = 'Present') {
             const counts = { 'Present': 0, 'Late': 0, 'Early Leave': 0, 'Excused': 0, 'Absent': 0 };
             items.forEach(item => {
-                const rawSt = dayMap && dayMap[item.id];
-                const st = rawSt ? normalizeAttendanceStatus(rawSt) : defaultStatus;
+                const st = getAttendanceStatusForItem(item, dayMap, defaultStatus);
                 if (counts[st] !== undefined) counts[st]++;
                 else counts[defaultStatus]++;
             });
@@ -1157,6 +1259,18 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function handleDashboardDateChange() {
+            const d = document.getElementById('dash-date').value;
+            if (document.getElementById('m3-date')) document.getElementById('m3-date').value = d;
+            if (document.getElementById('m4-date')) document.getElementById('m4-date').value = d;
+            updateTeacherDashboardStats();
+        }
+
+        function handleAttendanceDateChange(which) {
+            if (which === 'm3') renderMenu3();
+            else if (which === 'm4') renderMenu4();
         }
 
         function updateTeacherDashboardStats() {
@@ -1198,10 +1312,10 @@
 
             const teaTbody = document.getElementById('dash-tea-summary-tbody');
             if (!sharedData.teachers.length) {
-                teaTbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">មិនទាន់មានទិន្នន័យគ្រូទេ</td></tr>`;
+                teaTbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">មិនទាន់មានទិន្នន័យគ្រូក្នុង Supabase ទេ</td></tr>`;
             } else {
                 teaTbody.innerHTML = sharedData.teachers.map((t, idx) => {
-                    const st = normalizeAttendanceStatus(teaDayMap[t.id] || 'Present');
+                    const st = getAttendanceStatusForItem(t, teaDayMap, 'Present');
                     const opt = ATTENDANCE_OPTIONS.find(o => o.value === st) || ATTENDANCE_OPTIONS[0];
                     return `
                         <tr class="hover:bg-slate-50">
@@ -1224,25 +1338,35 @@
             }).join('');
         }
 
-        function setStudentAtt(studentId, status) {
+        async function setStudentAtt(studentId, status) {
             const date = document.getElementById('m3-date').value;
+            const norm = normalizeAttendanceStatus(status);
+            const stu = sharedData.students.find(s => s.id === studentId || String(s.supabaseId) === String(studentId));
+            const dbKey = stu && stu.supabaseId !== undefined && stu.supabaseId !== null ? String(stu.supabaseId) : String(studentId);
+
             if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
-            sharedData.studentAttendance[date][studentId] = normalizeAttendanceStatus(status);
-            saveToMainWebsite(false);
+            sharedData.studentAttendance[date][dbKey] = norm;
             renderMenu3();
+            await saveStudentAttendanceToSupabase(date, dbKey, stu ? stu.className : '7A', norm);
         }
 
-        function markAllStudentAttendance(status) {
+        async function markAllStudentAttendance(status) {
             const date = document.getElementById('m3-date').value;
             const cls = document.getElementById('m3-class').value;
             const norm = normalizeAttendanceStatus(status);
             if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
-            sharedData.students
-                .filter(s => (cls === 'ALL' || s.className === cls) && matchesGradeFilter(s.className))
-                .forEach(s => { sharedData.studentAttendance[date][s.id] = norm; });
-            saveToMainWebsite(false);
+
+            const targetStudents = sharedData.students.filter(s => (cls === 'ALL' || s.className === cls) && matchesGradeFilter(s.className));
+            const bulkPayload = [];
+            targetStudents.forEach(s => {
+                const dbKey = s.supabaseId !== undefined && s.supabaseId !== null ? String(s.supabaseId) : String(s.id);
+                sharedData.studentAttendance[date][dbKey] = norm;
+                bulkPayload.push({ studentId: dbKey, className: s.className, status: norm });
+            });
+
             renderMenu3();
-            showToastMessage(`Mark All "${norm}" Complete!`, 'success');
+            await saveBulkStudentAttendanceToSupabase(date, bulkPayload);
+            showToastMessage(`Mark All "${norm}" រក្សាទុកក្នុង Supabase រួចរាល់!`, 'success');
         }
 
         function renderMenu3() {
@@ -1291,23 +1415,30 @@
                 tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">មិនទាន់មានបញ្ជីឈ្មោះសិស្សក្នុងថ្នាក់នេះទេ</td></tr>`;
                 return;
             }
-            tbody.innerHTML = list.map((s, idx) => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-2.5 px-2.5">${idx + 1}</td>
-                    <td class="py-2.5 px-2.5 font-bold">${s.name}</td>
-                    <td class="py-2.5 px-2.5">${normalizeGender(s.gender)}</td>
-                    <td class="py-2.5 px-2.5"><span class="px-2 py-0.5 rounded-full bg-navy-light text-navy font-bold text-[11px]">${s.className}</span></td>
-                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[s.id] || 'Present', 'setStudentAtt', s.id)}</div></td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = list.map((s, idx) => {
+                const st = getAttendanceStatusForItem(s, dayMap, 'Present');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-2.5">${idx + 1}</td>
+                        <td class="py-2.5 px-2.5 font-bold">${s.name}</td>
+                        <td class="py-2.5 px-2.5">${normalizeGender(s.gender)}</td>
+                        <td class="py-2.5 px-2.5"><span class="px-2 py-0.5 rounded-full bg-navy-light text-navy font-bold text-[11px]">${s.className}</span></td>
+                        <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(st, 'setStudentAtt', s.id)}</div></td>
+                    </tr>
+                `;
+            }).join('');
         }
 
-        function setTeacherAtt(teacherId, status) {
+        async function setTeacherAtt(teacherId, status) {
             const date = document.getElementById('m4-date').value;
+            const norm = normalizeAttendanceStatus(status);
+            const tea = sharedData.teachers.find(t => t.id === teacherId || String(t.supabaseId) === String(teacherId));
+            const dbKey = tea && tea.supabaseId !== undefined && tea.supabaseId !== null ? String(tea.supabaseId) : String(teacherId);
+
             if (!sharedData.teacherAttendance[date]) sharedData.teacherAttendance[date] = {};
-            sharedData.teacherAttendance[date][teacherId] = normalizeAttendanceStatus(status);
-            saveToMainWebsite(false);
+            sharedData.teacherAttendance[date][dbKey] = norm;
             renderMenu4();
+            await saveTeacherAttendanceToSupabase(date, dbKey, norm);
         }
 
         function renderMenu4() {
@@ -1329,17 +1460,20 @@
 
             const tbody = document.getElementById('m4-table-body');
             if (!sharedData.teachers.length) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">មិនទាន់មានបញ្ជីឈ្មោះគ្រូទេ</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">មិនទាន់មានបញ្ជីឈ្មោះគ្រូក្នុង Supabase ទេ</td></tr>`;
                 return;
             }
-            tbody.innerHTML = sharedData.teachers.map((t, idx) => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-2.5 px-2.5">${idx + 1}</td>
-                    <td class="py-2.5 px-2.5 font-bold">${t.name}</td>
-                    <td class="py-2.5 px-2.5">${normalizeSubjectName(t.subject)}</td>
-                    <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(dayMap[t.id] || 'Present', 'setTeacherAtt', t.id)}</div></td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = sharedData.teachers.map((t, idx) => {
+                const st = getAttendanceStatusForItem(t, dayMap, 'Present');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-2.5">${idx + 1}</td>
+                        <td class="py-2.5 px-2.5 font-bold">${t.name}</td>
+                        <td class="py-2.5 px-2.5">${normalizeSubjectName(t.subject)}</td>
+                        <td class="py-2.5 px-2.5 text-center"><div class="flex flex-wrap justify-center gap-1">${renderAttendanceButtonsHtml(st, 'setTeacherAtt', t.id)}</div></td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function calculateGradeByMax(score, maxScore) {
@@ -1362,14 +1496,13 @@
             return found ? Number(found.maxScore) || 100 : 100;
         }
 
-        function updateMonthScore(studentId, monthKey, val) {
+        async function updateMonthScore(studentId, monthKey, val) {
             const stu = sharedData.students.find(s => s.id === studentId);
             if (!stu) return;
             if (!stu.scores) stu.scores = {};
             stu.scores[monthKey] = val === '' ? '' : Number(val);
-            saveToMainWebsite(false);
-            upsertStudentScoresToSupabase(stu);
             renderMenu5();
+            await upsertStudentScoresToSupabase(stu);
         }
 
         function calcAvg(arr) {
@@ -1421,15 +1554,14 @@
             renderSubjectScoresByClass();
         }
 
-        function updateStudentSubjectScore(studentId, periodKey, subjectName, val) {
+        async function updateStudentSubjectScore(studentId, periodKey, subjectName, val) {
             const stu = sharedData.students.find(s => s.id === studentId);
             if (!stu) return;
             if (!stu.subjectScores) stu.subjectScores = {};
             if (!stu.subjectScores[periodKey]) stu.subjectScores[periodKey] = {};
             stu.subjectScores[periodKey][subjectName] = val === '' ? '' : Number(val);
-            saveToMainWebsite(false);
-            upsertStudentScoresToSupabase(stu);
             renderSubjectScoresByClass();
+            await upsertStudentScoresToSupabase(stu);
         }
 
         function renderSubjectScoresByClass() {
@@ -1531,10 +1663,10 @@
             setTimeout(() => el.remove(), 2800);
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             loadTeacherSession();
-            syncFromMainWebsite(false);
             updateLoginSectionOptions();
+            await syncFromSupabase(false);
 
             if (teacherSession.teacherName) {
                 initTeacherUI();
