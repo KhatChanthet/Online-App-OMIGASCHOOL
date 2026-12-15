@@ -1483,11 +1483,14 @@
         }
 
         async function upsertStudentToSupabase(stu) {
+            const badge = document.getElementById('db-sync-badge');
             if (!supabaseClient) {
-                showToastMessage('សូមបញ្ចូល SUPABASE_URL ពិតប្រាកដដើម្បីរក្សាទុកក្នុង Supabase!', 'warning');
+                if (badge) badge.textContent = 'គ្មាន Supabase Client';
+                showToastMessage('សូមពិនិត្យ SUPABASE_URL និង SUPABASE_PUBLISHABLE_KEY!', 'warning');
                 return stu;
             }
             try {
+                if (badge) badge.textContent = 'កំពុងរក្សាទុក...';
                 const payload = mapStudentToSupabaseRow(stu, supportsExtraPaymentCols);
                 let res = await supabaseClient
                     .from('students')
@@ -1505,6 +1508,7 @@
 
                 if (res.error) {
                     console.error('Supabase upsert error:', res.error.message);
+                    if (badge) badge.textContent = 'Sync Error';
                     showToastMessage('Supabase Error: ' + res.error.message, 'error');
                     return stu;
                 }
@@ -1513,13 +1517,16 @@
                     const saved = mapSupabaseRowToStudent(res.data[0]);
                     stu.supabaseId = saved.supabaseId;
                     stu.id = saved.id;
+                    const idx = appState.students.findIndex(item => item.supabaseId === saved.supabaseId || item.id === saved.id);
+                    if (idx !== -1) appState.students[idx] = { ...appState.students[idx], ...saved };
                 }
-                const badge = document.getElementById('db-sync-badge');
                 if (badge) badge.textContent = `Supabase (${appState.students.length})`;
+                if (appState.activeForm === 2) updateForm2DashboardStats();
                 return stu;
             } catch (err) {
                 console.error('Supabase error:', err);
-                showToastMessage('មានបញ្ហាភ្ជាប់ទៅ Supabase!', 'error');
+                if (badge) badge.textContent = 'Offline / Error';
+                showToastMessage('មានបញ្ហាភ្ជាប់ទៅ Supabase (ពិនិត្យ Internet / DNS / RLS)!', 'error');
                 return stu;
             }
         }
@@ -1545,7 +1552,7 @@
         async function syncFromSupabase(showToast = false) {
             const badge = document.getElementById('db-sync-badge');
             if (!supabaseClient) {
-                if (badge) badge.textContent = 'សូមដាក់ SUPABASE_URL';
+                if (badge) badge.textContent = 'គ្មាន Supabase Client';
                 if (showToast) showToastMessage('សូមបំពេញ SUPABASE_URL ពិតប្រាកដក្នុងកូដដើម្បីភ្ជាប់ Supabase!', 'warning');
                 return;
             }
@@ -1580,7 +1587,7 @@
                 if (showToast) showToastMessage(`បានទាញទិន្នន័យសិស្ស ${mapped.length} នាក់ពី Supabase!`, 'success');
             } catch (err) {
                 if (badge) badge.textContent = 'Offline / Error';
-                if (showToast) showToastMessage('មានបញ្ហាភ្ជាប់ទៅ Supabase!', 'error');
+                if (showToast) showToastMessage('មិនអាចភ្ជាប់ទៅ Supabase បានទេ (ERR_NAME_NOT_RESOLVED ឬបណ្តាញ)!', 'error');
             }
         }
 
