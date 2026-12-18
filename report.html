@@ -88,7 +88,7 @@
                         <h1 class="text-base md:text-lg font-extrabold tracking-wide">OMIGA SCHOOL - ប្រព័ន្ធរបាយការណ៍</h1>
                         <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">report.html</span>
                     </div>
-                    <p class="text-xs text-indigo-200">ភ្ជាប់ទិន្នន័យដោយផ្ទាល់ពី manager.html & Supabase • អត្រាប្តូរប្រាក់៖ ១$ = ៤,០០០៛</p>
+                    <p class="text-xs text-indigo-200">ភ្ជាប់ទិន្នន័យដោយផ្ទាល់ពី manager.html & Supabase (គ្រប់ ៦ តារាង) • អត្រាប្តូរប្រាក់៖ ១$ = ៤,០០០៛</p>
                 </div>
             </div>
 
@@ -136,7 +136,7 @@
                         <i class="fas fa-filter text-primary-600"></i> ជ្រើសរើសកាលបរិច្ឆេទរបាយការណ៍៖
                     </span>
                     <div class="inline-flex bg-slate-100 p-1 rounded-full border border-slate-200">
-                        <button type="button" onclick="setFilterMode('day')" id="mode-day" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition bg-navy text-white shadow">
+                        <button type="button" onclick="setFilterMode('day')" id="mode-day" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition text-slate-600 hover:text-navy">
                             តាមថ្ងៃ
                         </button>
                         <button type="button" onclick="setFilterMode('month')" id="mode-month" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition text-slate-600 hover:text-navy">
@@ -148,7 +148,7 @@
                         <button type="button" onclick="setFilterMode('year')" id="mode-year" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition text-slate-600 hover:text-navy">
                             តាមឆ្នាំ
                         </button>
-                        <button type="button" onclick="setFilterMode('all')" id="mode-all" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition text-slate-600 hover:text-navy">
+                        <button type="button" onclick="setFilterMode('all')" id="mode-all" class="filter-mode-btn px-3.5 py-1 rounded-full text-xs font-bold transition bg-navy text-white shadow">
                             ទាំងអស់
                         </button>
                     </div>
@@ -156,7 +156,7 @@
 
                 <!-- Dynamic Date Inputs -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <div id="filter-wrap-day" class="flex items-center gap-1.5">
+                    <div id="filter-wrap-day" class="hidden items-center gap-1.5">
                         <label class="text-xs font-bold text-slate-600">ថ្ងៃទី៖</label>
                         <input type="date" id="filter-date" onchange="renderAllReports()" class="px-3.5 py-1.5 text-xs font-bold border border-slate-300 rounded-full bg-white outline-none focus:ring-2 focus:ring-primary-500">
                     </div>
@@ -294,7 +294,7 @@
                         <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">៣</span>
                         តារាងប្រាក់ចំណូលសរុប (Total Income)
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">រួមបញ្ចូលចំណូលថ្លៃសិក្សាពី Supabase / manager.html និងចំណូលផ្សេងៗដែលបំពេញបន្ថែម</p>
+                    <p class="text-xs text-slate-500 mt-0.5">រួមបញ្ចូលចំណូលថ្លៃសិក្សាពី Supabase / manager.html និងចំណូលផ្សេងៗ (Extra Incomes)</p>
                 </div>
             </div>
 
@@ -350,7 +350,7 @@
                         <span class="w-7 h-7 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center font-bold">៤</span>
                         តារាងប្រាក់ចំណាយសរុប (Total Expense)
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">ទាញចំណាយប្រាក់ខែគ្រូពី Supabase / manager.html និងទុកកន្លែងបំពេញចំណាយផ្សេងៗបន្ថែម</p>
+                    <p class="text-xs text-slate-500 mt-0.5">ទាញចំណាយប្រាក់ខែគ្រូ និងចំណាយផ្សេងៗ (Expenses) ពី Supabase</p>
                 </div>
             </div>
 
@@ -624,7 +624,6 @@
             year: ''
         };
 
-        // ฟังก์ชันช่วยแปลงค่าខ្មែរ/អង់គ្លេស ឱ្យទៅជាអង់គ្លេសស្តង់ដារដូចក្នុង CSV / Supabase
         function normalizeGender(val) {
             const v = String(val || '').trim().toLowerCase();
             if (v === 'female' || v === 'ស្រី' || v === 'f') return 'Female';
@@ -633,7 +632,7 @@
 
         function normalizePaymentStatus(val) {
             const v = String(val || '').trim().toLowerCase();
-            if (v === 'paid' || v === 'សិស្សបង់ប្រាក់រួច' || v === 'បង់ប្រាក់រួច') return 'Paid';
+            if (v === 'paid' || v === 'សិស្សបង់ប្រាក់រួច' || v === 'បង់ប្រាក់រួច' || v === 'បានបង់') return 'Paid';
             return 'Unpaid';
         }
 
@@ -744,7 +743,7 @@
             };
         }
 
-        // ទាញទិន្នន័យពី localStorage (manager.html) និង Supabase
+        // ទាញទិន្នន័យគ្រប់ទាំង ៦ តារាងពី Supabase និង localStorage (manager.html)
         async function syncFromManager(notify = false) {
             let loaded = false;
             for (const key of MANAGER_STORAGE_KEYS) {
@@ -778,59 +777,97 @@
 
             if (supabaseClient) {
                 try {
-                    // 1. ទាញទិន្នន័យសិស្សពី Supabase
+                    // 1. ទាញទិន្នន័យសិស្ស
                     const { data: stuData, error: stuError } = await supabaseClient
                         .from('students')
                         .select('*')
                         .order('id', { ascending: true });
-
-                    if (stuError) {
-                        console.error('Supabase students error:', stuError.message);
-                    } else if (Array.isArray(stuData)) {
+                    if (!stuError && Array.isArray(stuData)) {
                         managerData.students = stuData.map(mapSupabaseRowToReportStudent);
                         loaded = true;
                     }
 
-                    // 2. ទាញទិន្នន័យគ្រូបង្រៀនពី Supabase (ប្រសិនបើមានតារាង teachers)
+                    // 2. ទាញទិន្នន័យគ្រូបង្រៀន
                     const { data: teaData, error: teaError } = await supabaseClient
                         .from('teachers')
-                        .select('*');
-
-                    if (!teaError && Array.isArray(teaData) && teaData.length > 0) {
+                        .select('*')
+                        .order('id', { ascending: true });
+                    if (!teaError && Array.isArray(teaData)) {
                         managerData.teachers = teaData.map(mapSupabaseRowToReportTeacher);
                         loaded = true;
                     }
 
-                    // 3. ទាញវត្តមានសិស្ស និងគ្រូពី Supabase (បើមានតារាង)
+                    // 3. ទាញចំណូលបន្ថែម (extra_incomes)
+                    const { data: incData, error: incErr } = await supabaseClient
+                        .from('extra_incomes')
+                        .select('*')
+                        .order('income_date', { ascending: false });
+                    if (!incErr && Array.isArray(incData)) {
+                        reportExtras.extraIncomes = incData.map(r => ({
+                            id: `sb-inc-${r.id}`,
+                            supabaseId: r.id,
+                            date: String(r.income_date || getTodayStr()).slice(0, 10),
+                            desc: r.description || '',
+                            usd: Number(r.amount_usd) || 0,
+                            khr: Number(r.amount_khr) || 0
+                        }));
+                        loaded = true;
+                    }
+
+                    // 4. ទាញចំណាយ (expenses)
+                    const { data: expData, error: expErr } = await supabaseClient
+                        .from('expenses')
+                        .select('*')
+                        .order('expense_date', { ascending: false });
+                    if (!expErr && Array.isArray(expData)) {
+                        reportExtras.expenses = expData.map(r => ({
+                            id: `sb-exp-${r.id}`,
+                            supabaseId: r.id,
+                            date: String(r.expense_date || getTodayStr()).slice(0, 10),
+                            category: r.category || '',
+                            supplier: r.supplier || '-',
+                            qty: Number(r.quantity) || 1,
+                            price: Number(r.unit_price) || 0,
+                            note: r.note || '-'
+                        }));
+                        loaded = true;
+                    }
+
+                    // 5. ទាញវត្តមានសិស្ស (student_attendance)
                     const { data: stuAttRows, error: stuAttErr } = await supabaseClient
                         .from('student_attendance')
                         .select('*');
-                    if (!stuAttErr && Array.isArray(stuAttRows) && stuAttRows.length > 0) {
+                    if (!stuAttErr && Array.isArray(stuAttRows)) {
                         const mapStuAtt = {};
                         stuAttRows.forEach(r => {
-                            const d = String(r.attendance_date || r.date || '').slice(0, 10);
+                            const d = String(r.attendance_date || '').slice(0, 10);
                             const sid = String(r.student_id || '');
                             if (!d || !sid) return;
                             if (!mapStuAtt[d]) mapStuAtt[d] = {};
                             mapStuAtt[d][sid] = normalizeAttendanceStatus(r.status);
                         });
                         managerData.studentAttendance = mapStuAtt;
+                        loaded = true;
                     }
 
+                    // 6. ទាញវត្តមានគ្រូ (teacher_attendance)
                     const { data: teaAttRows, error: teaAttErr } = await supabaseClient
                         .from('teacher_attendance')
                         .select('*');
-                    if (!teaAttErr && Array.isArray(teaAttRows) && teaAttRows.length > 0) {
+                    if (!teaAttErr && Array.isArray(teaAttRows)) {
                         const mapTeaAtt = {};
                         teaAttRows.forEach(r => {
-                            const d = String(r.attendance_date || r.date || '').slice(0, 10);
+                            const d = String(r.attendance_date || '').slice(0, 10);
                             const tid = String(r.teacher_id || '');
                             if (!d || !tid) return;
                             if (!mapTeaAtt[d]) mapTeaAtt[d] = {};
                             mapTeaAtt[d][tid] = normalizeAttendanceStatus(r.status);
                         });
                         managerData.teacherAttendance = mapTeaAtt;
+                        loaded = true;
                     }
+
+                    saveReportExtras();
                 } catch (e) {
                     console.error('Supabase report sync error:', e);
                 }
@@ -839,7 +876,7 @@
             if (notify) {
                 showToast(
                     loaded
-                        ? `បានទាញទិន្នន័យជោគជ័យ! (សិស្ស ${managerData.students.length} នាក់, គ្រូ ${managerData.teachers.length} នាក់)`
+                        ? `បានទាញទិន្នន័យជោគជ័យ! (សិស្ស ${managerData.students.length}, គ្រូ ${managerData.teachers.length}, ចំណូលបន្ថែម ${reportExtras.extraIncomes.length}, ចំណាយ ${reportExtras.expenses.length})`
                         : 'មិនទាន់មានទិន្នន័យក្នុង Supabase ឬ manager.html នៅឡើយទេ!',
                     loaded ? 'success' : 'warning'
                 );
@@ -959,22 +996,10 @@
             const totalUsd = baseUsd + fineUsd;
             const totalKhr = (baseUsd * rate) + fineKhr;
 
-            return {
-                enrollDate,
-                dueDate,
-                expiryDate,
-                baseUsd,
-                fineKhr,
-                lateDays,
-                fineUsd,
-                totalUsd,
-                totalKhr
-            };
+            return { enrollDate, dueDate, expiryDate, baseUsd, fineKhr, lateDays, fineUsd, totalUsd, totalKhr };
         }
 
-        // =========================================================================
-        // ១. RENDER តារាងបញ្ជីឈ្មោះសិស្ស
-        // =========================================================================
+        // ១. តារាងសិស្ស
         function renderSection1Students() {
             const search = (document.getElementById('sec1-search').value || '').trim().toLowerCase();
             const statusFilter = document.getElementById('sec1-status-filter').value;
@@ -991,10 +1016,7 @@
             const filtered = indexedStudents.filter(s => {
                 const enrollDate = s.enrollDate || getTodayStr();
                 if (!matchesDateFilter(enrollDate)) return false;
-
-                if (statusFilter !== 'ALL' && s.paymentStatus !== statusFilter) {
-                    return false;
-                }
+                if (statusFilter !== 'ALL' && s.paymentStatus !== statusFilter) return false;
                 if (search) {
                     const matchCode = s.omgCode.toLowerCase().includes(search);
                     const matchName = (s.name || '').toLowerCase().includes(search);
@@ -1010,9 +1032,7 @@
                 return;
             }
 
-            let sumFeeUsd = 0;
-            let sumFineKhr = 0;
-            let sumGrandUsd = 0;
+            let sumFeeUsd = 0, sumFineKhr = 0, sumGrandUsd = 0;
 
             tbody.innerHTML = filtered.map(s => {
                 const b = computeStudentBillingDetails(s);
@@ -1040,9 +1060,7 @@
                                 ? `<span class="font-bold text-rose-600">${formatKhr(b.fineKhr)}</span> <span class="text-[10px] text-slate-400">(${formatUsd(b.fineUsd)})</span>`
                                 : `<span class="text-slate-400">0 ៛</span>`}
                         </td>
-                        <td class="p-2.5 text-right font-extrabold text-emerald-700 bg-emerald-50/40 whitespace-nowrap">
-                            ${formatUsd(b.totalUsd)}
-                        </td>
+                        <td class="p-2.5 text-right font-extrabold text-emerald-700 bg-emerald-50/40 whitespace-nowrap">${formatUsd(b.totalUsd)}</td>
                         <td class="p-2.5 text-center whitespace-nowrap">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
                                 ${s.paymentStatus}
@@ -1063,9 +1081,7 @@
             `;
         }
 
-        // =========================================================================
-        // ២. RENDER តារាងបញ្ជីឈ្មោះគ្រូបង្រៀន
-        // =========================================================================
+        // ២. តារាងគ្រូបង្រៀន
         function renderSection2Teachers() {
             const statusFilter = document.getElementById('sec2-status-filter').value;
             const tbody = document.getElementById('sec2-tbody');
@@ -1077,18 +1093,8 @@
                 salaryStatus: normalizeSalaryStatus(t.salaryStatus)
             })).filter(t => {
                 let createdDate = t.createdAt || getTodayStr();
-                if (t.id && t.id.startsWith('t-')) {
-                    const ts = Number(t.id.split('-')[1]);
-                    if (!isNaN(ts) && ts > 1000000000000) {
-                        const d = new Date(ts);
-                        createdDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                    }
-                }
                 if (!matchesDateFilter(createdDate)) return false;
-
-                if (statusFilter !== 'ALL' && t.salaryStatus !== statusFilter) {
-                    return false;
-                }
+                if (statusFilter !== 'ALL' && t.salaryStatus !== statusFilter) return false;
                 return true;
             });
 
@@ -1107,10 +1113,7 @@
                 const net = Math.max(0, base + bonus - deduct);
                 const isPaid = t.salaryStatus === 'Salary Paid';
 
-                sumBase += base;
-                sumBonus += bonus;
-                sumDeduct += deduct;
-                sumNet += net;
+                sumBase += base; sumBonus += bonus; sumDeduct += deduct; sumNet += net;
 
                 return `
                     <tr class="hover:bg-slate-50">
@@ -1143,9 +1146,7 @@
             `;
         }
 
-        // =========================================================================
-        // ៣. RENDER តារាងប្រាក់ចំណូលសរុប
-        // =========================================================================
+        // ៣. តារាងប្រាក់ចំណូលសរុប (បញ្ចូល និងលុបផ្ទាល់ចូល Supabase)
         async function handleAddExtraIncome(e) {
             e.preventDefault();
             const date = document.getElementById('inc-date').value || getTodayStr();
@@ -1156,41 +1157,62 @@
 
             const newItem = {
                 id: 'inc-' + Date.now(),
+                supabaseId: null,
                 date,
                 desc,
                 usd,
                 khr
             };
-            reportExtras.extraIncomes.push(newItem);
+
             if (supabaseClient) {
                 try {
-                    await supabaseClient.from('extra_incomes').insert([{
-                        income_date: date,
-                        description: desc,
-                        amount_usd: usd,
-                        amount_khr: khr
-                    }]);
-                } catch (err) {}
+                    const { data, error } = await supabaseClient
+                        .from('extra_incomes')
+                        .insert([{
+                            income_date: date,
+                            description: desc,
+                            amount_usd: usd,
+                            amount_khr: khr
+                        }])
+                        .select()
+                        .single();
+                    if (!error && data) {
+                        newItem.id = `sb-inc-${data.id}`;
+                        newItem.supabaseId = data.id;
+                    }
+                } catch (err) {
+                    console.error('Insert extra_incomes error:', err);
+                }
             }
+
+            reportExtras.extraIncomes.unshift(newItem);
             saveReportExtras();
             document.getElementById('inc-desc').value = '';
             document.getElementById('inc-usd').value = '0';
             document.getElementById('inc-khr').value = '0';
             renderSection3Income();
-            showToast('បានបន្ថែមប្រាក់ចំណូលរួចរាល់!');
+            showToast('បានរក្សាទុកប្រាក់ចំណូលចូល Supabase រួចរាល់!');
         }
 
-        function deleteExtraIncome(id) {
+        async function deleteExtraIncome(id) {
+            const target = reportExtras.extraIncomes.find(i => i.id === id);
+            if (supabaseClient && target?.supabaseId) {
+                try {
+                    await supabaseClient.from('extra_incomes').delete().eq('id', target.supabaseId);
+                } catch (err) {
+                    console.error('Delete extra_incomes error:', err);
+                }
+            }
             reportExtras.extraIncomes = reportExtras.extraIncomes.filter(i => i.id !== id);
             saveReportExtras();
             renderSection3Income();
+            showToast('បានលុបប្រាក់ចំណូលចេញពី Supabase!');
         }
 
         function renderSection3Income() {
             const tbody = document.getElementById('sec3-tbody');
             const tfoot = document.getElementById('sec3-tfoot');
             const rate = getExchangeRate();
-
             const rows = [];
 
             managerData.students.forEach((s, idx) => {
@@ -1202,7 +1224,7 @@
                             id: s.id,
                             date: b.enrollDate,
                             desc: `Tuition Fee: ${s.name} (${code} - Grade ${s.className})`,
-                            source: 'Supabase / Manager',
+                            source: 'Supabase / Students',
                             usd: b.baseUsd,
                             khr: b.fineKhr,
                             isManual: false
@@ -1217,7 +1239,7 @@
                         id: item.id,
                         date: item.date,
                         desc: item.desc,
-                        source: 'Manual Entry',
+                        source: item.supabaseId ? 'Supabase / Extra' : 'Local Entry',
                         usd: Number(item.usd) || 0,
                         khr: Number(item.khr) || 0,
                         isManual: true
@@ -1235,9 +1257,7 @@
 
             tbody.innerHTML = rows.map((r, i) => {
                 const combinedUsd = r.usd + (r.khr / rate);
-                sumUsd += r.usd;
-                sumKhr += r.khr;
-                sumCombinedUsd += combinedUsd;
+                sumUsd += r.usd; sumKhr += r.khr; sumCombinedUsd += combinedUsd;
 
                 return `
                     <tr class="hover:bg-slate-50">
@@ -1270,9 +1290,7 @@
             `;
         }
 
-        // =========================================================================
-        // ៤. RENDER តារាងប្រាក់ចំណាយសរុប
-        // =========================================================================
+        // ៤. តារាងប្រាក់ចំណាយសរុប (បញ្ចូល និងលុបផ្ទាល់ចូល Supabase)
         async function handleAddExpense(e) {
             e.preventDefault();
             const date = document.getElementById('exp-date').value || getTodayStr();
@@ -1285,6 +1303,7 @@
 
             const newExp = {
                 id: 'exp-' + Date.now(),
+                supabaseId: null,
                 date,
                 category,
                 supplier,
@@ -1292,20 +1311,32 @@
                 price,
                 note
             };
-            reportExtras.expenses.push(newExp);
+
             if (supabaseClient) {
                 try {
-                    await supabaseClient.from('expenses').insert([{
-                        expense_date: date,
-                        category,
-                        supplier,
-                        quantity: qty,
-                        unit_price: price,
-                        total_amount: qty * price,
-                        note
-                    }]);
-                } catch (err) {}
+                    const { data, error } = await supabaseClient
+                        .from('expenses')
+                        .insert([{
+                            expense_date: date,
+                            category,
+                            supplier,
+                            quantity: qty,
+                            unit_price: price,
+                            total_amount: qty * price,
+                            note
+                        }])
+                        .select()
+                        .single();
+                    if (!error && data) {
+                        newExp.id = `sb-exp-${data.id}`;
+                        newExp.supabaseId = data.id;
+                    }
+                } catch (err) {
+                    console.error('Insert expenses error:', err);
+                }
             }
+
+            reportExtras.expenses.unshift(newExp);
             saveReportExtras();
             document.getElementById('exp-category').value = '';
             document.getElementById('exp-supplier').value = '';
@@ -1313,30 +1344,31 @@
             document.getElementById('exp-price').value = '0';
             document.getElementById('exp-note').value = '';
             renderSection4Expense();
-            showToast('បានបន្ថែមប្រាក់ចំណាយរួចរាល់!');
+            showToast('បានរក្សាទុកប្រាក់ចំណាយចូល Supabase រួចរាល់!');
         }
 
-        function deleteExpense(id) {
+        async function deleteExpense(id) {
+            const target = reportExtras.expenses.find(x => x.id === id);
+            if (supabaseClient && target?.supabaseId) {
+                try {
+                    await supabaseClient.from('expenses').delete().eq('id', target.supabaseId);
+                } catch (err) {
+                    console.error('Delete expenses error:', err);
+                }
+            }
             reportExtras.expenses = reportExtras.expenses.filter(x => x.id !== id);
             saveReportExtras();
             renderSection4Expense();
+            showToast('បានលុបប្រាក់ចំណាយចេញពី Supabase!');
         }
 
         function renderSection4Expense() {
             const tbody = document.getElementById('sec4-tbody');
             const tfoot = document.getElementById('sec4-tfoot');
-
             const rows = [];
 
             managerData.teachers.forEach(t => {
                 let createdDate = t.createdAt || getTodayStr();
-                if (t.id && t.id.startsWith('t-')) {
-                    const ts = Number(t.id.split('-')[1]);
-                    if (!isNaN(ts) && ts > 1000000000000) {
-                        const d = new Date(ts);
-                        createdDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                    }
-                }
                 if (matchesDateFilter(createdDate)) {
                     const netSalary = Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0));
                     rows.push({
@@ -1407,9 +1439,7 @@
             `;
         }
 
-        // =========================================================================
-        // ៥. RENDER តារាងចំណូលប្រចាំថ្ងៃ
-        // =========================================================================
+        // ៥. តារាងចំណូលប្រចាំថ្ងៃ
         function renderSection5DailyIncome() {
             const selectedDay = document.getElementById('sec5-daily-date').value || getTodayStr();
             const tbody = document.getElementById('sec5-tbody');
@@ -1437,9 +1467,7 @@
 
             tbody.innerHTML = paidToday.map((s, i) => {
                 const b = computeStudentBillingDetails(s);
-                sumKhr += b.fineKhr;
-                sumUsd += b.baseUsd;
-                sumTotalUsd += b.totalUsd;
+                sumKhr += b.fineKhr; sumUsd += b.baseUsd; sumTotalUsd += b.totalUsd;
 
                 return `
                     <tr class="hover:bg-slate-50">
@@ -1467,9 +1495,7 @@
             `;
         }
 
-        // =========================================================================
-        // ៦. RENDER តារាងសរុបវត្តមានសិស្ស
-        // =========================================================================
+        // ៦. តារាងសរុបវត្តមានសិស្ស
         function handleAddManualStuAtt(e) {
             e.preventDefault();
             const date = document.getElementById('matt-stu-date').value || getTodayStr();
@@ -1480,10 +1506,7 @@
             const excused = parseInt(document.getElementById('matt-stu-excused').value, 10) || 0;
             const absent = parseInt(document.getElementById('matt-stu-absent').value, 10) || 0;
 
-            reportExtras.manualStuAtt.push({
-                id: 'mstu-' + Date.now(),
-                date, label, present, late, early, excused, absent
-            });
+            reportExtras.manualStuAtt.push({ id: 'mstu-' + Date.now(), date, label, present, late, early, excused, absent });
             saveReportExtras();
             renderSection6StudentAttendance();
             showToast('បានបំពេញទិន្នន័យវត្តមានសិស្សបន្ថែម!');
@@ -1504,30 +1527,19 @@
                 if (!matchesDateFilter(date)) return;
                 let present = 0, late = 0, early = 0, excused = 0, absent = 0;
 
-                if (managerData.students.length > 0) {
-                    managerData.students.forEach(s => {
-                        const st = normalizeAttendanceStatus(dayMap[s.id] || 'Present');
-                        if (st === 'Present') present++;
-                        else if (st === 'Late') late++;
-                        else if (st === 'Early Leave') early++;
-                        else if (st === 'Excused') excused++;
-                        else if (st === 'Absent') absent++;
-                    });
-                } else {
-                    Object.values(dayMap).forEach(rawSt => {
-                        const st = normalizeAttendanceStatus(rawSt);
-                        if (st === 'Present') present++;
-                        else if (st === 'Late') late++;
-                        else if (st === 'Early Leave') early++;
-                        else if (st === 'Excused') excused++;
-                        else if (st === 'Absent') absent++;
-                    });
-                }
+                Object.values(dayMap).forEach(rawSt => {
+                    const st = normalizeAttendanceStatus(rawSt);
+                    if (st === 'Present') present++;
+                    else if (st === 'Late') late++;
+                    else if (st === 'Early Leave') early++;
+                    else if (st === 'Excused') excused++;
+                    else if (st === 'Absent') absent++;
+                });
 
                 rows.push({
                     id: 'mgr-' + date,
                     date,
-                    label: 'All Grades (Manager)',
+                    label: 'All Grades (Supabase)',
                     present, late, early, excused, absent,
                     isManual: false
                 });
@@ -1535,11 +1547,7 @@
 
             reportExtras.manualStuAtt.forEach(item => {
                 if (matchesDateFilter(item.date)) {
-                    rows.push({
-                        ...item,
-                        label: `${item.label} (Manual)`,
-                        isManual: true
-                    });
+                    rows.push({ ...item, label: `${item.label} (Manual)`, isManual: true });
                 }
             });
 
@@ -1589,9 +1597,7 @@
             `;
         }
 
-        // =========================================================================
-        // ៧. RENDER តារាងសរុបវត្តមានគ្រូបង្រៀន
-        // =========================================================================
+        // ៧. តារាងសរុបវត្តមានគ្រូបង្រៀន
         function handleAddManualTeaAtt(e) {
             e.preventDefault();
             const date = document.getElementById('matt-tea-date').value || getTodayStr();
@@ -1602,10 +1608,7 @@
             const excused = parseInt(document.getElementById('matt-tea-excused').value, 10) || 0;
             const absent = parseInt(document.getElementById('matt-tea-absent').value, 10) || 0;
 
-            reportExtras.manualTeaAtt.push({
-                id: 'mtea-' + Date.now(),
-                date, label, present, late, early, excused, absent
-            });
+            reportExtras.manualTeaAtt.push({ id: 'mtea-' + Date.now(), date, label, present, late, early, excused, absent });
             saveReportExtras();
             renderSection7TeacherAttendance();
             showToast('បានបំពេញទិន្នន័យវត្តមានគ្រូបន្ថែម!');
@@ -1626,30 +1629,19 @@
                 if (!matchesDateFilter(date)) return;
                 let present = 0, late = 0, early = 0, excused = 0, absent = 0;
 
-                if (managerData.teachers.length > 0) {
-                    managerData.teachers.forEach(t => {
-                        const st = normalizeAttendanceStatus(dayMap[t.id] || 'Present');
-                        if (st === 'Present') present++;
-                        else if (st === 'Late') late++;
-                        else if (st === 'Early Leave') early++;
-                        else if (st === 'Excused') excused++;
-                        else if (st === 'Absent') absent++;
-                    });
-                } else {
-                    Object.values(dayMap).forEach(rawSt => {
-                        const st = normalizeAttendanceStatus(rawSt);
-                        if (st === 'Present') present++;
-                        else if (st === 'Late') late++;
-                        else if (st === 'Early Leave') early++;
-                        else if (st === 'Excused') excused++;
-                        else if (st === 'Absent') absent++;
-                    });
-                }
+                Object.values(dayMap).forEach(rawSt => {
+                    const st = normalizeAttendanceStatus(rawSt);
+                    if (st === 'Present') present++;
+                    else if (st === 'Late') late++;
+                    else if (st === 'Early Leave') early++;
+                    else if (st === 'Excused') excused++;
+                    else if (st === 'Absent') absent++;
+                });
 
                 rows.push({
                     id: 'mgr-t-' + date,
                     date,
-                    label: 'All Teachers (Manager)',
+                    label: 'All Teachers (Supabase)',
                     present, late, early, excused, absent,
                     isManual: false
                 });
@@ -1657,11 +1649,7 @@
 
             reportExtras.manualTeaAtt.forEach(item => {
                 if (matchesDateFilter(item.date)) {
-                    rows.push({
-                        ...item,
-                        label: `${item.label} (Manual)`,
-                        isManual: true
-                    });
+                    rows.push({ ...item, label: `${item.label} (Manual)`, isManual: true });
                 }
             });
 
@@ -1722,7 +1710,6 @@
             renderSection7TeacherAttendance();
         }
 
-        // ទាញយករបាយការណ៍ជា Excel ដោយប្រើឈ្មោះ Column ជាភាសាអង់គ្លេសដូច CSV / Supabase
         function exportAllReportsToExcel() {
             const wb = XLSX.utils.book_new();
 
@@ -1759,14 +1746,23 @@
             }));
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s2), 'Teachers');
 
+            const s3 = reportExtras.extraIncomes.map((i, idx) => ({
+                'no': idx + 1,
+                'income_date': i.date,
+                'description': i.desc,
+                'amount_usd': i.usd,
+                'amount_khr': i.khr
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s3), 'ExtraIncomes');
+
             const s4 = reportExtras.expenses.map((e, idx) => ({
                 'no': idx + 1,
-                'date': e.date,
+                'expense_date': e.date,
                 'category': e.category,
                 'supplier': e.supplier,
-                'qty': e.qty,
+                'quantity': e.qty,
                 'unit_price': e.price,
-                'total': e.qty * e.price,
+                'total_amount': e.qty * e.price,
                 'note': e.note
             }));
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s4), 'Expenses');
@@ -1788,8 +1784,7 @@
             document.getElementById('matt-stu-date').value = today;
             document.getElementById('matt-tea-date').value = today;
 
-            const yearSelects = ['filter-year', 'filter-sem-year'];
-            yearSelects.forEach(id => {
+            ['filter-year', 'filter-sem-year'].forEach(id => {
                 const el = document.getElementById(id);
                 for (let y = currentYear - 2; y <= currentYear + 4; y++) {
                     const opt = document.createElement('option');
