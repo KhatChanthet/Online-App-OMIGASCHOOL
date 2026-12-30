@@ -94,7 +94,7 @@
                 <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-900 via-indigo-800 to-sky-700 bg-clip-text text-transparent">
                     OMIGA SCHOOL
                 </h1>
-                <p class="text-sm text-slate-500 mt-1">ចូលប្រើប្រាស់តាមកម្រិតថ្នាក់ (ទី៧ – ទី១២) • Supabase + Local Cache</p>
+                <p class="text-sm text-slate-500 mt-1">ចូលប្រើប្រាស់តាមកម្រិតថ្នាក់ (ទី៧ – ទី១២) • Supabase Cloud Only</p>
             </div>
 
             <form id="teacher-login-form" onsubmit="handleTeacherLogin(event)" class="space-y-3.5">
@@ -158,7 +158,7 @@
 
                 <div class="flex items-center justify-between text-xs px-1 pt-0.5">
                     <span id="login-db-status" class="inline-flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Supabase + Local Sync
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Supabase Only (No Local DB)
                     </span>
                     <span class="inline-flex items-center gap-1 text-slate-500 font-semibold">
                         <i class="fas fa-shield-alt text-amber-600"></i> Teacher Access
@@ -194,7 +194,7 @@
                             <span id="active-semester-badge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-slate-950">Semester 1</span>
                         </div>
                         <p class="text-[11px] text-indigo-200">
-                            Teacher: <strong class="t-user-label text-white">Teacher</strong> • <span id="sync-mode-label">Supabase Cloud</span>
+                            Teacher: <strong class="t-user-label text-white">Teacher</strong> • <span id="sync-mode-label">Supabase Cloud Only</span>
                         </p>
                     </div>
                 </div>
@@ -636,7 +636,6 @@
             <!-- FEATURE 4 (MENU 6): Data Entry, External Paste/Entry, Upload CSV/Excel & Clear -->
             <div id="menu-6" class="menu-section hidden space-y-5">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <!-- Upload CSV / Excel -->
                     <div class="model-card p-5 space-y-4 border-t-4 border-emerald-500">
                         <div>
                             <h2 class="text-base font-extrabold text-navy flex items-center gap-2">
@@ -676,7 +675,6 @@
                         </div>
                     </div>
 
-                    <!-- Supabase Status + External Input Capture + Clear Button -->
                     <div class="model-card p-5 space-y-4 border-t-4 border-indigo-600">
                         <div class="flex items-start justify-between gap-2">
                             <div>
@@ -724,7 +722,6 @@
                     </div>
                 </div>
 
-                <!-- Direct Manual Entry Forms with Clear Buttons -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <form id="manual-student-form" onsubmit="handleAddStudentSubmit(event)" class="model-card p-5 space-y-3">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -757,7 +754,7 @@
                             </div>
                         </div>
                         <button type="submit" class="w-full py-2.5 rounded-full bg-navy hover:bg-navy-dark text-white text-xs font-bold shadow transition">
-                            <i class="fas fa-save mr-1"></i> រក្សាទុកសិស្ស
+                            <i class="fas fa-save mr-1"></i> រក្សាទុកសិស្សទៅ Supabase
                         </button>
                     </form>
 
@@ -792,12 +789,11 @@
                             </div>
                         </div>
                         <button type="submit" class="w-full py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition">
-                            <i class="fas fa-save mr-1"></i> រក្សាទុកគ្រូបង្រៀន
+                            <i class="fas fa-save mr-1"></i> រក្សាទុកគ្រូបង្រៀនទៅ Supabase
                         </button>
                     </form>
                 </div>
 
-                <!-- Aligned Lists with Clear Search Buttons -->
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
                     <div class="model-card p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -875,7 +871,7 @@
     </section>
 
     <script>
-        const SUPABASE_URL = "https://nevbkkuavtvaycuhzzm.supabase.co";
+        const SUPABASE_URL = "https://nevbkkuavtvaycquhzzm.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_OsIpZVr1ahpu2WoXYazSUA_51cBjNWB";
         const hasValidSupabaseUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL);
         const supabaseClient = (window.supabase && hasValidSupabaseUrl)
@@ -883,7 +879,6 @@
             : null;
 
         const TEACHER_SESSION_KEY = 'OMIGA_TEACHER_SESSION_V1';
-        const LOCAL_CACHE_KEY = 'OMIGA_TEACHER_LOCAL_CACHE_V1';
 
         const GRADE_LEVELS = ['7', '8', '9', '10', '11', '12'];
         const GRADE_LABELS = {
@@ -980,6 +975,13 @@
             return '';
         }
 
+        function requireSupabaseClient() {
+            if (!supabaseClient) {
+                throw new Error('មិនបានភ្ជាប់ Supabase Client ទេ (សូមពិនិត្យ URL និង Key)');
+            }
+            return supabaseClient;
+        }
+
         let sharedData = {
             classes: [...STANDARD_CLASSES],
             subjects: [...DEFAULT_SUBJECTS],
@@ -999,34 +1001,11 @@
             openGradeDropdown: null
         };
 
-        function saveLocalCache() {
-            try {
-                localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(sharedData));
-            } catch (e) {}
-        }
-
-        function loadLocalCache() {
-            try {
-                const raw = localStorage.getItem(LOCAL_CACHE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    sharedData = {
-                        classes: Array.isArray(parsed.classes) && parsed.classes.length ? parsed.classes : [...STANDARD_CLASSES],
-                        subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS],
-                        students: Array.isArray(parsed.students) ? parsed.students : [],
-                        teachers: Array.isArray(parsed.teachers) ? parsed.teachers.map(t => ({ ...t, phoneNumber: t.phoneNumber || t.phone_number || '' })) : [],
-                        studentAttendance: parsed.studentAttendance && typeof parsed.studentAttendance === 'object' ? parsed.studentAttendance : {},
-                        teacherAttendance: parsed.teacherAttendance && typeof parsed.teacherAttendance === 'object' ? parsed.teacherAttendance : {}
-                    };
-                }
-            } catch (e) {}
-        }
-
-        function setSyncBadge(modeText, isOffline = false) {
+        function setSyncBadge(modeText, isError = false) {
             const el = document.getElementById('sync-mode-label');
             if (el) {
                 el.textContent = modeText;
-                el.className = isOffline ? 'text-amber-300 font-semibold' : 'text-indigo-200';
+                el.className = isError ? 'text-rose-300 font-bold' : 'text-emerald-300 font-semibold';
             }
         }
 
@@ -1073,108 +1052,113 @@
         }
 
         async function upsertStudentScoresToSupabase(stu) {
-            saveLocalCache();
-            if (!supabaseClient || !stu || stu.supabaseId === undefined || stu.supabaseId === null) return;
-            try {
-                const { error } = await supabaseClient
-                    .from('students')
-                    .update({
-                        scores: stu.scores && typeof stu.scores === 'object' ? stu.scores : {},
-                        subject_scores: stu.subjectScores && typeof stu.subjectScores === 'object' ? stu.subjectScores : {}
-                    })
-                    .eq('id', stu.supabaseId);
-                if (error) showToastMessage('Supabase: ' + error.message, 'warning');
-            } catch (err) {
-                setSyncBadge('Local Cache (Supabase Failed to fetch)', true);
+            if (!stu || stu.supabaseId === undefined || stu.supabaseId === null) {
+                showToastMessage('សិស្សនេះមិនទាន់មាន ID ពី Supabase ទេ', 'error');
+                return;
             }
+            const client = requireSupabaseClient();
+            const { error } = await client
+                .from('students')
+                .update({
+                    scores: stu.scores && typeof stu.scores === 'object' ? stu.scores : {},
+                    subject_scores: stu.subjectScores && typeof stu.subjectScores === 'object' ? stu.subjectScores : {}
+                })
+                .eq('id', stu.supabaseId);
+            if (error) {
+                setSyncBadge('Supabase Update Error', true);
+                showToastMessage('រក្សាទុកពិន្ទុមិនបាន: ' + error.message, 'error');
+                throw error;
+            }
+            setSyncBadge('Supabase Cloud Only');
         }
 
         async function saveStudentAttendanceToSupabase(dateStr, studentId, className, status) {
-            saveLocalCache();
-            if (!supabaseClient || !dateStr || !studentId) return;
-            try {
-                const { error } = await supabaseClient
-                    .from('student_attendance')
-                    .upsert({
-                        attendance_date: dateStr,
-                        student_id: String(studentId),
-                        class_name: className || '7A',
-                        status: normalizeAttendanceStatus(status),
-                        recorded_by: teacherSession.teacherName || 'Teacher',
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: 'attendance_date,student_id' });
-                if (error) showToastMessage('Supabase: ' + error.message, 'warning');
-            } catch (err) {
-                setSyncBadge('Local Cache (Supabase Failed to fetch)', true);
+            const client = requireSupabaseClient();
+            const { error } = await client
+                .from('student_attendance')
+                .upsert({
+                    attendance_date: dateStr,
+                    student_id: String(studentId),
+                    class_name: className || '7A',
+                    status: normalizeAttendanceStatus(status),
+                    recorded_by: teacherSession.teacherName || 'Teacher',
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'attendance_date,student_id' });
+            if (error) {
+                setSyncBadge('Supabase Attendance Error', true);
+                showToastMessage('រក្សាទុកវត្តមានសិស្សមិនបាន: ' + error.message, 'error');
+                throw error;
             }
+            setSyncBadge('Supabase Cloud Only');
         }
 
         async function saveBulkStudentAttendanceToSupabase(dateStr, records) {
-            saveLocalCache();
-            if (!supabaseClient || !dateStr || !Array.isArray(records) || !records.length) return;
-            try {
-                const payload = records.map(r => ({
-                    attendance_date: dateStr,
-                    student_id: String(r.studentId),
-                    class_name: r.className || '7A',
-                    status: normalizeAttendanceStatus(r.status),
-                    recorded_by: teacherSession.teacherName || 'Teacher',
-                    updated_at: new Date().toISOString()
-                }));
-                const { error } = await supabaseClient
-                    .from('student_attendance')
-                    .upsert(payload, { onConflict: 'attendance_date,student_id' });
-                if (error) showToastMessage('Supabase: ' + error.message, 'warning');
-            } catch (err) {
-                setSyncBadge('Local Cache (Supabase Failed to fetch)', true);
+            if (!dateStr || !Array.isArray(records) || !records.length) return;
+            const client = requireSupabaseClient();
+            const payload = records.map(r => ({
+                attendance_date: dateStr,
+                student_id: String(r.studentId),
+                class_name: r.className || '7A',
+                status: normalizeAttendanceStatus(r.status),
+                recorded_by: teacherSession.teacherName || 'Teacher',
+                updated_at: new Date().toISOString()
+            }));
+            const { error } = await client
+                .from('student_attendance')
+                .upsert(payload, { onConflict: 'attendance_date,student_id' });
+            if (error) {
+                setSyncBadge('Supabase Attendance Error', true);
+                showToastMessage('រក្សាទុកវត្តមានរួមមិនបាន: ' + error.message, 'error');
+                throw error;
             }
+            setSyncBadge('Supabase Cloud Only');
         }
 
         async function saveTeacherAttendanceToSupabase(dateStr, teacherId, status) {
-            saveLocalCache();
-            if (!supabaseClient || !dateStr || !teacherId) return;
-            try {
-                const { error } = await supabaseClient
-                    .from('teacher_attendance')
-                    .upsert({
-                        attendance_date: dateStr,
-                        teacher_id: String(teacherId),
-                        status: normalizeAttendanceStatus(status),
-                        recorded_by: teacherSession.teacherName || 'Teacher',
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: 'attendance_date,teacher_id' });
-                if (error) showToastMessage('Supabase: ' + error.message, 'warning');
-            } catch (err) {
-                setSyncBadge('Local Cache (Supabase Failed to fetch)', true);
+            const client = requireSupabaseClient();
+            const { error } = await client
+                .from('teacher_attendance')
+                .upsert({
+                    attendance_date: dateStr,
+                    teacher_id: String(teacherId),
+                    status: normalizeAttendanceStatus(status),
+                    recorded_by: teacherSession.teacherName || 'Teacher',
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'attendance_date,teacher_id' });
+            if (error) {
+                setSyncBadge('Supabase Attendance Error', true);
+                showToastMessage('រក្សាទុកវត្តមានគ្រូមិនបាន: ' + error.message, 'error');
+                throw error;
             }
+            setSyncBadge('Supabase Cloud Only');
         }
 
         async function saveBulkTeacherAttendanceToSupabase(dateStr, records) {
-            saveLocalCache();
-            if (!supabaseClient || !dateStr || !Array.isArray(records) || !records.length) return;
-            try {
-                const payload = records.map(r => ({
-                    attendance_date: dateStr,
-                    teacher_id: String(r.teacherId),
-                    status: normalizeAttendanceStatus(r.status),
-                    recorded_by: teacherSession.teacherName || 'Teacher',
-                    updated_at: new Date().toISOString()
-                }));
-                const { error } = await supabaseClient
-                    .from('teacher_attendance')
-                    .upsert(payload, { onConflict: 'attendance_date,teacher_id' });
-                if (error) showToastMessage('Supabase: ' + error.message, 'warning');
-            } catch (err) {
-                setSyncBadge('Local Cache (Supabase Failed to fetch)', true);
+            if (!dateStr || !Array.isArray(records) || !records.length) return;
+            const client = requireSupabaseClient();
+            const payload = records.map(r => ({
+                attendance_date: dateStr,
+                teacher_id: String(r.teacherId),
+                status: normalizeAttendanceStatus(r.status),
+                recorded_by: teacherSession.teacherName || 'Teacher',
+                updated_at: new Date().toISOString()
+            }));
+            const { error } = await client
+                .from('teacher_attendance')
+                .upsert(payload, { onConflict: 'attendance_date,teacher_id' });
+            if (error) {
+                setSyncBadge('Supabase Attendance Error', true);
+                showToastMessage('រក្សាទុកវត្តមានគ្រូរួមមិនបាន: ' + error.message, 'error');
+                throw error;
             }
+            setSyncBadge('Supabase Cloud Only');
         }
 
         async function syncFromSupabase(notify = false) {
-            loadLocalCache();
             if (!supabaseClient) {
-                setSyncBadge('Local Cache Mode', true);
-                if (notify) showToastMessage('កំពុងប្រើទិន្នន័យក្នុងម៉ាស៊ីន (Local Cache)', 'info');
-                return;
+                setSyncBadge('Supabase Not Configured', true);
+                if (notify) showToastMessage('មិនបានភ្ជាប់ Supabase Client ទេ!', 'error');
+                return false;
             }
             try {
                 const [settingsRes, stuRes, teaRes, stuAttRes, teaAttRes] = await Promise.all([
@@ -1185,8 +1169,13 @@
                     supabaseClient.from('teacher_attendance').select('*')
                 ]);
 
-                let classesList = [...sharedData.classes];
-                let subjectsList = [...sharedData.subjects];
+                if (stuRes.error) throw stuRes.error;
+                if (teaRes.error) throw teaRes.error;
+                if (stuAttRes.error) throw stuAttRes.error;
+                if (teaAttRes.error) throw teaAttRes.error;
+
+                let classesList = [...STANDARD_CLASSES];
+                let subjectsList = [...DEFAULT_SUBJECTS];
 
                 if (!settingsRes.error && settingsRes.data) {
                     const parsedClasses = safeJsonParse(settingsRes.data.classes, []);
@@ -1199,48 +1188,34 @@
                     }
                 }
 
-                let studentsList = sharedData.students;
-                if (!stuRes.error && Array.isArray(stuRes.data)) {
-                    const sortedStu = [...stuRes.data].sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-                    studentsList = sortedStu.map(mapSupabaseRowToTeacherStudent);
-                    studentsList.forEach(s => {
-                        if (s.className && !classesList.includes(s.className)) {
-                            classesList.push(s.className);
-                        }
-                    });
-                }
+                const sortedStu = [...(stuRes.data || [])].sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+                const studentsList = sortedStu.map(mapSupabaseRowToTeacherStudent);
+                studentsList.forEach(s => {
+                    if (s.className && !classesList.includes(s.className)) {
+                        classesList.push(s.className);
+                    }
+                });
 
-                let teachersList = sharedData.teachers;
-                if (!teaRes.error && Array.isArray(teaRes.data)) {
-                    const sortedTea = [...teaRes.data].sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-                    teachersList = sortedTea.map(mapSupabaseRowToTeacher);
-                }
+                const sortedTea = [...(teaRes.data || [])].sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+                const teachersList = sortedTea.map(mapSupabaseRowToTeacher);
 
-                const stuAttMap = { ...sharedData.studentAttendance };
-                if (!stuAttRes.error && Array.isArray(stuAttRes.data)) {
-                    const freshMap = {};
-                    stuAttRes.data.forEach(row => {
-                        const d = String(row.attendance_date || '').slice(0, 10);
-                        const sid = String(row.student_id || '');
-                        if (!d || !sid) return;
-                        if (!freshMap[d]) freshMap[d] = {};
-                        freshMap[d][sid] = normalizeAttendanceStatus(row.status);
-                    });
-                    if (Object.keys(freshMap).length) Object.assign(stuAttMap, freshMap);
-                }
+                const stuAttMap = {};
+                (stuAttRes.data || []).forEach(row => {
+                    const d = String(row.attendance_date || '').slice(0, 10);
+                    const sid = String(row.student_id || '');
+                    if (!d || !sid) return;
+                    if (!stuAttMap[d]) stuAttMap[d] = {};
+                    stuAttMap[d][sid] = normalizeAttendanceStatus(row.status);
+                });
 
-                const teaAttMap = { ...sharedData.teacherAttendance };
-                if (!teaAttRes.error && Array.isArray(teaAttRes.data)) {
-                    const freshTeaMap = {};
-                    teaAttRes.data.forEach(row => {
-                        const d = String(row.attendance_date || '').slice(0, 10);
-                        const tid = String(row.teacher_id || '');
-                        if (!d || !tid) return;
-                        if (!freshTeaMap[d]) freshTeaMap[d] = {};
-                        freshTeaMap[d][tid] = normalizeAttendanceStatus(row.status);
-                    });
-                    if (Object.keys(freshTeaMap).length) Object.assign(teaAttMap, freshTeaMap);
-                }
+                const teaAttMap = {};
+                (teaAttRes.data || []).forEach(row => {
+                    const d = String(row.attendance_date || '').slice(0, 10);
+                    const tid = String(row.teacher_id || '');
+                    if (!d || !tid) return;
+                    if (!teaAttMap[d]) teaAttMap[d] = {};
+                    teaAttMap[d][tid] = normalizeAttendanceStatus(row.status);
+                });
 
                 sharedData = {
                     classes: classesList,
@@ -1250,8 +1225,8 @@
                     studentAttendance: stuAttMap,
                     teacherAttendance: teaAttMap
                 };
-                saveLocalCache();
-                setSyncBadge('Supabase Cloud Connected');
+
+                setSyncBadge('Supabase Cloud Only');
 
                 if (teacherSession.teacherName) {
                     populateClassSelects();
@@ -1261,19 +1236,15 @@
                 }
 
                 if (notify) {
-                    showToastMessage(`ទាញទិន្នន័យជោគជ័យ! (សិស្ស ${studentsList.length}, គ្រូ ${teachersList.length})`, 'success');
+                    showToastMessage(`ទាញពី Supabase ជោគជ័យ! (សិស្ស ${studentsList.length}, គ្រូ ${teachersList.length})`, 'success');
                 }
+                return true;
             } catch (err) {
-                setSyncBadge('Local Cache (Supabase Failed to fetch)', true);
-                if (teacherSession.teacherName) {
-                    populateClassSelects();
-                    renderGradeDropdownBar();
-                    updateTeacherDashboardStats();
-                    if (teacherSession.activeForm === 3) renderActiveMenu();
-                }
+                setSyncBadge('Supabase Disconnected', true);
                 if (notify) {
-                    showToastMessage(`មិនអាចភ្ជាប់ Supabase (${err.message || 'Failed to fetch'}) — កំពុងបង្ហាញទិន្នន័យ Local Cache (${sharedData.students.length} សិស្ស, ${sharedData.teachers.length} គ្រូ)`, 'warning');
+                    showToastMessage('មិនអាចទាញទិន្នន័យពី Supabase បានទេ: ' + (err.message || err), 'error');
                 }
+                return false;
             }
         }
 
@@ -1329,13 +1300,17 @@
             teacherSession.assignedSubClass = subClass;
             saveTeacherSession();
 
-            await syncFromSupabase(false);
+            const ok = await syncFromSupabase(false);
             initTeacherUI();
             showTeacherForm(2);
             const label = grade === 'ALL'
                 ? 'All Grades'
                 : (subClass === 'ALL' ? GRADE_LABELS[grade] : `${GRADE_LABELS[grade]} (${subClass})`);
-            showToastMessage(`សូមស្វាគមន៍ ${name} — ${label}!`, 'success');
+            if (ok) {
+                showToastMessage(`សូមស្វាគមន៍ ${name} — ${label}!`, 'success');
+            } else {
+                showToastMessage('ចូលបាន ប៉ុន្តែមិនអាចភ្ជាប់ Supabase ទេ — សូមពិនិត្យ URL/Key និង RLS', 'warning');
+            }
         }
 
         function logoutTeacher() {
@@ -1689,29 +1664,32 @@
             const stu = sharedData.students.find(s => s.id === studentId || String(s.supabaseId) === String(studentId));
             const dbKey = stu && stu.supabaseId !== undefined && stu.supabaseId !== null ? String(stu.supabaseId) : String(studentId);
 
-            if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
-            sharedData.studentAttendance[date][dbKey] = norm;
-            renderMenu3();
-            await saveStudentAttendanceToSupabase(date, dbKey, stu ? stu.className : '7A', norm);
+            try {
+                await saveStudentAttendanceToSupabase(date, dbKey, stu ? stu.className : '7A', norm);
+                if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
+                sharedData.studentAttendance[date][dbKey] = norm;
+                renderMenu3();
+            } catch (e) {}
         }
 
         async function markAllStudentAttendance(status) {
             const date = document.getElementById('m3-date').value;
             const cls = document.getElementById('m3-class').value;
             const norm = normalizeAttendanceStatus(status);
-            if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
 
             const targetStudents = sharedData.students.filter(s => (cls === 'ALL' || s.className === cls) && matchesGradeFilter(s.className));
-            const bulkPayload = [];
-            targetStudents.forEach(s => {
+            const bulkPayload = targetStudents.map(s => {
                 const dbKey = s.supabaseId !== undefined && s.supabaseId !== null ? String(s.supabaseId) : String(s.id);
-                sharedData.studentAttendance[date][dbKey] = norm;
-                bulkPayload.push({ studentId: dbKey, className: s.className, status: norm });
+                return { studentId: dbKey, className: s.className, status: norm };
             });
 
-            renderMenu3();
-            await saveBulkStudentAttendanceToSupabase(date, bulkPayload);
-            showToastMessage(`Mark All "${norm}" រួចរាល់!`, 'success');
+            try {
+                await saveBulkStudentAttendanceToSupabase(date, bulkPayload);
+                if (!sharedData.studentAttendance[date]) sharedData.studentAttendance[date] = {};
+                bulkPayload.forEach(r => { sharedData.studentAttendance[date][r.studentId] = norm; });
+                renderMenu3();
+                showToastMessage(`Mark All "${norm}" រក្សាទុកក្នុង Supabase រួចរាល់!`, 'success');
+            } catch (e) {}
         }
 
         function renderMenu3() {
@@ -1781,27 +1759,30 @@
             const tea = sharedData.teachers.find(t => t.id === teacherId || String(t.supabaseId) === String(teacherId));
             const dbKey = tea && tea.supabaseId !== undefined && tea.supabaseId !== null ? String(tea.supabaseId) : String(teacherId);
 
-            if (!sharedData.teacherAttendance[date]) sharedData.teacherAttendance[date] = {};
-            sharedData.teacherAttendance[date][dbKey] = norm;
-            renderMenu4();
-            await saveTeacherAttendanceToSupabase(date, dbKey, norm);
+            try {
+                await saveTeacherAttendanceToSupabase(date, dbKey, norm);
+                if (!sharedData.teacherAttendance[date]) sharedData.teacherAttendance[date] = {};
+                sharedData.teacherAttendance[date][dbKey] = norm;
+                renderMenu4();
+            } catch (e) {}
         }
 
         async function markAllTeacherAttendance(status) {
             const date = document.getElementById('m4-date').value;
             const norm = normalizeAttendanceStatus(status);
-            if (!sharedData.teacherAttendance[date]) sharedData.teacherAttendance[date] = {};
 
-            const bulkPayload = [];
-            sharedData.teachers.forEach(t => {
+            const bulkPayload = sharedData.teachers.map(t => {
                 const dbKey = t.supabaseId !== undefined && t.supabaseId !== null ? String(t.supabaseId) : String(t.id);
-                sharedData.teacherAttendance[date][dbKey] = norm;
-                bulkPayload.push({ teacherId: dbKey, status: norm });
+                return { teacherId: dbKey, status: norm };
             });
 
-            renderMenu4();
-            await saveBulkTeacherAttendanceToSupabase(date, bulkPayload);
-            showToastMessage(`Mark All Teacher "${norm}" រួចរាល់!`, 'success');
+            try {
+                await saveBulkTeacherAttendanceToSupabase(date, bulkPayload);
+                if (!sharedData.teacherAttendance[date]) sharedData.teacherAttendance[date] = {};
+                bulkPayload.forEach(r => { sharedData.teacherAttendance[date][r.teacherId] = norm; });
+                renderMenu4();
+                showToastMessage(`Mark All Teacher "${norm}" រក្សាទុកក្នុង Supabase រួចរាល់!`, 'success');
+            } catch (e) {}
         }
 
         function renderMenu4() {
@@ -1854,10 +1835,16 @@
         async function updateMonthScore(studentId, monthKey, val) {
             const stu = sharedData.students.find(s => s.id === studentId);
             if (!stu) return;
-            if (!stu.scores) stu.scores = {};
-            stu.scores[monthKey] = val === '' ? '' : Number(val);
-            renderMenu5();
-            await upsertStudentScoresToSupabase(stu);
+            const prevScores = { ...(stu.scores || {}) };
+            const nextScores = { ...(stu.scores || {}), [monthKey]: val === '' ? '' : Number(val) };
+            stu.scores = nextScores;
+            try {
+                await upsertStudentScoresToSupabase(stu);
+                renderMenu5();
+            } catch (e) {
+                stu.scores = prevScores;
+                renderMenu5();
+            }
         }
 
         function calcAvg(arr) {
@@ -1912,11 +1899,18 @@
         async function updateStudentSubjectScore(studentId, periodKey, subjectName, val) {
             const stu = sharedData.students.find(s => s.id === studentId);
             if (!stu) return;
-            if (!stu.subjectScores) stu.subjectScores = {};
-            if (!stu.subjectScores[periodKey]) stu.subjectScores[periodKey] = {};
-            stu.subjectScores[periodKey][subjectName] = val === '' ? '' : Number(val);
-            renderSubjectScoresByClass();
-            await upsertStudentScoresToSupabase(stu);
+            const prevSubScores = JSON.parse(JSON.stringify(stu.subjectScores || {}));
+            const nextSubScores = JSON.parse(JSON.stringify(stu.subjectScores || {}));
+            if (!nextSubScores[periodKey]) nextSubScores[periodKey] = {};
+            nextSubScores[periodKey][subjectName] = val === '' ? '' : Number(val);
+            stu.subjectScores = nextSubScores;
+            try {
+                await upsertStudentScoresToSupabase(stu);
+                renderSubjectScoresByClass();
+            } catch (e) {
+                stu.subjectScores = prevSubScores;
+                renderSubjectScoresByClass();
+            }
         }
 
         function renderSubjectScoresByClass() {
@@ -2066,58 +2060,33 @@
         }
 
         async function insertStudentsBatch(records) {
-            if (!records.length) return;
-            if (supabaseClient) {
-                try {
-                    const { data, error } = await supabaseClient.from('students').insert(records).select();
-                    if (!error && Array.isArray(data)) {
-                        const mapped = data.map(mapSupabaseRowToTeacherStudent);
-                        sharedData.students.push(...mapped);
-                        saveLocalCache();
-                        return mapped.length;
-                    }
-                } catch (e) {}
+            if (!records.length) return 0;
+            const client = requireSupabaseClient();
+            const { data, error } = await client.from('students').insert(records).select();
+            if (error) {
+                setSyncBadge('Supabase Insert Error', true);
+                showToastMessage('រក្សាទុកសិស្សទៅ Supabase មិនបាន: ' + error.message, 'error');
+                throw error;
             }
-            const localMapped = records.map((r, idx) => ({
-                id: 'loc-s-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5),
-                supabaseId: null,
-                studentCode: r.student_code || '',
-                name: r.student_name,
-                gender: normalizeGender(r.gender),
-                className: r.grade || '7A',
-                subjects: r.subjects || sharedData.subjects.map(s => s.name),
-                scores: {},
-                subjectScores: {}
-            }));
-            sharedData.students.push(...localMapped);
-            saveLocalCache();
-            return localMapped.length;
+            const mapped = (data || []).map(mapSupabaseRowToTeacherStudent);
+            sharedData.students.push(...mapped);
+            setSyncBadge('Supabase Cloud Only');
+            return mapped.length;
         }
 
         async function insertTeachersBatch(records) {
-            if (!records.length) return;
-            if (supabaseClient) {
-                try {
-                    const { data, error } = await supabaseClient.from('teachers').insert(records).select();
-                    if (!error && Array.isArray(data)) {
-                        const mapped = data.map(mapSupabaseRowToTeacher);
-                        sharedData.teachers.push(...mapped);
-                        saveLocalCache();
-                        return mapped.length;
-                    }
-                } catch (e) {}
+            if (!records.length) return 0;
+            const client = requireSupabaseClient();
+            const { data, error } = await client.from('teachers').insert(records).select();
+            if (error) {
+                setSyncBadge('Supabase Insert Error', true);
+                showToastMessage('រក្សាទុកគ្រូទៅ Supabase មិនបាន: ' + error.message, 'error');
+                throw error;
             }
-            const localMapped = records.map((r, idx) => ({
-                id: 'loc-t-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5),
-                supabaseId: null,
-                name: r.teacher_name,
-                gender: normalizeGender(r.gender),
-                subject: normalizeSubjectName(r.subject || 'General'),
-                phoneNumber: String(r.phone_number || '').trim()
-            }));
-            sharedData.teachers.push(...localMapped);
-            saveLocalCache();
-            return localMapped.length;
+            const mapped = (data || []).map(mapSupabaseRowToTeacher);
+            sharedData.teachers.push(...mapped);
+            setSyncBadge('Supabase Cloud Only');
+            return mapped.length;
         }
 
         async function captureExternalTextData() {
@@ -2130,64 +2099,66 @@
             const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const defaultGrade = getDefaultGradeForCurrentContext();
 
-            if (targetType === 'students') {
-                const records = lines.map(line => {
-                    const parts = line.includes('\t') ? line.split('\t') : line.split(',').map(p => p.trim());
-                    if (parts.length === 1) {
+            try {
+                if (targetType === 'students') {
+                    const records = lines.map(line => {
+                        const parts = line.includes('\t') ? line.split('\t') : line.split(',').map(p => p.trim());
+                        if (parts.length === 1) {
+                            return {
+                                student_code: null,
+                                student_name: parts[0],
+                                gender: 'Male',
+                                grade: defaultGrade,
+                                subjects: sharedData.subjects.map(s => s.name),
+                                scores: {},
+                                subject_scores: {}
+                            };
+                        }
+                        const hasCode = parts.length >= 4 || /^STU-/i.test(parts[0]);
+                        const code = hasCode ? (parts[0] || null) : null;
+                        const name = hasCode ? (parts[1] || '') : (parts[0] || '');
+                        const gender = normalizeGender(hasCode ? (parts[2] || 'Male') : (parts[1] || 'Male'));
+                        const grade = (hasCode ? parts[3] : parts[2]) || defaultGrade;
+                        if (!name) return null;
                         return {
-                            student_code: null,
-                            student_name: parts[0],
-                            gender: 'Male',
-                            grade: defaultGrade,
+                            student_code: code,
+                            student_name: name,
+                            gender,
+                            grade,
                             subjects: sharedData.subjects.map(s => s.name),
                             scores: {},
                             subject_scores: {}
                         };
-                    }
-                    const hasCode = parts.length >= 4 || /^STU-/i.test(parts[0]);
-                    const code = hasCode ? (parts[0] || null) : null;
-                    const name = hasCode ? (parts[1] || '') : (parts[0] || '');
-                    const gender = normalizeGender(hasCode ? (parts[2] || 'Male') : (parts[1] || 'Male'));
-                    const grade = (hasCode ? parts[3] : parts[2]) || defaultGrade;
-                    if (!name) return null;
-                    return {
-                        student_code: code,
-                        student_name: name,
-                        gender,
-                        grade,
-                        subjects: sharedData.subjects.map(s => s.name),
-                        scores: {},
-                        subject_scores: {}
-                    };
-                }).filter(Boolean);
+                    }).filter(Boolean);
 
-                if (!records.length) return showToastMessage('រកមិនឃើញឈ្មោះសិស្សទេ!', 'error');
-                const count = await insertStudentsBatch(records);
-                document.getElementById('ext-paste-area').value = '';
-                populateClassSelects();
-                updateTeacherDashboardStats();
-                renderMenu6();
-                showToastMessage(`ចាប់ទិន្នន័យសិស្សបាន ${count} នាក់!`, 'success');
-            } else {
-                const records = lines.map(line => {
-                    const parts = line.includes('\t') ? line.split('\t') : line.split(',').map(p => p.trim());
-                    const name = parts[0] || '';
-                    if (!name) return null;
-                    return {
-                        teacher_name: name,
-                        gender: normalizeGender(parts[1] || 'Male'),
-                        subject: normalizeSubjectName(parts[2] || 'Mathematics'),
-                        phone_number: String(parts[3] || '').trim() || null
-                    };
-                }).filter(Boolean);
+                    if (!records.length) return showToastMessage('រកមិនឃើញឈ្មោះសិស្សទេ!', 'error');
+                    const count = await insertStudentsBatch(records);
+                    document.getElementById('ext-paste-area').value = '';
+                    populateClassSelects();
+                    updateTeacherDashboardStats();
+                    renderMenu6();
+                    showToastMessage(`រក្សាទុកសិស្ស ${count} នាក់ក្នុង Supabase រួចរាល់!`, 'success');
+                } else {
+                    const records = lines.map(line => {
+                        const parts = line.includes('\t') ? line.split('\t') : line.split(',').map(p => p.trim());
+                        const name = parts[0] || '';
+                        if (!name) return null;
+                        return {
+                            teacher_name: name,
+                            gender: normalizeGender(parts[1] || 'Male'),
+                            subject: normalizeSubjectName(parts[2] || 'Mathematics'),
+                            phone_number: String(parts[3] || '').trim() || null
+                        };
+                    }).filter(Boolean);
 
-                if (!records.length) return showToastMessage('រកមិនឃើញឈ្មោះគ្រូទេ!', 'error');
-                const count = await insertTeachersBatch(records);
-                document.getElementById('ext-paste-area').value = '';
-                updateTeacherDashboardStats();
-                renderMenu6();
-                showToastMessage(`ចាប់ទិន្នន័យគ្រូបាន ${count} នាក់!`, 'success');
-            }
+                    if (!records.length) return showToastMessage('រកមិនឃើញឈ្មោះគ្រូទេ!', 'error');
+                    const count = await insertTeachersBatch(records);
+                    document.getElementById('ext-paste-area').value = '';
+                    updateTeacherDashboardStats();
+                    renderMenu6();
+                    showToastMessage(`រក្សាទុកគ្រូ ${count} នាក់ក្នុង Supabase រួចរាល់!`, 'success');
+                }
+            } catch (e) {}
         }
 
         async function handleAddStudentSubmit(e) {
@@ -2199,21 +2170,23 @@
 
             if (!studentName) return;
 
-            await insertStudentsBatch([{
-                student_code: studentCode || null,
-                student_name: studentName,
-                gender: normalizeGender(gender),
-                grade: grade,
-                subjects: sharedData.subjects.map(s => s.name),
-                scores: {},
-                subject_scores: {}
-            }]);
+            try {
+                await insertStudentsBatch([{
+                    student_code: studentCode || null,
+                    student_name: studentName,
+                    gender: normalizeGender(gender),
+                    grade: grade,
+                    subjects: sharedData.subjects.map(s => s.name),
+                    scores: {},
+                    subject_scores: {}
+                }]);
 
-            document.getElementById('add-stu-code').value = '';
-            document.getElementById('add-stu-name').value = '';
-            updateTeacherDashboardStats();
-            renderMenu6();
-            showToastMessage(`បានរក្សាទុកសិស្ស "${studentName}" រួចរាល់!`, 'success');
+                document.getElementById('add-stu-code').value = '';
+                document.getElementById('add-stu-name').value = '';
+                updateTeacherDashboardStats();
+                renderMenu6();
+                showToastMessage(`បានរក្សាទុកសិស្ស "${studentName}" ក្នុង Supabase រួចរាល់!`, 'success');
+            } catch (err) {}
         }
 
         async function handleAddTeacherSubmit(e) {
@@ -2225,42 +2198,58 @@
 
             if (!teacherName) return;
 
-            await insertTeachersBatch([{
-                teacher_name: teacherName,
-                gender: normalizeGender(gender),
-                subject: normalizeSubjectName(subject),
-                phone_number: phoneNumber || null
-            }]);
+            try {
+                await insertTeachersBatch([{
+                    teacher_name: teacherName,
+                    gender: normalizeGender(gender),
+                    subject: normalizeSubjectName(subject),
+                    phone_number: phoneNumber || null
+                }]);
 
-            document.getElementById('add-tea-name').value = '';
-            document.getElementById('add-tea-phone').value = '';
-            updateTeacherDashboardStats();
-            renderMenu6();
-            showToastMessage(`បានរក្សាទុកគ្រូ "${teacherName}" រួចរាល់!`, 'success');
+                document.getElementById('add-tea-name').value = '';
+                document.getElementById('add-tea-phone').value = '';
+                updateTeacherDashboardStats();
+                renderMenu6();
+                showToastMessage(`បានរក្សាទុកគ្រូ "${teacherName}" ក្នុង Supabase រួចរាល់!`, 'success');
+            } catch (err) {}
         }
 
         async function deleteStudentRecord(localId, supabaseId) {
             if (!confirm('តើអ្នកពិតជាចង់លុបទិន្នន័យសិស្សនេះមែនទេ?')) return;
-            if (supabaseClient && supabaseId) {
-                try { await supabaseClient.from('students').delete().eq('id', supabaseId); } catch (e) {}
+            if (!supabaseId) {
+                showToastMessage('មិនមាន Supabase ID សម្រាប់លុបទេ', 'error');
+                return;
             }
-            sharedData.students = sharedData.students.filter(s => s.id !== localId && String(s.supabaseId) !== String(supabaseId));
-            saveLocalCache();
-            updateTeacherDashboardStats();
-            renderMenu6();
-            showToastMessage('បានលុបទិន្នន័យសិស្សរួចរាល់!', 'success');
+            try {
+                const client = requireSupabaseClient();
+                const { error } = await client.from('students').delete().eq('id', supabaseId);
+                if (error) throw error;
+                sharedData.students = sharedData.students.filter(s => s.id !== localId && String(s.supabaseId) !== String(supabaseId));
+                updateTeacherDashboardStats();
+                renderMenu6();
+                showToastMessage('បានលុបទិន្នន័យសិស្សពី Supabase រួចរាល់!', 'success');
+            } catch (err) {
+                showToastMessage('លុបមិនបាន: ' + (err.message || err), 'error');
+            }
         }
 
         async function deleteTeacherRecord(localId, supabaseId) {
             if (!confirm('តើអ្នកពិតជាចង់លុបទិន្នន័យគ្រូនេះមែនទេ?')) return;
-            if (supabaseClient && supabaseId) {
-                try { await supabaseClient.from('teachers').delete().eq('id', supabaseId); } catch (e) {}
+            if (!supabaseId) {
+                showToastMessage('មិនមាន Supabase ID សម្រាប់លុបទេ', 'error');
+                return;
             }
-            sharedData.teachers = sharedData.teachers.filter(t => t.id !== localId && String(t.supabaseId) !== String(supabaseId));
-            saveLocalCache();
-            updateTeacherDashboardStats();
-            renderMenu6();
-            showToastMessage('បានលុបទិន្នន័យគ្រូរួចរាល់!', 'success');
+            try {
+                const client = requireSupabaseClient();
+                const { error } = await client.from('teachers').delete().eq('id', supabaseId);
+                if (error) throw error;
+                sharedData.teachers = sharedData.teachers.filter(t => t.id !== localId && String(t.supabaseId) !== String(supabaseId));
+                updateTeacherDashboardStats();
+                renderMenu6();
+                showToastMessage('បានលុបទិន្នន័យគ្រូពី Supabase រួចរាល់!', 'success');
+            } catch (err) {
+                showToastMessage('លុបមិនបាន: ' + (err.message || err), 'error');
+            }
         }
 
         function downloadSampleTemplate() {
@@ -2327,7 +2316,7 @@
                         }
 
                         const count = await insertStudentsBatch(records);
-                        showToastMessage(`Upload សិស្សចំនួន ${count} នាក់ជោគជ័យ!`, 'success');
+                        showToastMessage(`Upload សិស្សចំនួន ${count} នាក់ទៅ Supabase ជោគជ័យ!`, 'success');
                     } else {
                         const records = rows.map(r => {
                             const name = pickRowValue(r, ['teacher_name', 'name', 'ឈ្មោះគ្រូ', 'ឈ្មោះ', 'full_name']);
@@ -2349,14 +2338,14 @@
                         }
 
                         const count = await insertTeachersBatch(records);
-                        showToastMessage(`Upload គ្រូចំនួន ${count} នាក់ជោគជ័យ!`, 'success');
+                        showToastMessage(`Upload គ្រូចំនួន ${count} នាក់ទៅ Supabase ជោគជ័យ!`, 'success');
                     }
 
                     populateClassSelects();
                     updateTeacherDashboardStats();
                     renderMenu6();
                 } catch (err) {
-                    showToastMessage('មិនអាចអានឯកសារ CSV/Excel បានទេ: ' + (err.message || err), 'error');
+                    showToastMessage('មិនអាច Upload ឯកសារបានទេ: ' + (err.message || err), 'error');
                 } finally {
                     event.target.value = '';
                 }
@@ -2423,7 +2412,6 @@
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
-            loadLocalCache();
             loadTeacherSession();
             updateLoginSectionOptions();
             await syncFromSupabase(false);
