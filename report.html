@@ -204,8 +204,11 @@
                     <p class="text-xs text-slate-500 mt-0.5">ទិន្នន័យផ្ទាល់ពី Supabase • គណនាប្រាក់ត្រូវបង់ ប្រាក់ពិន័យ (2,000៛/ថ្ងៃ) និងប្រាក់សរុបដែលត្រូវបង់</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 no-print">
+                    <select id="sec1-grade-filter" onchange="renderSection1Students()" class="px-3.5 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold outline-none">
+                        <option value="ALL">គ្រប់ថ្នាក់ (7A–12H)</option>
+                    </select>
                     <input type="text" id="sec1-search" oninput="renderSection1Students()" placeholder="ស្វែងរកកូដ OMG- ឬឈ្មោះសិស្ស..." class="px-3.5 py-1.5 text-xs border border-slate-300 rounded-full outline-none focus:ring-2 focus:ring-blue-500">
-                    <select id="sec1-status-filter" onchange="renderSection1Students()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold outline-none">
+                    <select id="sec1-status-filter" onchange="renderSection1Students()" class="px-3.5 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold outline-none">
                         <option value="ALL">All Status (ស្ថានភាពទាំងអស់)</option>
                         <option value="Paid">Paid (បង់ប្រាក់រួច)</option>
                         <option value="Unpaid">Unpaid (មិនទាន់បង់ប្រាក់)</option>
@@ -247,7 +250,7 @@
                     <p class="text-xs text-slate-500 mt-0.5">ទិន្នន័យផ្ទាល់ពី Supabase (Name, Gender, Subject, Salary)</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 no-print">
-                    <select id="sec2-status-filter" onchange="renderSection2Teachers()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold outline-none">
+                    <select id="sec2-status-filter" onchange="renderSection2Teachers()" class="px-3.5 py-1.5 text-xs border border-slate-300 rounded-full bg-white font-semibold outline-none">
                         <option value="ALL">All Status (ស្ថានភាពទាំងអស់)</option>
                         <option value="Salary Paid">Salary Paid (បើកប្រាក់ខែរួច)</option>
                         <option value="Salary Unpaid">Salary Unpaid (មិនទាន់បើកប្រាក់ខែ)</option>
@@ -583,6 +586,10 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
             : null;
 
+        const GRADE_LEVELS = ['7', '8', '9', '10', '11', '12'];
+        const SECTIONS_PER_GRADE = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+        const STANDARD_CLASSES = GRADE_LEVELS.flatMap(g => SECTIONS_PER_GRADE.map(sec => `${g}${sec}`));
+
         const FINE_RATE_KHR_PER_DAY = 2000;
         const DUE_DAYS_AFTER_ENROLL = 10;
         const EXPIRY_DAYS_AFTER_ENROLL = 30;
@@ -608,10 +615,18 @@
             year: ''
         };
 
+        function populateGradeFilterSelect() {
+            const sel = document.getElementById('sec1-grade-filter');
+            if (!sel) return;
+            const prev = sel.value || 'ALL';
+            const extra = reportData.students.map(s => s.className).filter(c => c && !STANDARD_CLASSES.includes(c));
+            const allClasses = [...new Set([...STANDARD_CLASSES, ...extra])];
+            sel.innerHTML = `<option value="ALL">គ្រប់ថ្នាក់ (7A–12H)</option>` + allClasses.map(c => `<option value="${c}">${c}</option>`).join('');
+            sel.value = [...allClasses, 'ALL'].includes(prev) ? prev : 'ALL';
+        }
+
         function requireSupabaseClient() {
-            if (!supabaseClient) {
-                throw new Error('មិនបានភ្ជាប់ Supabase Client ទេ');
-            }
+            if (!supabaseClient) throw new Error('មិនបានភ្ជាប់ Supabase Client ទេ');
             return supabaseClient;
         }
 
@@ -818,6 +833,7 @@
                 };
 
                 setSupabaseStatus('ភ្ជាប់ Supabase Cloud រួចរាល់ (គ្មាន Local Storage)');
+                populateGradeFilterSelect();
                 renderAllReports();
 
                 if (notify) {
@@ -926,6 +942,7 @@
         }
 
         function renderSection1Students() {
+            const gradeFilter = document.getElementById('sec1-grade-filter')?.value || 'ALL';
             const search = (document.getElementById('sec1-search').value || '').trim().toLowerCase();
             const statusFilter = document.getElementById('sec1-status-filter').value;
             const tbody = document.getElementById('sec1-tbody');
@@ -941,6 +958,7 @@
             const filtered = indexedStudents.filter(s => {
                 const enrollDate = s.enrollDate || getTodayStr();
                 if (!matchesDateFilter(enrollDate)) return false;
+                if (gradeFilter !== 'ALL' && s.className !== gradeFilter) return false;
                 if (statusFilter !== 'ALL' && s.paymentStatus !== statusFilter) return false;
                 if (search) {
                     const matchCode = s.omgCode.toLowerCase().includes(search);
@@ -1415,13 +1433,23 @@
             const excused = parseInt(document.getElementById('matt-stu-excused').value, 10) || 0;
             const absent = parseInt(document.getElementById('matt-stu-absent').value, 10) || 0;
 
-            reportData.sessionStuAtt.push({ id: 'mstu-' + Date.now(), date, label, present, late, early, excused, absent });
+            reportData.sessionStuAtt.push({
+                id: 'mstu-' + Date.now(),
+                date,
+                label,
+                present,
+                late,
+                early,
+                excused,
+                absent
+            });
+            document.getElementById('matt-stu-class').value = '';
             renderSection6StudentAttendance();
-            showToast('បានបន្ថែម Preview វត្តមានសិស្ស (ក្នុង Session)', 'info');
+            showToast('បានបន្ថែមវត្តមានសិស្ស (Session Preview)!');
         }
 
         function deleteManualStuAtt(id) {
-            reportData.sessionStuAtt = reportData.sessionStuAtt.filter(x => x.id !== id);
+            reportData.sessionStuAtt = reportData.sessionStuAtt.filter(r => r.id !== id);
             renderSection6StudentAttendance();
         }
 
@@ -1430,53 +1458,58 @@
             const tfoot = document.getElementById('sec6-tfoot');
             const rows = [];
 
-            Object.entries(reportData.studentAttendance || {}).forEach(([date, dayMap]) => {
+            const stuAtt = reportData.studentAttendance || {};
+            Object.keys(stuAtt).sort().forEach(date => {
                 if (!matchesDateFilter(date)) return;
-                let present = 0, late = 0, early = 0, excused = 0, absent = 0;
-
-                Object.values(dayMap).forEach(rawSt => {
-                    const st = normalizeAttendanceStatus(rawSt);
-                    if (st === 'Present') present++;
-                    else if (st === 'Late') late++;
-                    else if (st === 'Early Leave') early++;
-                    else if (st === 'Excused') excused++;
-                    else if (st === 'Absent') absent++;
+                const dayMap = stuAtt[date] || {};
+                const counts = { 'Present': 0, 'Late': 0, 'Early Leave': 0, 'Excused': 0, 'Absent': 0 };
+                Object.values(dayMap).forEach(st => {
+                    const norm = normalizeAttendanceStatus(st);
+                    if (counts[norm] !== undefined) counts[norm]++;
                 });
-
-                rows.push({ id: 'sb-' + date, date, label: 'All Grades (Supabase)', present, late, early, excused, absent, isManual: false });
-            });
-
-            reportData.sessionStuAtt.forEach(item => {
-                if (matchesDateFilter(item.date)) {
-                    rows.push({ ...item, label: `${item.label} (Session Preview)`, isManual: true });
+                const total = counts['Present'] + counts['Late'] + counts['Early Leave'] + counts['Excused'] + counts['Absent'];
+                if (total > 0) {
+                    rows.push({
+                        id: 'auto-' + date,
+                        date,
+                        label: 'Supabase / student_attendance',
+                        present: counts['Present'],
+                        late: counts['Late'],
+                        early: counts['Early Leave'],
+                        excused: counts['Excused'],
+                        absent: counts['Absent'],
+                        isManual: false
+                    });
                 }
             });
 
-            rows.sort((a, b) => b.date.localeCompare(a.date));
+            (reportData.sessionStuAtt || []).forEach(r => {
+                if (matchesDateFilter(r.date)) rows.push({ ...r, isManual: true });
+            });
 
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">មិនទាន់មានទិន្នន័យវត្តមានសិស្សក្នុងអំឡុងពេលនេះទេ</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">មិនទាន់មានទិន្នន័យវត្តមានសិស្សក្នុងកាលបរិច្ឆេទនេះទេ</td></tr>`;
                 tfoot.innerHTML = '';
                 return;
             }
 
-            let tP = 0, tL = 0, tE = 0, tEx = 0, tAb = 0, tAll = 0;
+            let tP = 0, tL = 0, tE = 0, tEx = 0, tA = 0;
 
             tbody.innerHTML = rows.map((r, i) => {
-                const rowTotal = r.present + r.late + r.early + r.excused + r.absent;
-                tP += r.present; tL += r.late; tE += r.early; tEx += r.excused; tAb += r.absent; tAll += rowTotal;
+                const total = r.present + r.late + r.early + r.excused + r.absent;
+                tP += r.present; tL += r.late; tE += r.early; tEx += r.excused; tA += r.absent;
 
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="p-2.5 font-semibold">${i + 1}</td>
-                        <td class="p-2.5 font-bold whitespace-nowrap">${r.date}</td>
+                        <td class="p-2.5 font-semibold whitespace-nowrap">${r.date}</td>
                         <td class="p-2.5 font-bold text-slate-800">${r.label}</td>
                         <td class="p-2.5 text-center font-bold text-emerald-700">${r.present}</td>
                         <td class="p-2.5 text-center font-bold text-amber-700">${r.late}</td>
                         <td class="p-2.5 text-center font-bold text-sky-700">${r.early}</td>
                         <td class="p-2.5 text-center font-bold text-indigo-700">${r.excused}</td>
                         <td class="p-2.5 text-center font-bold text-rose-700">${r.absent}</td>
-                        <td class="p-2.5 text-center font-extrabold text-teal-900 bg-teal-50/50">${rowTotal}</td>
+                        <td class="p-2.5 text-center font-extrabold bg-teal-50/50">${total}</td>
                         <td class="p-2.5 text-center no-print">
                             ${r.isManual ? `<button type="button" onclick="deleteManualStuAtt('${r.id}')" class="text-rose-600 hover:text-rose-800"><i class="fas fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}
                         </td>
@@ -1484,6 +1517,7 @@
                 `;
             }).join('');
 
+            const grandTotal = tP + tL + tE + tEx + tA;
             tfoot.innerHTML = `
                 <tr>
                     <td colspan="3" class="p-2.5 text-right">Total Student Attendance:</td>
@@ -1491,8 +1525,8 @@
                     <td class="p-2.5 text-center text-amber-800">${tL}</td>
                     <td class="p-2.5 text-center text-sky-800">${tE}</td>
                     <td class="p-2.5 text-center text-indigo-800">${tEx}</td>
-                    <td class="p-2.5 text-center text-rose-800">${tAb}</td>
-                    <td class="p-2.5 text-center text-teal-950 bg-teal-200/60">${tAll}</td>
+                    <td class="p-2.5 text-center text-rose-800">${tA}</td>
+                    <td class="p-2.5 text-center text-teal-950 bg-teal-200/60">${grandTotal}</td>
                     <td class="no-print"></td>
                 </tr>
             `;
@@ -1508,13 +1542,23 @@
             const excused = parseInt(document.getElementById('matt-tea-excused').value, 10) || 0;
             const absent = parseInt(document.getElementById('matt-tea-absent').value, 10) || 0;
 
-            reportData.sessionTeaAtt.push({ id: 'mtea-' + Date.now(), date, label, present, late, early, excused, absent });
+            reportData.sessionTeaAtt.push({
+                id: 'mtea-' + Date.now(),
+                date,
+                label,
+                present,
+                late,
+                early,
+                excused,
+                absent
+            });
+            document.getElementById('matt-tea-name').value = '';
             renderSection7TeacherAttendance();
-            showToast('បានបន្ថែម Preview វត្តមានគ្រូ (ក្នុង Session)', 'info');
+            showToast('បានបន្ថែមវត្តមានគ្រូ (Session Preview)!');
         }
 
         function deleteManualTeaAtt(id) {
-            reportData.sessionTeaAtt = reportData.sessionTeaAtt.filter(x => x.id !== id);
+            reportData.sessionTeaAtt = reportData.sessionTeaAtt.filter(r => r.id !== id);
             renderSection7TeacherAttendance();
         }
 
@@ -1523,53 +1567,58 @@
             const tfoot = document.getElementById('sec7-tfoot');
             const rows = [];
 
-            Object.entries(reportData.teacherAttendance || {}).forEach(([date, dayMap]) => {
+            const teaAtt = reportData.teacherAttendance || {};
+            Object.keys(teaAtt).sort().forEach(date => {
                 if (!matchesDateFilter(date)) return;
-                let present = 0, late = 0, early = 0, excused = 0, absent = 0;
-
-                Object.values(dayMap).forEach(rawSt => {
-                    const st = normalizeAttendanceStatus(rawSt);
-                    if (st === 'Present') present++;
-                    else if (st === 'Late') late++;
-                    else if (st === 'Early Leave') early++;
-                    else if (st === 'Excused') excused++;
-                    else if (st === 'Absent') absent++;
+                const dayMap = teaAtt[date] || {};
+                const counts = { 'Present': 0, 'Late': 0, 'Early Leave': 0, 'Excused': 0, 'Absent': 0 };
+                Object.values(dayMap).forEach(st => {
+                    const norm = normalizeAttendanceStatus(st);
+                    if (counts[norm] !== undefined) counts[norm]++;
                 });
-
-                rows.push({ id: 'sb-t-' + date, date, label: 'All Teachers (Supabase)', present, late, early, excused, absent, isManual: false });
-            });
-
-            reportData.sessionTeaAtt.forEach(item => {
-                if (matchesDateFilter(item.date)) {
-                    rows.push({ ...item, label: `${item.label} (Session Preview)`, isManual: true });
+                const total = counts['Present'] + counts['Late'] + counts['Early Leave'] + counts['Excused'] + counts['Absent'];
+                if (total > 0) {
+                    rows.push({
+                        id: 'tauto-' + date,
+                        date,
+                        label: 'Supabase / teacher_attendance',
+                        present: counts['Present'],
+                        late: counts['Late'],
+                        early: counts['Early Leave'],
+                        excused: counts['Excused'],
+                        absent: counts['Absent'],
+                        isManual: false
+                    });
                 }
             });
 
-            rows.sort((a, b) => b.date.localeCompare(a.date));
+            (reportData.sessionTeaAtt || []).forEach(r => {
+                if (matchesDateFilter(r.date)) rows.push({ ...r, isManual: true });
+            });
 
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">មិនទាន់មានទិន្នន័យវត្តមានគ្រូបង្រៀនក្នុងអំឡុងពេលនេះទេ</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">មិនទាន់មានទិន្នន័យវត្តមានគ្រូក្នុងកាលបរិច្ឆេទនេះទេ</td></tr>`;
                 tfoot.innerHTML = '';
                 return;
             }
 
-            let tP = 0, tL = 0, tE = 0, tEx = 0, tAb = 0, tAll = 0;
+            let tP = 0, tL = 0, tE = 0, tEx = 0, tA = 0;
 
             tbody.innerHTML = rows.map((r, i) => {
-                const rowTotal = r.present + r.late + r.early + r.excused + r.absent;
-                tP += r.present; tL += r.late; tE += r.early; tEx += r.excused; tAb += r.absent; tAll += rowTotal;
+                const total = r.present + r.late + r.early + r.excused + r.absent;
+                tP += r.present; tL += r.late; tE += r.early; tEx += r.excused; tA += r.absent;
 
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="p-2.5 font-semibold">${i + 1}</td>
-                        <td class="p-2.5 font-bold whitespace-nowrap">${r.date}</td>
+                        <td class="p-2.5 font-semibold whitespace-nowrap">${r.date}</td>
                         <td class="p-2.5 font-bold text-slate-800">${r.label}</td>
                         <td class="p-2.5 text-center font-bold text-emerald-700">${r.present}</td>
                         <td class="p-2.5 text-center font-bold text-amber-700">${r.late}</td>
                         <td class="p-2.5 text-center font-bold text-sky-700">${r.early}</td>
                         <td class="p-2.5 text-center font-bold text-indigo-700">${r.excused}</td>
                         <td class="p-2.5 text-center font-bold text-rose-700">${r.absent}</td>
-                        <td class="p-2.5 text-center font-extrabold text-purple-900 bg-purple-50/50">${rowTotal}</td>
+                        <td class="p-2.5 text-center font-extrabold bg-purple-50/50">${total}</td>
                         <td class="p-2.5 text-center no-print">
                             ${r.isManual ? `<button type="button" onclick="deleteManualTeaAtt('${r.id}')" class="text-rose-600 hover:text-rose-800"><i class="fas fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}
                         </td>
@@ -1577,6 +1626,7 @@
                 `;
             }).join('');
 
+            const grandTotal = tP + tL + tE + tEx + tA;
             tfoot.innerHTML = `
                 <tr>
                     <td colspan="3" class="p-2.5 text-right">Total Teacher Attendance:</td>
@@ -1584,8 +1634,8 @@
                     <td class="p-2.5 text-center text-amber-800">${tL}</td>
                     <td class="p-2.5 text-center text-sky-800">${tE}</td>
                     <td class="p-2.5 text-center text-indigo-800">${tEx}</td>
-                    <td class="p-2.5 text-center text-rose-800">${tAb}</td>
-                    <td class="p-2.5 text-center text-purple-950 bg-purple-200/60">${tAll}</td>
+                    <td class="p-2.5 text-center text-rose-800">${tA}</td>
+                    <td class="p-2.5 text-center text-purple-950 bg-purple-200/60">${grandTotal}</td>
                     <td class="no-print"></td>
                 </tr>
             `;
@@ -1604,69 +1654,105 @@
 
         function exportAllReportsToExcel() {
             const wb = XLSX.utils.book_new();
+            const rate = getExchangeRate();
 
-            const s1 = reportData.students.map((s, idx) => {
+            const stuRows = reportData.students.map((s, idx) => {
                 const b = computeStudentBillingDetails(s);
                 return {
-                    'student_code': s.studentCode || formatStudentCode(idx),
-                    'student_name': s.name,
-                    'gender': normalizeGender(s.gender),
-                    'grade': s.className,
-                    'subjects': Array.isArray(s.subjects) ? s.subjects.join(', ') : '',
-                    'enroll_date': b.enrollDate,
-                    'due_date': b.dueDate,
-                    'expiry_date': b.expiryDate,
-                    'net_fee': b.baseUsd,
-                    'fine_khr': b.fineKhr,
-                    'late_days': b.lateDays,
-                    'total_usd': Number(b.totalUsd.toFixed(2)),
-                    'payment_status': normalizePaymentStatus(s.paymentStatus)
+                    Student_ID: s.studentCode || formatStudentCode(idx),
+                    Student_Name: s.name,
+                    Gender: normalizeGender(s.gender),
+                    Grade: s.className,
+                    Subjects_Count: Array.isArray(s.subjects) ? s.subjects.length : 0,
+                    Enroll_Date: b.enrollDate,
+                    Due_Date: b.dueDate,
+                    Expiry_Date: b.expiryDate,
+                    Net_Fee_USD: Number(b.baseUsd.toFixed(2)),
+                    Fine_KHR: Math.round(b.fineKhr),
+                    Total_Fee_USD: Number(b.totalUsd.toFixed(2)),
+                    Payment_Status: normalizePaymentStatus(s.paymentStatus)
                 };
             });
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s1), 'Students');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stuRows), '1_Students');
 
-            const s2 = reportData.teachers.map((t, idx) => ({
-                'no': idx + 1,
-                'teacher_name': t.name,
-                'gender': normalizeGender(t.gender),
-                'subject': t.subject,
-                'base_salary': t.baseSalary,
-                'bonus': t.bonus,
-                'deduction': t.deduction,
-                'net_salary': Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0)),
-                'salary_status': normalizeSalaryStatus(t.salaryStatus)
-            }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s2), 'Teachers');
+            const teaRows = reportData.teachers.map((t, idx) => {
+                const base = Number(t.baseSalary) || 0;
+                const bonus = Number(t.bonus) || 0;
+                const deduct = Number(t.deduction) || 0;
+                return {
+                    No: idx + 1,
+                    Teacher_Name: t.name,
+                    Gender: normalizeGender(t.gender),
+                    Subject: t.subject,
+                    Base_Salary_USD: base,
+                    Bonus_USD: bonus,
+                    Deduction_USD: deduct,
+                    Net_Salary_USD: Math.max(0, base + bonus - deduct),
+                    Salary_Status: normalizeSalaryStatus(t.salaryStatus)
+                };
+            });
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(teaRows), '2_Teachers');
 
-            const s3 = reportData.extraIncomes.map((i, idx) => ({
-                'no': idx + 1,
-                'income_date': i.date,
-                'description': i.desc,
-                'amount_usd': i.usd,
-                'amount_khr': i.khr
-            }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s3), 'ExtraIncomes');
+            const incRows = [];
+            reportData.students.forEach((s, idx) => {
+                if (normalizePaymentStatus(s.paymentStatus) === 'Paid') {
+                    const b = computeStudentBillingDetails(s);
+                    incRows.push({
+                        Date: b.enrollDate,
+                        Description: `Tuition Fee: ${s.name} (${s.studentCode || formatStudentCode(idx)})`,
+                        Source: 'Supabase / students',
+                        USD: Number(b.baseUsd.toFixed(2)),
+                        KHR: Math.round(b.fineKhr),
+                        Total_USD: Number((b.baseUsd + b.fineKhr / rate).toFixed(2))
+                    });
+                }
+            });
+            reportData.extraIncomes.forEach(i => {
+                incRows.push({
+                    Date: i.date,
+                    Description: i.desc,
+                    Source: 'Supabase / extra_incomes',
+                    USD: Number(i.usd) || 0,
+                    KHR: Number(i.khr) || 0,
+                    Total_USD: Number(((Number(i.usd) || 0) + (Number(i.khr) || 0) / rate).toFixed(2))
+                });
+            });
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(incRows), '3_Total_Income');
 
-            const s4 = reportData.expenses.map((e, idx) => ({
-                'no': idx + 1,
-                'expense_date': e.date,
-                'category': e.category,
-                'supplier': e.supplier,
-                'quantity': e.qty,
-                'unit_price': e.price,
-                'total_amount': e.qty * e.price,
-                'note': e.note
-            }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s4), 'Expenses');
+            const expRows = [];
+            reportData.teachers.forEach(t => {
+                const net = Math.max(0, (Number(t.baseSalary) || 0) + (Number(t.bonus) || 0) - (Number(t.deduction) || 0));
+                expRows.push({
+                    Date: t.createdAt || getTodayStr(),
+                    Category: `Teacher Salary (${t.name})`,
+                    Supplier: 'OMIGA SCHOOL',
+                    Qty: 1,
+                    Unit_Price_USD: net,
+                    Total_USD: net,
+                    Note: normalizeSalaryStatus(t.salaryStatus)
+                });
+            });
+            reportData.expenses.forEach(e => {
+                expRows.push({
+                    Date: e.date,
+                    Category: e.category,
+                    Supplier: e.supplier,
+                    Qty: e.qty,
+                    Unit_Price_USD: e.price,
+                    Total_USD: (Number(e.qty) || 1) * (Number(e.price) || 0),
+                    Note: e.note
+                });
+            });
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expRows), '4_Total_Expense');
 
-            XLSX.writeFile(wb, `OMIGA_SCHOOL_Report_${getTodayStr()}.xlsx`);
-            showToast('បានទាញយកឯកសាររបាយការណ៍ Excel រួចរាល់!');
+            XLSX.writeFile(wb, `OMIGA_Reports_${getTodayStr()}.xlsx`);
+            showToast('បានទាញយករបាយការណ៍ Excel ទាំងអស់រួចរាល់!');
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
             const today = getTodayStr();
-            const currentYear = new Date().getFullYear();
             const currentMonth = today.slice(0, 7);
+            const currentYear = today.slice(0, 4);
 
             document.getElementById('filter-date').value = today;
             document.getElementById('filter-month').value = currentMonth;
@@ -1676,21 +1762,14 @@
             document.getElementById('matt-stu-date').value = today;
             document.getElementById('matt-tea-date').value = today;
 
-            ['filter-year', 'filter-sem-year'].forEach(id => {
-                const el = document.getElementById(id);
-                for (let y = currentYear - 2; y <= currentYear + 4; y++) {
-                    const opt = document.createElement('option');
-                    opt.value = String(y);
-                    opt.textContent = `Year ${y}`;
-                    if (y === currentYear) opt.selected = true;
-                    el.appendChild(opt);
-                }
-            });
+            const years = ['2024', '2025', '2026', '2027', '2028'];
+            document.getElementById('filter-year').innerHTML = years.map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`).join('');
+            document.getElementById('filter-sem-year').innerHTML = years.map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`).join('');
 
-            setFilterMode('all');
+            populateGradeFilterSelect();
+            renderAllReports();
             await syncFromSupabase(false);
         });
     </script>
 </body>
 </html>
-

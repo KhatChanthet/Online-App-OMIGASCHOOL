@@ -172,7 +172,7 @@
             </form>
 
             <div class="mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
-                រក្សាសិទ្ធិ © 2026 OMIGA SCHOOL • Teacher Portal
+                រក្សាសិទ្ធិ © 2027 OMIGA SCHOOL • Teacher Portal
             </div>
         </div>
     </section>
@@ -916,7 +916,7 @@
             '7': 'Grade 7', '8': 'Grade 8', '9': 'Grade 9',
             '10': 'Grade 10', '11': 'Grade 11', '12': 'Grade 12'
         };
-        const SECTIONS_PER_GRADE = ['A', 'B', 'C', 'D'];
+        const SECTIONS_PER_GRADE = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
         const STANDARD_CLASSES = GRADE_LEVELS.flatMap(g => SECTIONS_PER_GRADE.map(sec => `${g}${sec}`));
 
         const FEATURE_TITLES = {
@@ -1027,7 +1027,7 @@
             subjects: [...DEFAULT_SUBJECTS],
             students: [],
             teachers: [],
-            studentAttendance: {}, // key: `${date}__${period}__${subject}` -> { [studentId]: status }
+            studentAttendance: {},
             teacherAttendance: {}
         };
 
@@ -1323,7 +1323,7 @@
                 return;
             }
             secSelect.innerHTML = `
-                <option value="ALL">All (${g}A-${g}D)</option>
+                <option value="ALL">All (${g}A-${g}H)</option>
                 ${SECTIONS_PER_GRADE.map(s => `<option value="${g}${s}">${g}${s}</option>`).join('')}
             `;
         }
@@ -1536,10 +1536,10 @@
                             <i class="fas fa-chevron-down text-[9px] transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
                         </button>
                         ${isOpen ? `
-                            <div class="fixed mt-1 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1 z-50 overflow-hidden">
+                            <div class="fixed mt-1 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1 z-50 overflow-hidden max-h-72 overflow-y-auto">
                                 <button type="button" onclick="selectGradeAndSection('${g}', 'ALL', event)"
                                     class="w-full text-left px-3 py-1.5 text-xs font-bold flex items-center justify-between hover:bg-navy-light transition ${isSelectedGrade && teacherSession.assignedSubClass === 'ALL' ? 'bg-navy-light text-navy' : 'text-slate-700'}">
-                                    <span>All Grade ${g} (${g}A-${g}D)</span>
+                                    <span>All Grade ${g} (${g}A-${g}H)</span>
                                     ${isSelectedGrade && teacherSession.assignedSubClass === 'ALL' ? '<i class="fas fa-check text-navy"></i>' : ''}
                                 </button>
                                 <div class="border-t border-slate-100"></div>

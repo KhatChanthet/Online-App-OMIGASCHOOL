@@ -122,7 +122,7 @@
                 </div>
                 <div id="qs-class-custom-wrap" class="hidden bg-amber-50 p-3 rounded-2xl border border-amber-200">
                     <label class="block text-[11px] font-bold text-amber-900 mb-1">បញ្ចូលឈ្មោះថ្នាក់ (Customise)</label>
-                    <input type="text" id="qs-class-custom" placeholder="ឧ. 7E ឬ 12-Special" class="w-full px-3.5 py-1.5 text-xs border border-amber-300 rounded-full bg-white outline-none">
+                    <input type="text" id="qs-class-custom" placeholder="ឧ. 7I ឬ 12-Special" class="w-full px-3.5 py-1.5 text-xs border border-amber-300 rounded-full bg-white outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">សិស្សមកពីសាលា</label>
@@ -189,7 +189,7 @@
             </form>
 
             <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
-                រក្សាសិទ្ធិ © <span id="footer-year">2026</span> OMIGA SCHOOL
+                រក្សាសិទ្ធិ © <span id="footer-year">2027</span> OMIGA SCHOOL
             </div>
         </div>
     </section>
@@ -436,7 +436,7 @@
                                 <div><label class="block text-xs font-bold text-slate-700 mb-1">ភេទ <span class="text-red-500">*</span></label><select id="s-gender" class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-primary-500 outline-none bg-white text-sm"><option value="ប្រុស">ប្រុស</option><option value="ស្រី">ស្រី</option></select></div>
                                 <div><label class="block text-xs font-bold text-slate-700 mb-1">ថ្នាក់រៀន</label><select id="s-class" onchange="toggleCustomInput('s-class', 's-class-custom-wrap')" class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-primary-500 outline-none bg-white font-semibold text-sm"></select></div>
                             </div>
-                            <div id="s-class-custom-wrap" class="hidden bg-amber-50/80 p-3 rounded-2xl border border-amber-200"><label class="block text-xs font-bold text-amber-900 mb-1">បញ្ចូលឈ្មោះថ្នាក់ (Customise)</label><input type="text" id="s-class-custom" placeholder="ឧ. 7E, 10-Special, 12-Science..." class="w-full px-3.5 py-1.5 text-sm border border-amber-300 rounded-full bg-white outline-none"></div>
+                            <div id="s-class-custom-wrap" class="hidden bg-amber-50/80 p-3 rounded-2xl border border-amber-200"><label class="block text-xs font-bold text-amber-900 mb-1">បញ្ចូលឈ្មោះថ្នាក់ (Customise)</label><input type="text" id="s-class-custom" placeholder="ឧ. 7I, 10-Special, 12-Science..." class="w-full px-3.5 py-1.5 text-sm border border-amber-300 rounded-full bg-white outline-none"></div>
                             <div><label class="block text-xs font-bold text-slate-700 mb-1"><i class="fas fa-school text-indigo-600 mr-1"></i> សិស្សមកពីសាលា</label><input type="text" id="s-from-school" placeholder="ឧ. វិទ្យាល័យ ព្រះស៊ីសុវត្ថិ..." class="w-full px-3.5 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-primary-500 outline-none text-sm"></div>
                             <div class="bg-sky-50/60 p-3 rounded-2xl border border-sky-200/80 space-y-2.5">
                                 <div class="text-xs font-bold text-sky-900 flex items-center gap-1.5"><i class="fas fa-address-book text-sky-600"></i> ព័ត៌មានអាណាព្យាបាល និងទំនាក់ទំនង</div>
@@ -697,9 +697,9 @@
             <div id="menu-7" class="menu-section hidden space-y-5">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <div class="model-card p-5 space-y-3.5">
-                        <h2 class="text-base font-bold text-navy pb-2 border-b"><i class="fas fa-school text-primary-600 mr-1"></i> បញ្ជីថ្នាក់រៀន (៧A–១២D & Customise)</h2>
+                        <h2 class="text-base font-bold text-navy pb-2 border-b"><i class="fas fa-school text-primary-600 mr-1"></i> បញ្ជីថ្នាក់រៀន (៧A–១២H & Customise)</h2>
                         <div class="flex gap-2">
-                            <input type="text" id="new-class-input" placeholder="ឧ. 7E ឬ 12-Science" class="flex-1 px-3.5 py-2 text-xs border border-slate-300 rounded-full outline-none">
+                            <input type="text" id="new-class-input" placeholder="ឧ. 7I ឬ 12-Science" class="flex-1 px-3.5 py-2 text-xs border border-slate-300 rounded-full outline-none">
                             <button type="button" onclick="addClassRoom()" class="px-4 py-2 rounded-full bg-navy hover:bg-navy-dark text-white text-xs font-bold"><i class="fas fa-plus mr-1"></i> បន្ថែមថ្នាក់</button>
                         </div>
                         <div id="class-list-tags" class="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto p-3 bg-slate-50 rounded-2xl border"></div>
@@ -735,7 +735,7 @@
 
         const GRADE_LEVELS = ['7', '8', '9', '10', '11', '12'];
         const GRADE_KHMER_LABELS = { '7': 'ថ្នាក់ទី៧', '8': 'ថ្នាក់ទី៨', '9': 'ថ្នាក់ទី៩', '10': 'ថ្នាក់ទី១០', '11': 'ថ្នាក់ទី១១', '12': 'ថ្នាក់ទី១២' };
-        const SECTIONS_PER_GRADE = ['A', 'B', 'C', 'D'];
+        const SECTIONS_PER_GRADE = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
         const STANDARD_CLASSES = GRADE_LEVELS.flatMap(g => SECTIONS_PER_GRADE.map(sec => `${g}${sec}`));
 
         const FEATURE_TITLES = {
@@ -905,6 +905,7 @@
             const billing = computeEnrollmentBilling(stu.enrollDate || getTodayStr(), stu.paymentStatus);
             const { paidAmount, remainingAmount } = computePaidAndRemaining(stu.netFee, stu.paidAmount, stu.paymentStatus);
             const row = {
+                student_code: stu.studentCode || null,
                 student_name: stu.name,
                 gender: stu.gender || 'ប្រុស',
                 grade: stu.className || null,
@@ -948,6 +949,7 @@
             return {
                 id: row.id !== undefined && row.id !== null ? `sb-${row.id}` : ('stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
                 supabaseId: row.id,
+                studentCode: row.student_code || '',
                 name: (row.student_name && String(row.student_name).trim()) || '',
                 gender: (row.gender && String(row.gender).trim()) || 'ប្រុស',
                 className,
@@ -1007,6 +1009,7 @@
                 if (res.data && res.data[0]) {
                     const saved = mapSupabaseRowToStudent(res.data[0]);
                     stu.supabaseId = saved.supabaseId;
+                    stu.studentCode = saved.studentCode;
                     stu.id = saved.id;
                     const idx = appState.students.findIndex(item => item.supabaseId === saved.supabaseId || item.id === saved.id);
                     if (idx !== -1) appState.students[idx] = { ...appState.students[idx], ...saved };
@@ -1328,7 +1331,7 @@
                 const isOpen = appState.openGradeDropdown === g;
                 const activeLabel = (isSelectedGrade && appState.selectedSubClass !== 'ALL') ? `${GRADE_KHMER_LABELS[g]} (${appState.selectedSubClass})` : GRADE_KHMER_LABELS[g];
                 const sections = SECTIONS_PER_GRADE.map(sec => `${g}${sec}`);
-                return `<div class="relative grade-dd-wrap shrink-0"><button type="button" onclick="toggleGradeDropdown('${g}', event)" class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition ${isSelectedGrade ? 'bg-amber-400 text-slate-900 shadow' : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'}"><span>${activeLabel}</span><i class="fas fa-chevron-down text-[9px]"></i></button>${isOpen ? `<div class="fixed mt-1 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1 z-50 overflow-hidden"><button type="button" onclick="selectGradeAndSection('${g}', 'ALL', event)" class="w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-navy-light text-slate-700">គ្រប់ថ្នាក់ទី${g}</button><div class="border-t border-slate-100"></div>${sections.map(cls => `<button type="button" onclick="selectGradeAndSection('${g}', '${cls}', event)" class="w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-navy-light text-slate-700">ថ្នាក់ ${cls}</button>`).join('')}</div>` : ''}</div>`;
+                return `<div class="relative grade-dd-wrap shrink-0"><button type="button" onclick="toggleGradeDropdown('${g}', event)" class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition ${isSelectedGrade ? 'bg-amber-400 text-slate-900 shadow' : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'}"><span>${activeLabel}</span><i class="fas fa-chevron-down text-[9px]"></i></button>${isOpen ? `<div class="fixed mt-1 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1 z-50 overflow-hidden max-h-72 overflow-y-auto"><button type="button" onclick="selectGradeAndSection('${g}', 'ALL', event)" class="w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-navy-light text-slate-700">គ្រប់ថ្នាក់ទី${g}</button><div class="border-t border-slate-100"></div>${sections.map(cls => `<button type="button" onclick="selectGradeAndSection('${g}', '${cls}', event)" class="w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-navy-light text-slate-700">ថ្នាក់ ${cls}</button>`).join('')}</div>` : ''}</div>`;
             }).join('');
             bar.innerHTML = `<span class="text-[11px] font-bold text-amber-300 mr-1 flex items-center gap-1 whitespace-nowrap shrink-0"><i class="fas fa-layer-group"></i> ថ្នាក់៖</span>${allBtn}${gradeButtons}`;
         }
@@ -1462,7 +1465,7 @@
                     showToastMessage('បានកែសម្រួល និងរក្សាទុកក្នុង Supabase!', 'success');
                 }
             } else {
-                savedRecord = { id: 'stu-' + Date.now(), supabaseId: null, name, gender, className, fromSchool, guardianName, phone, enrollDate: billing.enrollDate, dueDate: billing.dueDate, expiryDate: billing.expiryDate, lateDays: billing.lateDays, fineKhr: billing.fineKhr, paymentStatus, subjects, packageType: pkg, packageLabel, grossFee: gross, discount, netFee: net, paidAmount, remainingAmount, scores: {}, subjectScores: {} };
+                savedRecord = { id: 'stu-' + Date.now(), supabaseId: null, studentCode: '', name, gender, className, fromSchool, guardianName, phone, enrollDate: billing.enrollDate, dueDate: billing.dueDate, expiryDate: billing.expiryDate, lateDays: billing.lateDays, fineKhr: billing.fineKhr, paymentStatus, subjects, packageType: pkg, packageLabel, grossFee: gross, discount, netFee: net, paidAmount, remainingAmount, scores: {}, subjectScores: {} };
                 appState.students.push(savedRecord);
                 await upsertStudentToSupabase(savedRecord);
                 showToastMessage('បានបន្ថែម និងរក្សាទុកក្នុង Supabase ជោគជ័យ!', 'success');
@@ -1523,7 +1526,7 @@
             const fromSchool = (document.getElementById('qs-from-school')?.value || '').trim();
             const enrollDate = getTodayStr();
             const billing = computeEnrollmentBilling(enrollDate, 'សិស្សមិនទាន់បង់ប្រាក់');
-            const newStu = { id: 'stu-' + Date.now(), supabaseId: null, name, gender, className, fromSchool, guardianName: '', phone: '', enrollDate: billing.enrollDate, dueDate: billing.dueDate, expiryDate: billing.expiryDate, lateDays: billing.lateDays, fineKhr: billing.fineKhr, paymentStatus: 'សិស្សមិនទាន់បង់ប្រាក់', subjects: [appState.subjects[0]?.name || 'គណិតវិទ្យា'], packageType: '1sub', packageLabel: 'រៀន១មុខវិជ្ជា (បង់ 15$)', grossFee: 15, discount: 0, netFee: 15, paidAmount: 0, remainingAmount: 15, scores: {}, subjectScores: {} };
+            const newStu = { id: 'stu-' + Date.now(), supabaseId: null, studentCode: '', name, gender, className, fromSchool, guardianName: '', phone: '', enrollDate: billing.enrollDate, dueDate: billing.dueDate, expiryDate: billing.expiryDate, lateDays: billing.lateDays, fineKhr: billing.fineKhr, paymentStatus: 'សិស្សមិនទាន់បង់ប្រាក់', subjects: [appState.subjects[0]?.name || 'គណិតវិទ្យា'], packageType: '1sub', packageLabel: 'រៀន១មុខវិជ្ជា (បង់ 15$)', grossFee: 15, discount: 0, netFee: 15, paidAmount: 0, remainingAmount: 15, scores: {}, subjectScores: {} };
             appState.students.push(newStu);
             await upsertStudentToSupabase(newStu);
             closeQuickStudentModal();
@@ -1756,7 +1759,7 @@
         }
 
         function addClassRoom() { const inp = document.getElementById('new-class-input'); const name = inp.value.trim(); if (name && !appState.classes.includes(name)) { appState.classes.push(name); populateClassSelects(); renderGradeDropdownBar(); renderMenu7(); showToastMessage(`បានបន្ថែមថ្នាក់ "${name}"!`, 'success'); } inp.value = ''; }
-        function removeClassRoom(name) { if (STANDARD_CLASSES.includes(name)) return showToastMessage('មិនអាចលុបថ្នាក់ស្តង់ដារ ៧A–១២D បានទេ!', 'warning'); appState.classes = appState.classes.filter(c => c !== name); populateClassSelects(); renderGradeDropdownBar(); renderMenu7(); }
+        function removeClassRoom(name) { if (STANDARD_CLASSES.includes(name)) return showToastMessage('មិនអាចលុបថ្នាក់ស្តង់ដារ ៧A–១២H បានទេ!', 'warning'); appState.classes = appState.classes.filter(c => c !== name); populateClassSelects(); renderGradeDropdownBar(); renderMenu7(); }
         function addSubjectItem() { const nameInp = document.getElementById('new-subject-input'); const maxInp = document.getElementById('new-subject-max'); const name = nameInp.value.trim(); const maxScore = Math.max(1, Number(maxInp.value) || 100); if (name && !appState.subjects.some(s => s.name === name)) { appState.subjects.push({ name, maxScore }); renderSubjectCheckboxes(); renderMenu7(); showToastMessage(`បានបន្ថែមមុខវិជ្ជា "${name}"!`, 'success'); } nameInp.value = ''; }
         function removeSubjectItem(name) { appState.subjects = appState.subjects.filter(s => s.name !== name); renderSubjectCheckboxes(); renderMenu7(); }
 
@@ -1786,7 +1789,7 @@
                             const paymentStatus = String(r['payment_status'] || 'សិស្សមិនទាន់បង់ប្រាក់').trim();
                             const billing = computeEnrollmentBilling(enrollDate, paymentStatus);
                             const { paidAmount, remainingAmount } = computePaidAndRemaining(netFee, r['paid_amount'] ?? '', paymentStatus);
-                            const newStu = { id: 'stu-' + Date.now() + '-' + added, supabaseId: null, name: String(name).trim(), gender: String(r['gender'] || 'ប្រុស').trim(), className, fromSchool: String(r['previous_school'] || '').trim(), guardianName: String(r['guardian_name'] || '').trim(), phone: String(r['phone_number'] || '').trim(), enrollDate: billing.enrollDate, dueDate: billing.dueDate, expiryDate: billing.expiryDate, lateDays: billing.lateDays, fineKhr: billing.fineKhr, paymentStatus, subjects: parseJsonField(r['subjects'], []), packageType: '1sub', packageLabel: 'រៀន១មុខវិជ្ជា (បង់ 15$)', grossFee, discount, netFee, paidAmount, remainingAmount, scores: parseJsonField(r['scores'], {}), subjectScores: parseJsonField(r['subject_scores'], {}) };
+                            const newStu = { id: 'stu-' + Date.now() + '-' + added, supabaseId: null, studentCode: String(r['student_code'] || '').trim(), name: String(name).trim(), gender: String(r['gender'] || 'ប្រុស').trim(), className, fromSchool: String(r['previous_school'] || '').trim(), guardianName: String(r['guardian_name'] || '').trim(), phone: String(r['phone_number'] || '').trim(), enrollDate: billing.enrollDate, dueDate: billing.dueDate, expiryDate: billing.expiryDate, lateDays: billing.lateDays, fineKhr: billing.fineKhr, paymentStatus, subjects: parseJsonField(r['subjects'], []), packageType: '1sub', packageLabel: 'រៀន១មុខវិជ្ជា (បង់ 15$)', grossFee, discount, netFee, paidAmount, remainingAmount, scores: parseJsonField(r['scores'], {}), subjectScores: parseJsonField(r['subject_scores'], {}) };
                             appState.students.push(newStu);
                             await upsertStudentToSupabase(newStu);
                             added++;
@@ -1804,7 +1807,7 @@
         function buildSupabaseCompatibleRows() {
             return appState.students.map((s, i) => {
                 const fInfo = getStudentLiveFine(s);
-                return { id: s.supabaseId || (i + 1), student_name: s.name, gender: s.gender || 'ប្រុស', grade: s.className === 'មិនទាន់កំណត់ថ្នាក់' ? '' : s.className, previous_school: s.fromSchool || '', guardian_name: s.guardianName || '', phone_number: s.phone || '', enrollment_date: fInfo.enrollDate, due_date_10: fInfo.dueDate, expiry_date_30: fInfo.expiryDate, fine_amount: fInfo.fineKhr, late_days: fInfo.lateDays, payment_status: s.paymentStatus, subjects: JSON.stringify(s.subjects || []), gross_fee: s.grossFee || 0, discount: s.discount || 0, net_fee: s.netFee || 0 };
+                return { id: s.supabaseId || (i + 1), student_code: s.studentCode || '', student_name: s.name, gender: s.gender || 'ប្រុស', grade: s.className === 'មិនទាន់កំណត់ថ្នាក់' ? '' : s.className, previous_school: s.fromSchool || '', guardian_name: s.guardianName || '', phone_number: s.phone || '', enrollment_date: fInfo.enrollDate, due_date_10: fInfo.dueDate, expiry_date_30: fInfo.expiryDate, fine_amount: fInfo.fineKhr, late_days: fInfo.lateDays, payment_status: s.paymentStatus, subjects: JSON.stringify(s.subjects || []), gross_fee: s.grossFee || 0, discount: s.discount || 0, net_fee: s.netFee || 0 };
             });
         }
 
